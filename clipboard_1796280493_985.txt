@@ -1,0 +1,1820 @@
+﻿#NoTrayIcon
+#SingleInstance Force
+#UseHook
+#MaxMem 512
+#MaxThreadsPerHotkey 1
+SendMode, Input
+
+; ==============================================================================
+; GROUP POLICIES
+; ==============================================================================
+#Include %A_ScriptDir%\group_policies_v1.ahk
+
+
+; ==============================================================================
+; CONFIGURATION
+; ==============================================================================
+
+MAX_CLEAN_WORDS := 10000
+CLIPBOARD_RETRIES := 5
+CLIPBOARD_RETRY_DELAY := 50
+
+; ------------------------------------------------------------------------------
+; DIAGNOSTICS
+; ------------------------------------------------------------------------------
+
+DEBUG_CLEAN_PASTE := true
+CLEAN_PASTE_DEBUG_LOG := A_Temp . "\CleanPaste-debug.log"
+
+
+; ==============================================================================
+; CONFIGURATION — CLEANING TOGGLES
+;
+; true  = remove/normalize that formatting
+; false = preserve it
+; ==============================================================================
+
+; ------------------------------------------------------------------------------
+; TEXT WHITESPACE
+; ------------------------------------------------------------------------------
+
+CLEAN_TABS := true
+
+; What should replace tab characters?
+; "    " = four spaces
+; "  "    = two spaces
+; " "     = one space
+; ""      = remove tabs entirely
+TAB_REPLACEMENT := "    "
+
+CLEAN_NONBREAKING_SPACES := false
+
+CLEAN_LEADING_NEWLINES := true
+CLEAN_FIRST_LINE_INDENT := true
+CLEAN_TRAILING_NEWLINES := true
+
+
+; ------------------------------------------------------------------------------
+; LINKS
+; ------------------------------------------------------------------------------
+
+; Remove clickable hyperlinks but KEEP their visible text.
+CLEAN_LINKS := false
+
+
+; ------------------------------------------------------------------------------
+; HEADINGS
+; ------------------------------------------------------------------------------
+
+; Convert headings into neutral DIV elements.
+; Their text remains unchanged.
+
+CLEAN_H1 := true
+CLEAN_H2_H6 := true
+
+; Replace table header cells with normal table cells.
+CLEAN_TABLE_HEADERS := false
+
+
+; ------------------------------------------------------------------------------
+; FONT FORMATTING
+; ------------------------------------------------------------------------------
+
+CLEAN_FONT_SIZE := true
+CLEAN_FONT_COLOR := true
+CLEAN_FONT_FAMILY := true
+CLEAN_BOLD := true
+CLEAN_ITALIC := false
+CLEAN_UNDERLINE := false
+
+
+; ------------------------------------------------------------------------------
+; BACKGROUND AND OTHER VISUAL FORMATTING
+; ------------------------------------------------------------------------------
+
+CLEAN_BACKGROUND := true
+CLEAN_ALIGNMENT := false
+
+CLEAN_CLASSES_IDS := true
+CLEAN_STYLESHEETS := true
+CLEAN_SPAN_TAGS := true
+CLEAN_FONT_TAGS := true
+
+
+
+; ==============================================================================
+; CLEAN PASTE — CTRL+V
+; ==============================================================================
+
+$^v::
+
+    ; --------------------------------------------------------------------------
+    ; Exclusion: do not modify clipboard text in Violentmonkey.
+    ; --------------------------------------------------------------------------
+
+    if (WinActive("ahk_group browsers"))
+    {
+        WinGetTitle, winTitle, A
+
+        if (InStr(winTitle, "- Violentmonkey"))
+        {
+            Send, ^v
+            return
+        }
+    }
+
+
+    ; --------------------------------------------------------------------------
+    ; Check clipboard formats.
+    ; --------------------------------------------------------------------------
+
+    htmlFormat := DllCall("RegisterClipboardFormat"
+        , "Str", "HTML Format"
+        , "UInt")
+
+    rtfFormat := DllCall("RegisterClipboardFormat"
+        , "Str", "Rich Text Format"
+        , "UInt")
+
+    hasHTML := DllCall("IsClipboardFormatAvailable"
+        , "UInt", htmlFormat)
+
+    hasRTF := DllCall("IsClipboardFormatAvailable"
+        , "UInt", rtfFormat)
+
+    hasText := (DllCall("IsClipboardFormatAvailable", "UInt", 1)
+             || DllCall("IsClipboardFormatAvailable", "UInt", 7)
+             || DllCall("IsClipboardFormatAvailable", "UInt", 13))
+
+
+    ; --------------------------------------------------------------------------
+    ; Start diagnostic record.
+    ; --------------------------------------------------------------------------
+
+    CPDebug("")
+    CPDebug("==================================================")
+    CPDebug("NEW PASTE")
+    CPDebug("==================================================")
+
+    CPDebug("Available formats: HTML=" . hasHTML
+        . " | RTF=" . hasRTF
+        . " | TEXT=" . hasText)
+
+    CPDebugOptions()
+    CPDebugClipboardFormats()
+
+
+    ; --------------------------------------------------------------------------
+    ; Read RTF for diagnostics only.
+    ; --------------------------------------------------------------------------
+
+    if (hasRTF)
+    {
+        diagnosticRTF := GetClipboardRTF()
+
+        CPDebug("RTF original length: " . StrLen(diagnosticRTF))
+
+        if (diagnosticRTF != "")
+        {
+            CPDebug("RTF original: font-sizes="
+                . CPCount(diagnosticRTF, "\\(?:a)?fs-?\d+(?![A-Za-z])")
+                . " | bold-controls="
+                . CPCount(diagnosticRTF, "\\b(?:0|1)?(?![A-Za-z])"))
+        }
+        else
+        {
+            CPDebug("WARNING: RTF detected but could not read contents.")
+        }
+    }
+
+
+    ; Nothing usable to clean.
+    if (!hasText && !hasHTML && !hasRTF)
+    {
+        CPDebug("No usable clipboard format. Passing through.")
+        Send, ^v
+        return
+    }
+
+
+    ; --------------------------------------------------------------------------
+    ; Read clipboard text with retries.
+    ; --------------------------------------------------------------------------
+
+    clipText := ""
+    clipboardRead := false
+
+    Loop, %CLIPBOARD_RETRIES%
+    {
+        try
+        {
+            clipText := Clipboard
+            clipboardRead := true
+            break
+        }
+        catch
+        {
+            Sleep, %CLIPBOARD_RETRY_DELAY%
+        }
+    }
+
+    if (!clipboardRead)
+    {
+        CPDebug("ERROR: Could not read clipboard text.")
+        Send, ^v
+        return
+    }
+
+    CPDebug("Plain-text length: " . StrLen(clipText))
+    CPDebug("Plain-text word count: " . CountWords(clipText))
+
+
+    ; --------------------------------------------------------------------------
+    ; Whitespace-only clipboard.
+    ; --------------------------------------------------------------------------
+
+    if (!hasHTML && !hasRTF && ClipboardContainsOnlyWhitespace(clipText))
+    {
+        CPDebug("Whitespace-only clipboard. Passing through.")
+        Send, ^v
+        return
+    }
+
+
+    ; --------------------------------------------------------------------------
+    ; Maximum word count.
+    ; --------------------------------------------------------------------------
+
+    wordCount := CountWords(clipText)
+
+    if (wordCount > MAX_CLEAN_WORDS)
+    {
+        CPDebug("Skipped: maximum word count exceeded.")
+        Send, ^v
+        return
+    }
+
+
+    ; ==========================================================================
+    ; HTML CLIPBOARD
+    ; ==========================================================================
+
+    if (hasHTML)
+    {
+        CPDebug("Processing HTML clipboard.")
+
+        originalHTML := GetClipboardHTML()
+
+        CPDebug("HTML original length: " . StrLen(originalHTML))
+
+        if (originalHTML = "")
+        {
+            CPDebug("ERROR: Could not read HTML. Passing through.")
+            Send, ^v
+            return
+        }
+
+
+        ; ----------------------------------------------------------------------
+        ; Original HTML diagnostics.
+        ; ----------------------------------------------------------------------
+
+        CPDebug("HTML original:"
+            . " | styles=" . CPCount(originalHTML, "i)\sstyle\s*=")
+            . " | font-size=" . CPCount(originalHTML, "i)font-size\s*:")
+            . " | font-color=" . CPCount(originalHTML, "i)color\s*:")
+            . " | font-weight=" . CPCount(originalHTML, "i)font-weight\s*:")
+            . " | bold=" . CPCount(originalHTML, "i)<\s*(?:b|strong)\b")
+            . " | h1=" . CPCount(originalHTML, "i)<\s*h1\b")
+            . " | headings=" . CPCount(originalHTML, "i)<\s*h[1-6]\b")
+            . " | links=" . CPCount(originalHTML, "i)<\s*a\b")
+            . " | tabs=" . CPCount(originalHTML, "`t"))
+
+
+        ; ----------------------------------------------------------------------
+        ; Clean HTML.
+        ; ----------------------------------------------------------------------
+
+        cleanedHTML := ProcessClipboardHTML(originalHTML)
+
+        CPDebug("HTML cleaned length: " . StrLen(cleanedHTML))
+
+        if (cleanedHTML = "")
+        {
+            CPDebug("ERROR: HTML cleaning returned empty.")
+            Send, ^v
+            return
+        }
+
+
+        ; ----------------------------------------------------------------------
+        ; Cleaned HTML diagnostics.
+        ; ----------------------------------------------------------------------
+
+        CPDebug("HTML cleaned:"
+            . " | styles=" . CPCount(cleanedHTML, "i)\sstyle\s*=")
+            . " | font-size=" . CPCount(cleanedHTML, "i)font-size\s*:")
+            . " | font-color=" . CPCount(cleanedHTML, "i)color\s*:")
+            . " | font-weight=" . CPCount(cleanedHTML, "i)font-weight\s*:")
+            . " | bold=" . CPCount(cleanedHTML, "i)<\s*(?:b|strong)\b")
+            . " | h1=" . CPCount(cleanedHTML, "i)<\s*h1\b")
+            . " | headings=" . CPCount(cleanedHTML, "i)<\s*h[1-6]\b")
+            . " | links=" . CPCount(cleanedHTML, "i)<\s*a\b")
+            . " | tabs=" . CPCount(cleanedHTML, "`t"))
+
+
+        ; ----------------------------------------------------------------------
+        ; Clean plain-text representation.
+        ; ----------------------------------------------------------------------
+
+        cleanedText := ProcessClipboardText(clipText)
+
+        CPDebug("Plain text cleaned length: " . StrLen(cleanedText))
+
+
+        ; ----------------------------------------------------------------------
+        ; Replace clipboard only if something changed.
+        ; ----------------------------------------------------------------------
+
+        if (cleanedHTML != originalHTML || cleanedText != clipText)
+        {
+            CPDebug("Changes detected. Rebuilding HTML clipboard.")
+
+            writeOK := SetClipboardRichHTML(cleanedHTML, cleanedText)
+
+            CPDebug("SetClipboardRichHTML result: " . writeOK)
+
+            if (!writeOK)
+            {
+                CPDebug("WARNING: HTML clipboard write failed.")
+
+                ; Try preserving at least the cleaned plain text.
+                if (cleanedText != "")
+                    Clipboard := cleanedText
+                else
+                    Clipboard := clipText
+
+                ClipWait, 1
+            }
+            else
+            {
+                CPDebug("HTML clipboard successfully replaced.")
+                CPDebugClipboardFormats()
+            }
+        }
+        else
+        {
+            CPDebug("No changes detected.")
+        }
+
+
+        ; ----------------------------------------------------------------------
+        ; Paste.
+        ; ----------------------------------------------------------------------
+
+        ClipWait, 1
+        Sleep, 50
+
+        CPDebug("Sending Ctrl+V.")
+        Send, ^v
+        return
+    }
+
+
+    ; ==========================================================================
+    ; RTF CLIPBOARD
+    ; ==========================================================================
+
+    if (hasRTF)
+    {
+        CPDebug("RTF-only clipboard detected.")
+        CPDebug("RTF cleaning is not implemented.")
+        CPDebug("Original RTF is being preserved.")
+
+        Send, ^v
+        return
+    }
+
+
+    ; ==========================================================================
+    ; PLAIN TEXT CLIPBOARD
+    ; ==========================================================================
+
+    CPDebug("Processing plain-text clipboard.")
+
+    cleanedText := ProcessClipboardText(clipText)
+
+    if (cleanedText != clipText)
+    {
+        CPDebug("Plain text changed.")
+
+        Clipboard := cleanedText
+        ClipWait, 1
+    }
+    else
+    {
+        CPDebug("Plain text unchanged.")
+    }
+
+    Sleep, 50
+
+    CPDebug("Sending Ctrl+V.")
+    Send, ^v
+
+return
+
+
+
+; ==============================================================================
+; PLAIN TEXT PROCESSING
+; ==============================================================================
+
+ProcessClipboardText(text)
+{
+    global CLEAN_TABS, TAB_REPLACEMENT
+    global CLEAN_NONBREAKING_SPACES
+    global CLEAN_LEADING_NEWLINES
+    global CLEAN_FIRST_LINE_INDENT
+    global CLEAN_TRAILING_NEWLINES
+
+    ; Normalize tabs.
+    if (CLEAN_TABS)
+        text := StrReplace(text, "`t", TAB_REPLACEMENT)
+
+    ; Normalize nonbreaking spaces.
+    if (CLEAN_NONBREAKING_SPACES)
+        text := StrReplace(text, Chr(160), " ")
+
+    ; Remove leading blank lines.
+    if (CLEAN_LEADING_NEWLINES)
+        text := Clean_LeadingNewlines(text)
+
+    ; Remove indentation from the first line.
+    if (CLEAN_FIRST_LINE_INDENT)
+        text := Clean_FirstLineHorizontalWhitespace(text)
+
+    ; Remove trailing line breaks.
+    if (CLEAN_TRAILING_NEWLINES)
+        text := Clean_TrailingNewlines(text)
+
+    return text
+}
+
+
+CountWords(text)
+{
+    if (text = "")
+        return 0
+
+    wordCount := 0
+    pos := 1
+
+    while (pos := RegExMatch(text, "\S+", match, pos))
+    {
+        wordCount++
+        pos += StrLen(match)
+    }
+
+    return wordCount
+}
+
+
+ClipboardContainsOnlyWhitespace(text)
+{
+    return RegExMatch(text, "^\s*$")
+}
+
+
+Clean_LeadingNewlines(text)
+{
+    return RegExReplace(text, "^(?s)\s*\R+")
+}
+
+
+Clean_FirstLineHorizontalWhitespace(text)
+{
+    firstLineEnd := InStr(text, "`n")
+
+    if (firstLineEnd)
+    {
+        firstLine := SubStr(text, 1, firstLineEnd - 1)
+        restText := SubStr(text, firstLineEnd)
+
+        firstLine := RegExReplace(firstLine, "^\h+")
+
+        return firstLine . restText
+    }
+
+    return RegExReplace(text, "^\h+")
+}
+
+
+Clean_TrailingNewlines(text)
+{
+    return RTrim(text, "`r`n")
+}
+
+
+
+; ==============================================================================
+; HTML CLIPBOARD PROCESSING
+; ==============================================================================
+
+GetClipboardHTML()
+{
+    global CLIPBOARD_RETRIES, CLIPBOARD_RETRY_DELAY
+
+    formatID := DllCall("RegisterClipboardFormat"
+        , "Str", "HTML Format"
+        , "UInt")
+
+    if (!formatID)
+        return ""
+
+    html := ""
+    opened := false
+
+    Loop, %CLIPBOARD_RETRIES%
+    {
+        ; Use our own script window as the OpenClipboard window.
+        if (DllCall("OpenClipboard", "Ptr", A_ScriptHwnd))
+        {
+            opened := true
+            break
+        }
+
+        Sleep, %CLIPBOARD_RETRY_DELAY%
+    }
+
+    if (!opened)
+        return ""
+
+    hData := DllCall("GetClipboardData", "UInt", formatID, "Ptr")
+
+    if (hData)
+    {
+        pData := DllCall("GlobalLock", "Ptr", hData, "Ptr")
+
+        if (pData)
+        {
+            html := StrGet(pData, "UTF-8")
+            DllCall("GlobalUnlock", "Ptr", hData)
+        }
+    }
+
+    DllCall("CloseClipboard")
+
+    return html
+}
+
+
+; ------------------------------------------------------------------------------
+; Extract and rebuild CF_HTML.
+; ------------------------------------------------------------------------------
+
+ProcessClipboardHTML(rawHTML)
+{
+    ; Extract fragment.
+    if (!RegExMatch(rawHTML
+        , "is)<!--\s*StartFragment\s*-->(.*?)<!--\s*EndFragment\s*-->"
+        , match))
+    {
+        return ""
+    }
+
+    fragment := match1
+
+    fragment := CleanHTMLFragment(fragment)
+
+    htmlPrefix := "<!DOCTYPE html><html><head><meta charset=""utf-8""></head><body><!--StartFragment-->"
+
+    htmlSuffix := "<!--EndFragment--></body></html>"
+
+    htmlBody := htmlPrefix . fragment . htmlSuffix
+
+
+    ; Calculate offsets in UTF-8 bytes.
+
+    headerTemplate := "Version:1.0`r`n"
+        . "StartHTML:0000000000`r`n"
+        . "EndHTML:0000000000`r`n"
+        . "StartFragment:0000000000`r`n"
+        . "EndFragment:0000000000`r`n"
+
+    startHTML := Utf8ByteLength(headerTemplate)
+
+    startFragment := startHTML + Utf8ByteLength(htmlPrefix)
+
+    endFragment := startFragment + Utf8ByteLength(fragment)
+
+    endHTML := startHTML + Utf8ByteLength(htmlBody)
+
+
+    header := "Version:1.0`r`n"
+        . "StartHTML:" . PadOffset(startHTML) . "`r`n"
+        . "EndHTML:" . PadOffset(endHTML) . "`r`n"
+        . "StartFragment:" . PadOffset(startFragment) . "`r`n"
+        . "EndFragment:" . PadOffset(endFragment) . "`r`n"
+
+    return header . htmlBody
+}
+
+
+
+; ------------------------------------------------------------------------------
+; Apply all configurable HTML cleaning options.
+; ------------------------------------------------------------------------------
+
+CleanHTMLFragment(fragment)
+{
+    global CLEAN_TABS, TAB_REPLACEMENT
+    global CLEAN_NONBREAKING_SPACES
+    global CLEAN_STYLESHEETS
+    global CLEAN_CLASSES_IDS
+    global CLEAN_H1, CLEAN_H2_H6
+    global CLEAN_TABLE_HEADERS
+    global CLEAN_LINKS
+    global CLEAN_BOLD, CLEAN_ITALIC, CLEAN_UNDERLINE
+    global CLEAN_FONT_SIZE, CLEAN_FONT_COLOR, CLEAN_FONT_FAMILY
+    global CLEAN_BACKGROUND, CLEAN_ALIGNMENT
+    global CLEAN_SPAN_TAGS, CLEAN_FONT_TAGS
+
+
+    ; --------------------------------------------------------------------------
+    ; Tabs and whitespace.
+    ; --------------------------------------------------------------------------
+
+    if (CLEAN_TABS)
+        fragment := StrReplace(fragment, "`t", TAB_REPLACEMENT)
+
+    if (CLEAN_NONBREAKING_SPACES)
+        fragment := StrReplace(fragment, Chr(160), " ")
+
+
+    ; --------------------------------------------------------------------------
+    ; Embedded stylesheet.
+    ; --------------------------------------------------------------------------
+
+    if (CLEAN_STYLESHEETS)
+    {
+        fragment := RegExReplace(fragment
+            , "is)<style\b[^>]*>.*?</style\s*>")
+    }
+
+
+    ; --------------------------------------------------------------------------
+    ; Inline CSS declarations.
+    ;
+    ; Only selected CSS properties are removed.
+    ; Other inline CSS is retained.
+    ; --------------------------------------------------------------------------
+
+    fragment := CleanHTMLInlineStyles(fragment)
+
+
+    ; --------------------------------------------------------------------------
+    ; CSS classes and IDs.
+    ; --------------------------------------------------------------------------
+
+    if (CLEAN_CLASSES_IDS)
+    {
+        fragment := RegExReplace(fragment
+            , "i)\s+(?:class|id)\s*=\s*(?:""[^""]*""|'[^']*'|[^\s>]+)")
+    }
+
+
+    ; --------------------------------------------------------------------------
+    ; Legacy HTML formatting attributes.
+    ; --------------------------------------------------------------------------
+
+    if (CLEAN_FONT_SIZE)
+        fragment := CleanHTMLAttribute(fragment, "size")
+
+    if (CLEAN_FONT_COLOR)
+        fragment := CleanHTMLAttribute(fragment, "color")
+
+    if (CLEAN_FONT_FAMILY)
+        fragment := CleanHTMLAttribute(fragment, "face")
+
+    if (CLEAN_BACKGROUND)
+    {
+        fragment := CleanHTMLAttribute(fragment, "bgcolor")
+        fragment := CleanHTMLAttribute(fragment, "background")
+    }
+
+    if (CLEAN_ALIGNMENT)
+        fragment := CleanHTMLAttribute(fragment, "align")
+
+
+    ; --------------------------------------------------------------------------
+    ; Headings.
+    ;
+    ; H1 -> DIV
+    ; H2-H6 -> DIV (optional)
+    ; --------------------------------------------------------------------------
+
+    if (CLEAN_H1)
+    {
+        fragment := RegExReplace(fragment
+            , "i)<\s*h1\b[^>]*>"
+            , "<div>")
+
+        fragment := RegExReplace(fragment
+            , "i)</\s*h1\s*>"
+            , "</div>")
+    }
+
+    if (CLEAN_H2_H6)
+    {
+        fragment := RegExReplace(fragment
+            , "i)<\s*h[2-6]\b[^>]*>"
+            , "<div>")
+
+        fragment := RegExReplace(fragment
+            , "i)</\s*h[2-6]\s*>"
+            , "</div>")
+    }
+
+
+    ; --------------------------------------------------------------------------
+    ; Table headers.
+    ;
+    ; TH -> TD
+    ; --------------------------------------------------------------------------
+
+    if (CLEAN_TABLE_HEADERS)
+    {
+        fragment := RegExReplace(fragment
+            , "i)<\s*th\b[^>]*>"
+            , "<td>")
+
+        fragment := RegExReplace(fragment
+            , "i)</\s*th\s*>"
+            , "</td>")
+    }
+
+
+    ; --------------------------------------------------------------------------
+    ; Bold formatting.
+    ; --------------------------------------------------------------------------
+
+    if (CLEAN_BOLD)
+    {
+        fragment := RegExReplace(fragment
+            , "i)</?(?:b|strong)\b[^>]*>")
+    }
+
+
+    ; --------------------------------------------------------------------------
+    ; Italic formatting.
+    ; --------------------------------------------------------------------------
+
+    if (CLEAN_ITALIC)
+    {
+        fragment := RegExReplace(fragment
+            , "i)</?(?:i|em)\b[^>]*>")
+    }
+
+
+    ; --------------------------------------------------------------------------
+    ; Underline formatting.
+    ; --------------------------------------------------------------------------
+
+    if (CLEAN_UNDERLINE)
+    {
+        fragment := RegExReplace(fragment
+            , "i)</?u\b[^>]*>")
+
+        fragment := RegExReplace(fragment
+            , "i)</?(?:ins|strike|s)\b[^>]*>")
+    }
+
+
+    ; --------------------------------------------------------------------------
+    ; SPAN wrappers.
+    ; --------------------------------------------------------------------------
+
+    if (CLEAN_SPAN_TAGS)
+    {
+        fragment := RegExReplace(fragment
+            , "i)</?span\b[^>]*>")
+    }
+
+
+    ; --------------------------------------------------------------------------
+    ; FONT wrappers.
+    ; --------------------------------------------------------------------------
+
+    if (CLEAN_FONT_TAGS)
+    {
+        fragment := RegExReplace(fragment
+            , "i)</?font\b[^>]*>")
+    }
+
+
+    ; --------------------------------------------------------------------------
+    ; Hyperlinks.
+    ;
+    ; Removes clickable anchors but keeps visible link text.
+    ; --------------------------------------------------------------------------
+
+    if (CLEAN_LINKS)
+    {
+        fragment := RegExReplace(fragment
+            , "i)<\s*a\b[^>]*>")
+
+        fragment := RegExReplace(fragment
+            , "i)</\s*a\s*>")
+    }
+
+    return fragment
+}
+
+
+
+; ==============================================================================
+; HTML CSS PROCESSING
+; ==============================================================================
+
+; ------------------------------------------------------------------------------
+; Find inline STYLE attributes and clean selected CSS declarations.
+; Preserves all other declarations.
+; ------------------------------------------------------------------------------
+
+CleanHTMLInlineStyles(fragment)
+{
+    global CLEAN_FONT_SIZE, CLEAN_FONT_COLOR
+    global CLEAN_FONT_FAMILY, CLEAN_BOLD, CLEAN_ITALIC
+    global CLEAN_BACKGROUND, CLEAN_UNDERLINE, CLEAN_ALIGNMENT
+
+    ; Skip CSS processing if no CSS property toggles are enabled.
+    if (!CLEAN_FONT_SIZE
+        && !CLEAN_FONT_COLOR
+        && !CLEAN_FONT_FAMILY
+        && !CLEAN_BOLD
+        && !CLEAN_ITALIC
+        && !CLEAN_BACKGROUND
+        && !CLEAN_UNDERLINE
+        && !CLEAN_ALIGNMENT)
+    {
+        return fragment
+    }
+
+    pattern := "i)(\s+style\s*=\s*)(""[^""]*""|'[^']*'|[^\s>]+)"
+
+    result := ""
+    lastPos := 1
+    pos := 1
+
+    while (pos := RegExMatch(fragment, pattern, match, pos))
+    {
+        fullMatch := match
+        prefix := match1
+        rawValue := match2
+
+        quote := SubStr(rawValue, 1, 1)
+
+        if (quote = """" || quote = "'")
+        {
+            css := SubStr(rawValue, 2, StrLen(rawValue) - 2)
+        }
+        else
+        {
+            quote := ""
+            css := rawValue
+        }
+
+        cleanedCSS := CleanCSSDeclarations(css)
+
+        result .= SubStr(fragment, lastPos, pos - lastPos)
+
+        if (cleanedCSS != "")
+        {
+            if (quote != "")
+                result .= prefix . quote . cleanedCSS . quote
+            else
+                result .= prefix . cleanedCSS
+        }
+
+        lastPos := pos + StrLen(fullMatch)
+        pos := lastPos
+    }
+
+    return result . SubStr(fragment, lastPos)
+}
+
+
+
+; ------------------------------------------------------------------------------
+; Clean individual CSS declarations.
+; ------------------------------------------------------------------------------
+
+CleanCSSDeclarations(css)
+{
+    global CLEAN_FONT_SIZE, CLEAN_FONT_COLOR
+    global CLEAN_FONT_FAMILY, CLEAN_BOLD, CLEAN_ITALIC
+    global CLEAN_BACKGROUND, CLEAN_UNDERLINE, CLEAN_ALIGNMENT
+
+    result := ""
+    delimiters := ";"
+
+    Loop, Parse, css, %delimiters%
+    {
+        declaration := Trim(A_LoopField)
+
+        if (declaration = "")
+            continue
+
+        colon := InStr(declaration, ":")
+
+        ; Preserve malformed or unusual declarations.
+        if (!colon)
+        {
+            if (result != "")
+                result .= "; "
+
+            result .= declaration
+            continue
+        }
+
+        property := Trim(SubStr(declaration, 1, colon - 1))
+        StringLower, property, property
+
+        remove := false
+
+
+        ; Font size.
+        if (CLEAN_FONT_SIZE && property = "font-size")
+            remove := true
+
+
+        ; Font color.
+        if (CLEAN_FONT_COLOR
+            && (property = "color" || property = "-webkit-text-fill-color"))
+            remove := true
+
+
+        ; Font weight / bold.
+        if (CLEAN_BOLD && property = "font-weight")
+            remove := true
+
+
+        ; Font family.
+        if (CLEAN_FONT_FAMILY && property = "font-family")
+            remove := true
+
+
+        ; Italic.
+        if (CLEAN_ITALIC && property = "font-style")
+            remove := true
+
+
+        ; Background formatting.
+        if (CLEAN_BACKGROUND
+            && (property = "background"
+            || property = "background-color"
+            || property = "background-image"))
+            remove := true
+
+
+        ; Underline and text decoration.
+        if (CLEAN_UNDERLINE
+            && (property = "text-decoration"
+            || property = "text-decoration-line"
+            || property = "text-decoration-color"
+            || property = "text-decoration-style"))
+            remove := true
+
+
+        ; Alignment.
+        if (CLEAN_ALIGNMENT
+            && (property = "text-align"
+            || property = "vertical-align"))
+            remove := true
+
+
+        ; CSS font shorthand.
+        ;
+        ; The shorthand combines several formatting properties.
+        ; When any font-related cleaning option is active, removing
+        ; the entire shorthand is necessary to avoid retaining it.
+
+        if (property = "font"
+            && (CLEAN_FONT_SIZE
+            || CLEAN_BOLD
+            || CLEAN_ITALIC
+            || CLEAN_FONT_FAMILY))
+            remove := true
+
+
+        if (!remove)
+        {
+            if (result != "")
+                result .= "; "
+
+            result .= declaration
+        }
+    }
+
+    return result
+}
+
+
+
+; ------------------------------------------------------------------------------
+; Remove a particular legacy HTML attribute.
+; ------------------------------------------------------------------------------
+
+CleanHTMLAttribute(fragment, attribute)
+{
+    pattern := "i)\s+" . attribute
+        . "\s*=\s*(?:""[^""]*""|'[^']*'|[^\s>]+)"
+
+    return RegExReplace(fragment, pattern)
+}
+
+
+
+; ==============================================================================
+; HTML CLIPBOARD WRITING — REVISED
+; ==============================================================================
+;
+; Important changes:
+;
+; 1. Explicitly release the previous OLE clipboard object.
+; 2. Use A_ScriptHwnd instead of GetForegroundWindow().
+; 3. Allocate zero-initialized movable global memory.
+; 4. Write CF_HTML before CF_UNICODETEXT.
+; 5. Check both SetClipboardData results.
+; 6. Read the resulting clipboard data back and compare it.
+;
+; CF_TEXT and CF_OEMTEXT are synthesized by Windows from CF_UNICODETEXT.
+;
+; Mozilla's private context formats are deliberately not copied verbatim:
+; they describe the original HTML structure/context, which may no longer
+; correspond to the cleaned fragment.
+;
+; DataObject and Ole Private Data are OLE clipboard internals and are not
+; ordinary HGLOBAL clipboard payloads that should be copied manually.
+; ==============================================================================
+
+
+SetClipboardRichHTML(html, text)
+{
+    global CLIPBOARD_RETRIES, CLIPBOARD_RETRY_DELAY
+
+    htmlFormat := DllCall("RegisterClipboardFormat"
+        , "Str", "HTML Format"
+        , "UInt")
+
+    if (!htmlFormat)
+    {
+        CPDebug("ERROR: Could not register HTML Format.")
+        return false
+    }
+
+
+    ; --------------------------------------------------------------------------
+    ; Validate CF_HTML before allocating clipboard memory.
+    ; --------------------------------------------------------------------------
+
+    if (!CPValidateCFHTML(html))
+    {
+        CPDebug("ERROR: Generated CF_HTML failed validation.")
+        return false
+    }
+
+
+    ; --------------------------------------------------------------------------
+    ; Explicitly release the previous OLE clipboard data object.
+    ;
+    ; Firefox uses OleSetClipboard() to publish clipboard data.
+    ; Its Windows clipboard implementation explicitly releases that object
+    ; when clearing the clipboard.
+    ;
+    ; We reproduce that cleanup before replacing its contents through
+    ; the ordinary Win32 clipboard API.
+    ; --------------------------------------------------------------------------
+
+    oleClearOK := CPClearOleClipboard()
+
+    CPDebug("OLE clipboard cleanup result: " . oleClearOK)
+
+
+    ; --------------------------------------------------------------------------
+    ; Allocate HTML memory.
+    ;
+    ; GMEM_MOVEABLE  = 0x0002
+    ; GMEM_ZEROINIT  = 0x0040
+    ; --------------------------------------------------------------------------
+
+    htmlSize := StrPut(html, "UTF-8")
+
+    hHTML := DllCall("GlobalAlloc"
+        , "UInt", 0x0042
+        , "UPtr", htmlSize
+        , "Ptr")
+
+    if (!hHTML)
+    {
+        CPDebug("ERROR: GlobalAlloc failed for HTML.")
+        return false
+    }
+
+    pHTML := DllCall("GlobalLock", "Ptr", hHTML, "Ptr")
+
+    if (!pHTML)
+    {
+        CPDebug("ERROR: GlobalLock failed for HTML.")
+
+        DllCall("GlobalFree", "Ptr", hHTML)
+        return false
+    }
+
+    StrPut(html, pHTML, htmlSize, "UTF-8")
+
+    DllCall("GlobalUnlock", "Ptr", hHTML)
+
+
+    ; --------------------------------------------------------------------------
+    ; Allocate Unicode text memory.
+    ; --------------------------------------------------------------------------
+
+    textSize := (StrLen(text) + 1) * 2
+
+    hText := DllCall("GlobalAlloc"
+        , "UInt", 0x0042
+        , "UPtr", textSize
+        , "Ptr")
+
+    if (!hText)
+    {
+        CPDebug("ERROR: GlobalAlloc failed for Unicode text.")
+
+        DllCall("GlobalFree", "Ptr", hHTML)
+        return false
+    }
+
+    pText := DllCall("GlobalLock", "Ptr", hText, "Ptr")
+
+    if (!pText)
+    {
+        CPDebug("ERROR: GlobalLock failed for Unicode text.")
+
+        DllCall("GlobalFree", "Ptr", hHTML)
+        DllCall("GlobalFree", "Ptr", hText)
+
+        return false
+    }
+
+    StrPut(text, pText, StrLen(text) + 1, "UTF-16")
+
+    DllCall("GlobalUnlock", "Ptr", hText)
+
+
+    ; --------------------------------------------------------------------------
+    ; Open the clipboard.
+    ;
+    ; CRITICAL:
+    ;
+    ; The owner window must belong to THIS AutoHotkey script.
+    ;
+    ; Do not use GetForegroundWindow() here.
+    ;
+    ; EmptyClipboard() assigns clipboard ownership to the window supplied
+    ; to OpenClipboard(). Using Firefox's HWND would assign clipboard
+    ; ownership to Firefox instead of AutoHotkey.
+    ; --------------------------------------------------------------------------
+
+    hwnd := A_ScriptHwnd
+
+    if (!hwnd)
+    {
+        CPDebug("ERROR: A_ScriptHwnd is unavailable.")
+
+        DllCall("GlobalFree", "Ptr", hHTML)
+        DllCall("GlobalFree", "Ptr", hText)
+
+        return false
+    }
+
+    CPDebug("Clipboard writer HWND: " . hwnd)
+
+    ownerBefore := DllCall("GetClipboardOwner", "Ptr")
+
+    CPDebug("Clipboard owner before replacement: " . ownerBefore)
+
+
+    opened := false
+
+    Loop, %CLIPBOARD_RETRIES%
+    {
+        if (DllCall("OpenClipboard", "Ptr", hwnd))
+        {
+            opened := true
+            break
+        }
+
+        CPDebug("OpenClipboard retry: " . A_Index)
+
+        Sleep, %CLIPBOARD_RETRY_DELAY%
+    }
+
+    if (!opened)
+    {
+        CPDebug("ERROR: Could not open clipboard.")
+
+        DllCall("GlobalFree", "Ptr", hHTML)
+        DllCall("GlobalFree", "Ptr", hText)
+
+        return false
+    }
+
+
+    ; --------------------------------------------------------------------------
+    ; Replace clipboard.
+    ; --------------------------------------------------------------------------
+
+    DllCall("SetLastError", "UInt", 0)
+
+    emptyResult := DllCall("EmptyClipboard")
+
+    emptyError := DllCall("GetLastError", "UInt")
+
+    if (!emptyResult)
+    {
+        CPDebug("ERROR: EmptyClipboard failed. LastError=" . emptyError)
+
+        DllCall("CloseClipboard")
+
+        DllCall("GlobalFree", "Ptr", hHTML)
+        DllCall("GlobalFree", "Ptr", hText)
+
+        return false
+    }
+
+
+    ; --------------------------------------------------------------------------
+    ; Verify clipboard ownership.
+    ; --------------------------------------------------------------------------
+
+    ownerAfterEmpty := DllCall("GetClipboardOwner", "Ptr")
+
+    CPDebug("Clipboard owner after EmptyClipboard: "
+        . ownerAfterEmpty)
+
+    if (ownerAfterEmpty != hwnd)
+    {
+        CPDebug("WARNING: Clipboard owner does not match A_ScriptHwnd.")
+    }
+
+
+    ; --------------------------------------------------------------------------
+    ; Set CF_HTML first.
+    ;
+    ; HTML must be the highest-priority rich representation.
+    ; --------------------------------------------------------------------------
+
+    DllCall("SetLastError", "UInt", 0)
+
+    htmlResult := DllCall("SetClipboardData"
+        , "UInt", htmlFormat
+        , "Ptr", hHTML
+        , "Ptr")
+
+    htmlError := DllCall("GetLastError", "UInt")
+
+    if (htmlResult)
+    {
+        ; Ownership has transferred to Windows.
+        hHTML := 0
+
+        CPDebug("CF_HTML SetClipboardData succeeded.")
+    }
+    else
+    {
+        CPDebug("ERROR: CF_HTML SetClipboardData failed. LastError="
+            . htmlError)
+    }
+
+
+    ; --------------------------------------------------------------------------
+    ; Set CF_UNICODETEXT.
+    ;
+    ; This is intentionally attempted even if CF_HTML fails, so the
+    ; clipboard is not left without a text representation.
+    ; --------------------------------------------------------------------------
+
+    DllCall("SetLastError", "UInt", 0)
+
+    textResult := DllCall("SetClipboardData"
+        , "UInt", 13
+        , "Ptr", hText
+        , "Ptr")
+
+    textError := DllCall("GetLastError", "UInt")
+
+    if (textResult)
+    {
+        ; Ownership has transferred to Windows.
+        hText := 0
+
+        CPDebug("CF_UNICODETEXT SetClipboardData succeeded.")
+    }
+    else
+    {
+        CPDebug("WARNING: CF_UNICODETEXT SetClipboardData failed. LastError="
+            . textError)
+    }
+
+
+    ; --------------------------------------------------------------------------
+    ; Close clipboard.
+    ; --------------------------------------------------------------------------
+
+    closeResult := DllCall("CloseClipboard")
+
+    CPDebug("CloseClipboard result: " . closeResult)
+
+
+    ; --------------------------------------------------------------------------
+    ; Free memory that Windows did not take ownership of.
+    ; --------------------------------------------------------------------------
+
+    if (hHTML)
+        DllCall("GlobalFree", "Ptr", hHTML)
+
+    if (hText)
+        DllCall("GlobalFree", "Ptr", hText)
+
+
+    ; --------------------------------------------------------------------------
+    ; Read-back verification.
+    ;
+    ; SetClipboardData returning a nonzero handle proves the API accepted
+    ; the memory object. It does not prove that the final clipboard contains
+    ; the expected contents.
+    ;
+    ; We independently retrieve CF_HTML and CF_UNICODETEXT and compare
+    ; their actual contents with the strings we intended to write.
+    ; --------------------------------------------------------------------------
+
+    verifyOK := CPVerifyClipboardRichHTML(htmlFormat, html, text)
+
+    CPDebug("Clipboard read-back verification: " . verifyOK)
+
+    CPDebug("Clipboard write summary:"
+        . " | HTML=" . !!htmlResult
+        . " | TEXT=" . !!textResult
+        . " | VERIFY=" . verifyOK)
+
+    ; Rich paste should remain available when CF_HTML succeeded,
+    ; even if the secondary Unicode representation failed.
+    return !!htmlResult
+}
+
+
+
+; ==============================================================================
+; OLE CLIPBOARD CLEANUP
+; ==============================================================================
+
+CPClearOleClipboard()
+{
+    ; OleSetClipboard requires OLE initialization on the calling thread.
+    ;
+    ; OleInitialize returns:
+    ;   S_OK    = 0
+    ;   S_FALSE = 1
+    ;
+    ; Both indicate successful initialization.
+    ;
+    ; A negative HRESULT indicates failure, including RPC_E_CHANGED_MODE
+    ; when the thread was initialized with an incompatible apartment model.
+
+    oleInitResult := DllCall("Ole32\OleInitialize"
+        , "Ptr", 0
+        , "Int")
+
+    if (oleInitResult < 0)
+    {
+        CPDebug("WARNING: OleInitialize failed. HRESULT="
+            . oleInitResult)
+
+        return false
+    }
+
+
+    ; Release the existing OLE clipboard object.
+    ;
+    ; Passing NULL tells OLE to empty the clipboard and release the
+    ; IDataObject previously installed by OleSetClipboard().
+    ;
+    ; This is the same cleanup pattern used by Firefox's Windows
+    ; nsClipboard implementation.
+
+    oleClearResult := DllCall("Ole32\OleSetClipboard"
+        , "Ptr", 0
+        , "Int")
+
+    CPDebug("OleSetClipboard(NULL) HRESULT: "
+        . oleClearResult)
+
+
+    ; Match the successful OleInitialize call.
+    DllCall("Ole32\OleUninitialize")
+
+    return (oleClearResult >= 0)
+}
+
+
+
+; ==============================================================================
+; CF_HTML VALIDATION
+; ==============================================================================
+
+CPValidateCFHTML(html)
+{
+    if (html = "")
+        return false
+
+    ; Verify header fields.
+
+    if (!RegExMatch(html, "m)^Version:1\.0\r?$"))
+        return false
+
+    if (!RegExMatch(html, "m)^StartHTML:\d+"))
+        return false
+
+    if (!RegExMatch(html, "m)^EndHTML:\d+"))
+        return false
+
+    if (!RegExMatch(html, "m)^StartFragment:\d+"))
+        return false
+
+    if (!RegExMatch(html, "m)^EndFragment:\d+"))
+        return false
+
+
+    ; Read offset values.
+
+    if (!RegExMatch(html, "m)^StartHTML:(\d+)", match))
+        return false
+
+    startHTML := match1 + 0
+
+    if (!RegExMatch(html, "m)^EndHTML:(\d+)", match))
+        return false
+
+    endHTML := match1 + 0
+
+    if (!RegExMatch(html, "m)^StartFragment:(\d+)", match))
+        return false
+
+    startFragment := match1 + 0
+
+    if (!RegExMatch(html, "m)^EndFragment:(\d+)", match))
+        return false
+
+    endFragment := match1 + 0
+
+
+    ; Calculate actual byte length.
+
+    actualLength := Utf8ByteLength(html)
+
+    headerLength := InStr(html, "`r`n`r`n")
+
+    if (!headerLength)
+        return false
+
+
+    ; Validate offset ordering and bounds.
+
+    if (startHTML <= 0)
+        return false
+
+    if (endHTML <= startHTML)
+        return false
+
+    if (startFragment < startHTML)
+        return false
+
+    if (endFragment < startFragment)
+        return false
+
+    if (endFragment > endHTML)
+        return false
+
+    if (endHTML != actualLength)
+        return false
+
+
+    ; Verify fragment markers exist.
+
+    if (!InStr(html, "<!--StartFragment-->"))
+        return false
+
+    if (!InStr(html, "<!--EndFragment-->"))
+        return false
+
+    CPDebug("CF_HTML validation:"
+        . " | StartHTML=" . startHTML
+        . " | EndHTML=" . endHTML
+        . " | StartFragment=" . startFragment
+        . " | EndFragment=" . endFragment
+        . " | ActualBytes=" . actualLength)
+
+    return true
+}
+
+
+
+; ==============================================================================
+; CLIPBOARD READ-BACK VERIFICATION
+; ==============================================================================
+
+CPVerifyClipboardRichHTML(htmlFormat, expectedHTML, expectedText)
+{
+    global CLIPBOARD_RETRIES, CLIPBOARD_RETRY_DELAY
+
+    opened := false
+
+    Loop, %CLIPBOARD_RETRIES%
+    {
+        if (DllCall("OpenClipboard", "Ptr", A_ScriptHwnd))
+        {
+            opened := true
+            break
+        }
+
+        Sleep, %CLIPBOARD_RETRY_DELAY%
+    }
+
+    if (!opened)
+    {
+        CPDebug("VERIFY ERROR: Could not reopen clipboard.")
+        return false
+    }
+
+
+    ; --------------------------------------------------------------------------
+    ; Read back HTML.
+    ; --------------------------------------------------------------------------
+
+    actualHTML := ""
+    htmlMatches := false
+
+    hHTML := DllCall("GetClipboardData"
+        , "UInt", htmlFormat
+        , "Ptr")
+
+    if (hHTML)
+    {
+        pHTML := DllCall("GlobalLock", "Ptr", hHTML, "Ptr")
+
+        if (pHTML)
+        {
+            actualHTML := StrGet(pHTML, "UTF-8")
+
+            DllCall("GlobalUnlock", "Ptr", hHTML)
+
+            htmlMatches := (actualHTML == expectedHTML)
+        }
+    }
+
+    CPDebug("VERIFY CF_HTML:"
+        . " | Available=" . !!hHTML
+        . " | Matches=" . htmlMatches
+        . " | ExpectedLength=" . StrLen(expectedHTML)
+        . " | ActualLength=" . StrLen(actualHTML))
+
+
+    ; --------------------------------------------------------------------------
+    ; Read back Unicode text.
+    ; --------------------------------------------------------------------------
+
+    actualText := ""
+    textMatches := false
+
+    hText := DllCall("GetClipboardData"
+        , "UInt", 13
+        , "Ptr")
+
+    if (hText)
+    {
+        pText := DllCall("GlobalLock", "Ptr", hText, "Ptr")
+
+        if (pText)
+        {
+            actualText := StrGet(pText, "UTF-16")
+
+            DllCall("GlobalUnlock", "Ptr", hText)
+
+            textMatches := (actualText == expectedText)
+        }
+    }
+
+    CPDebug("VERIFY CF_UNICODETEXT:"
+        . " | Available=" . !!hText
+        . " | Matches=" . textMatches
+        . " | ExpectedLength=" . StrLen(expectedText)
+        . " | ActualLength=" . StrLen(actualText))
+
+
+    DllCall("CloseClipboard")
+
+    return (htmlMatches && textMatches)
+}
+
+
+
+; ==============================================================================
+; CLIPBOARD DIAGNOSTICS
+; ==============================================================================
+
+CPDebug(message)
+{
+    global DEBUG_CLEAN_PASTE, CLEAN_PASTE_DEBUG_LOG
+
+    if (!DEBUG_CLEAN_PASTE)
+        return
+
+    FormatTime, stamp,, yyyy-MM-dd HH:mm:ss
+
+    logLine := stamp . " | " . message . "`r`n"
+
+    FileAppend, %logLine%, %CLEAN_PASTE_DEBUG_LOG%, UTF-8
+}
+
+
+CPDebugOptions()
+{
+    global
+
+    CPDebug("CLEANING OPTIONS:"
+        . " | TABS=" . CLEAN_TABS
+        . " | LINKS=" . CLEAN_LINKS
+        . " | H1=" . CLEAN_H1
+        . " | H2-H6=" . CLEAN_H2_H6
+        . " | TABLE HEADERS=" . CLEAN_TABLE_HEADERS
+        . " | FONT SIZE=" . CLEAN_FONT_SIZE
+        . " | FONT COLOR=" . CLEAN_FONT_COLOR
+        . " | FONT FAMILY=" . CLEAN_FONT_FAMILY
+        . " | BOLD=" . CLEAN_BOLD
+        . " | ITALIC=" . CLEAN_ITALIC
+        . " | UNDERLINE=" . CLEAN_UNDERLINE
+        . " | BACKGROUND=" . CLEAN_BACKGROUND
+        . " | ALIGNMENT=" . CLEAN_ALIGNMENT
+        . " | CLASSES/IDS=" . CLEAN_CLASSES_IDS
+        . " | SPAN TAGS=" . CLEAN_SPAN_TAGS
+        . " | FONT TAGS=" . CLEAN_FONT_TAGS
+        . " | STYLESHEETS=" . CLEAN_STYLESHEETS)
+}
+
+
+CPCount(text, pattern)
+{
+    count := 0
+    pos := 1
+
+    while (pos := RegExMatch(text, pattern, match, pos))
+    {
+        count++
+        pos += StrLen(match)
+    }
+
+    return count
+}
+
+
+CPDebugClipboardFormats()
+{
+    ; Use our own script window for clipboard access.
+    ; This is a read-only operation.
+
+    if (!DllCall("OpenClipboard", "Ptr", A_ScriptHwnd))
+    {
+        CPDebug("ERROR: Could not enumerate clipboard formats.")
+        return
+    }
+
+    formats := ""
+    format := 0
+
+    while (format := DllCall("EnumClipboardFormats"
+        , "UInt", format
+        , "UInt"))
+    {
+        label := "standard"
+
+        if (format = 1)
+            label := "CF_TEXT"
+
+        else if (format = 2)
+            label := "CF_BITMAP"
+
+        else if (format = 7)
+            label := "CF_OEMTEXT"
+
+        else if (format = 8)
+            label := "CF_DIB"
+
+        else if (format = 13)
+            label := "CF_UNICODETEXT"
+
+        else if (format = 15)
+            label := "CF_HDROP"
+
+        else if (format >= 0xC000)
+        {
+            VarSetCapacity(buf, 512, 0)
+
+            chars := DllCall("GetClipboardFormatNameW"
+                , "UInt", format
+                , "Ptr", &buf
+                , "Int", 256
+                , "Int")
+
+            label := chars
+                ? StrGet(&buf, chars, "UTF-16")
+                : "registered"
+        }
+
+        formats .= (formats = "" ? "" : " | ")
+            . format . "=" . label
+    }
+
+    DllCall("CloseClipboard")
+
+    CPDebug("Clipboard formats: " . formats)
+}
+
+
+
+; ==============================================================================
+; RTF DIAGNOSTICS
+; ==============================================================================
+
+GetClipboardRTF()
+{
+    global CLIPBOARD_RETRIES, CLIPBOARD_RETRY_DELAY
+
+    formatID := DllCall("RegisterClipboardFormat"
+        , "Str", "Rich Text Format"
+        , "UInt")
+
+    if (!formatID)
+        return ""
+
+    rtf := ""
+    opened := false
+
+    Loop, %CLIPBOARD_RETRIES%
+    {
+        if (DllCall("OpenClipboard", "Ptr", A_ScriptHwnd))
+        {
+            opened := true
+            break
+        }
+
+        Sleep, %CLIPBOARD_RETRY_DELAY%
+    }
+
+    if (!opened)
+        return ""
+
+    hData := DllCall("GetClipboardData", "UInt", formatID, "Ptr")
+
+    if (hData)
+    {
+        pData := DllCall("GlobalLock", "Ptr", hData, "Ptr")
+
+        if (pData)
+        {
+            rtf := StrGet(pData, "CP0")
+            DllCall("GlobalUnlock", "Ptr", hData)
+        }
+    }
+
+    DllCall("CloseClipboard")
+
+    return rtf
+}
+
+
+
+; ==============================================================================
+; CF_HTML UTILITIES
+; ==============================================================================
+
+Utf8ByteLength(text)
+{
+    return StrPut(text, "UTF-8") - 1
+}
+
+
+PadOffset(number)
+{
+    return SubStr("0000000000" . number, -10)
+}
