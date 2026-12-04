@@ -1,0 +1,4 @@
+﻿on settnigs, remove this:
+.setting-row p {
+  max-width: 560px;
+  
