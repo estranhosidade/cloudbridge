@@ -1,0 +1,180 @@
+name: Build patched UltimaDark XPI
+on:
+  push:
+    branches:
+      - patch/ultimadark-prompt-free-build-20261205
+    paths:
+      - .github/workflows/build-ultimadark-no-prompts.yml
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: patch/ultimadark-prompt-free-build-20261205
+      - name: Patch and verify extension
+        shell: bash
+        run: |
+          python - <<'PY'
+          from io import BytesIO
+          from pathlib import Path
+          from urllib.request import urlopen
+          from zipfile import ZipFile, ZIP_DEFLATED
+
+          original = urlopen(
+              "https://raw.githubusercontent.com/estranhosidade/cloudbridge/main/ultimadark-1.6.81-four-mode-live-disable.xpi",
+              timeout=60
+          ).read()
+
+          def replace_once(source, old, new, label):
+              if source.count(old) != 1:
+                  raise RuntimeError(f"{label}: expected one exact match, got {source.count(old)}")
+              return source.replace(old, new, 1)
+
+          def replace_between(source, start_marker, end_marker, replacement, label):
+              if source.count(start_marker) != 1 or source.count(end_marker) != 1:
+                  raise RuntimeError(f"{label}: function boundary is missing or duplicated")
+              start = source.index(start_marker)
+              end = source.index(end_marker, start + len(start_marker))
+              return source[:start] + replacement + chr(10) + chr(10) + source[end:]
+
+          scheduled_button = '''          <button type="button" class="btn btn-sm btn-outline-warning text-nowrap ms-1"
+                      @click="$modals.showInfoModalForTimedMode()">SCHEDULED</button>
+          '''
+
+          source_exclude = """function confirmExcludeSite(site, onConfirm) {
+            if (typeof onConfirm === 'function') onConfirm();
+          }"""
+          source_include = """function confirmIncludeSite(site, onConfirm) {
+            const store = getStore();
+            const exclusions = site && Array.isArray(site.exclusionMatches) ? site.exclusionMatches : [];
+
+            if (store && typeof store.removeExclusionPattern === 'function' && exclusions.length) {
+              const storedPatterns = String(store.exclusionPatterns || '').split('\\n');
+              for (const matchedPattern of exclusions) {
+                const pattern = storedPatterns.find(entry => entry.split('#ud_')[0] === matchedPattern) || matchedPattern;
+                store.removeExclusionPattern(pattern, true);
+              }
+            }
+
+            if (typeof onConfirm === 'function') onConfirm();
+          }"""
+
+          bundle_exclude = """  function confirmExcludeSite(site, onConfirm) {
+              if (typeof onConfirm === "function") onConfirm();
+            }"""
+          bundle_include = """  function confirmIncludeSite(site, onConfirm) {
+              const store2 = getStore();
+              const exclusions = site && Array.isArray(site.exclusionMatches) ? site.exclusionMatches : [];
+              if (store2 && typeof store2.removeExclusionPattern === "function" && exclusions.length) {
+                const storedPatterns = String(store2.exclusionPatterns || "").split("\\n");
+                for (const matchedPattern of exclusions) {
+                  const pattern = storedPatterns.find((entry) => entry.split("#ud_")[0] === matchedPattern) || matchedPattern;
+                  store2.removeExclusionPattern(pattern, true);
+                }
+              }
+              if (typeof onConfirm === "function") onConfirm();
+            }"""
+
+          from zipfile import ZipFile
+          from pathlib import Path
+          from io import BytesIO
+
+          updates = {}
+          with ZipFile(BytesIO(original), "r") as zin:
+              for name in ("popup/popup.html", "options.html"):
+                  text = zin.read(name).decode("utf-8")
+                  updates[name] = replace_once(text, scheduled_button, "", name)
+
+              text = zin.read("popup/modules/modals.js").decode("utf-8")
+              text = replace_between(
+                  text,
+                  "function confirmExcludeSite(site, onConfirm) {",
+                  "function confirmIncludeSite(site, onConfirm) {",
+                  source_exclude,
+                  "modals.js exclude"
+              )
+              text = replace_between(
+                  text,
+                  "function confirmIncludeSite(site, onConfirm) {",
+                  "function showExclusionPriorityInfo() {",
+                  source_include,
+                  "modals.js include"
+              )
+              start_marker = "function showInfoModalForTimedMode() {"
+              end_marker = "// Inform user about Import Settings"
+              if text.count(start_marker) != 1 or text.count(end_marker) != 1:
+                  raise RuntimeError("modals.js: schedule-help function boundaries not found")
+              start = text.index(start_marker)
+              end = text.index(end_marker, start)
+              text = text[:start] + text[end:]
+              export = "    showImportSettingsInfo," + chr(10) + "    showInfoModalForTimedMode"
+              text = replace_once(text, export, "    showImportSettingsInfo", "modals.js exports")
+              updates["popup/modules/modals.js"] = text
+
+              text = zin.read("popup/bundle.js").decode("utf-8")
+              text = replace_between(
+                  text,
+                  "  function confirmExcludeSite(site, onConfirm) {",
+                  "  function confirmIncludeSite(site, onConfirm) {",
+                  bundle_exclude,
+                  "bundle exclude"
+              )
+              text = replace_between(
+                  text,
+                  "  function confirmIncludeSite(site, onConfirm) {",
+                  "  function showExclusionPriorityInfo() {",
+                  bundle_include,
+                  "bundle include"
+              )
+              start_marker = "  function showInfoModalForTimedMode() {"
+              end_marker = "  function showImportSettingsInfo() {"
+              if text.count(start_marker) != 1 or text.count(end_marker) != 1:
+                  raise RuntimeError("bundle: schedule-help function boundaries not found")
+              start = text.index(start_marker)
+              end = text.index(end_marker, start)
+              text = text[:start] + text[end:]
+              export = "      showImportSettingsInfo," + chr(10) + "      showInfoModalForTimedMode"
+              text = replace_once(text, export, "      showImportSettingsInfo", "bundle exports")
+              updates["popup/bundle.js"] = text
+
+              output = Path("dist")
+              output.mkdir(exist_ok=True)
+              out_path = output / "ultimadark-1.6.81-no-site-confirm-no-schedule.xpi"
+              with ZipFile(out_path, "w", compression=ZIP_DEFLATED, compresslevel=9) as zout:
+                  for info in zin.infolist():
+                      data = updates.get(info.filename)
+                      if data is None:
+                          data = zin.read(info.filename)
+                      zout.writestr(info, data.encode("utf-8") if isinstance(data, str) else data)
+
+          with ZipFile(out_path, "r") as check:
+              bad = check.testzip()
+              if bad:
+                  raise RuntimeError(f"ZIP integrity check failed at {bad}")
+              for name in ("popup/popup.html", "options.html", "popup/modules/modals.js", "popup/bundle.js"):
+                  text = check.read(name).decode("utf-8")
+                  if "SCHEDULED" in text or "showInfoModalForTimedMode" in text:
+                      raise RuntimeError(f"{name}: schedule UI reference remains")
+                  if "Are you sure you want to exclude" in text or "Do you want to include this site?" in text:
+                      raise RuntimeError(f"{name}: site confirmation remains")
+              bundle = check.read("popup/bundle.js").decode("utf-8")
+              if "store2.removeExclusionPattern(pattern, true)" not in bundle:
+                  raise RuntimeError("bundle missing silent exclusion cleanup")
+          print(f"Built and verified {out_path} ({out_path.stat().st_size} bytes)")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ultimadark-no-site-confirm-no-schedule
+          path: dist/ultimadark-1.6.81-no-site-confirm-no-schedule.xpi
+          if-no-files-found: error
+          compression-level: 0
+      - name: Publish XPI to branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add dist/ultimadark-1.6.81-no-site-confirm-no-schedule.xpi
+          git commit -m "Add UltimaDark build without site prompts or schedule"
+          git push origin HEAD:patch/ultimadark-prompt-free-build-20261205
