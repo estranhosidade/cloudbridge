@@ -1,6 +1,6 @@
 ﻿// ==UserScript==
 // @name         ⚡ Gbar
-// @version      1.6.16
+// @version      1.6.17
 // @description  Vertical-aware search box with live Google suggestions, configurable navigation, native/HTML breadcrumb tooltips, custom favicon, AI Mode query behavior, URL cleanup, direct links, and image downloads.
 // @include      https://scholar.google.com*
 // @include      https://www.google.com/
@@ -4504,8 +4504,10 @@ new MutationObserver(records => {
 // Commands:
 //   GPGBAR_TOOLTIP_COMMAND("tooltip=native") — use the browser's native title tooltip.
 //   GPGBAR_TOOLTIP_COMMAND("tooltip=html")   — use the custom HTML tooltip.
-// In HTML mode, explicit newlines (including <br> elements) determine the tooltip's
-// natural width: the longest line sets the width, up to the 420px safety limit.
+//   GPGBAR_TOOLTIP_COMMAND("tooltip=html max-width=600px") — set HTML max width.
+//   GPGBAR_TOOLTIP_COMMAND("tooltip=max-width=600px")      — change width only.
+// Accepts CSS lengths such as px, rem, em, vw, vh and %. The viewport safety limit
+// remains in place. Newlines determine natural width up to the configured max width.
 (() => {
 'use strict';
 const BREADCRUMB = 'div.Q6A6Dc.ddBkwd';
@@ -4514,6 +4516,7 @@ const DEFAULT_TOOLTIP_COMMAND = 'tooltip=html';
 const SHOW_DELAY = 120;   // ms — faster than the native ~700ms tooltip
 const HIDE_DELAY = 80;    // ms — small grace to avoid flicker
 let tooltipMode = 'html';
+let tooltipMaxWidth = '420px';
 let tooltipEl = null;
 let showTimer = null;
 let hideTimer = null;
@@ -4526,8 +4529,43 @@ let mouseX = 0;
 let mouseY = 0;
 
 function parseTooltipCommand(command) {
-    const match = String(command || '').trim().toLowerCase().match(/^tooltip=(native|html)$/);
-    return match ? match[1] : null;
+    const raw = String(command || '').trim().toLowerCase();
+    if (!raw) return null;
+
+    let mode = null;
+    let maxWidth = null;
+    const tokens = raw.split(/\s+/);
+
+    // Also accept a compact width-only command.
+    if (tokens.length === 1 && tokens[0].startsWith('tooltip=max-width=')) {
+        maxWidth = tokens[0].slice('tooltip=max-width='.length);
+    } else {
+        for (const token of tokens) {
+            const modeMatch = token.match(/^tooltip=(native|html)$/);
+            if (modeMatch && !mode) {
+                mode = modeMatch[1];
+                continue;
+            }
+            const widthMatch = token.match(/^max-width=(.+)$/);
+            if (widthMatch && !maxWidth) {
+                maxWidth = widthMatch[1];
+                continue;
+            }
+            return null;
+        }
+    }
+
+    if (!mode && !maxWidth) return null;
+
+    // Restrict values to simple CSS lengths; the viewport clamp is applied separately.
+    if (
+        maxWidth &&
+        !/^(?:\d+(?:\.\d+)?|\.\d+)(?:px|rem|em|vw|vh|vmin|vmax|ch|ex|%|cm|mm|in|pt|pc)$/.test(maxWidth)
+    ) {
+        return null;
+    }
+
+    return { mode, maxWidth };
 }
 
 // Remember original title attributes so switching modes never permanently
@@ -4619,17 +4657,31 @@ function syncTooltipTitles(root) {
 }
 
 function setTooltipCommand(command) {
-    const nextMode = parseTooltipCommand(command);
-    if (!nextMode) {
-        console.warn('Gbar tooltip command must be "tooltip=native" or "tooltip=html".');
+    const options = parseTooltipCommand(command);
+    if (!options) {
+        console.warn(
+            'Gbar tooltip command: use "tooltip=native", "tooltip=html", ' +
+            '"tooltip=html max-width=600px", or "tooltip=max-width=600px". ' +
+            'Widths must be CSS lengths such as px, rem, em, vw, vh or %.'
+        );
         return false;
     }
-    clearTimeout(showTimer);
-    clearTimeout(hideTimer);
-    hide();
-    restoreManagedTitles();
-    tooltipMode = nextMode;
-    syncTooltipTitles(document);
+
+    if (options.maxWidth) {
+        tooltipMaxWidth = options.maxWidth;
+        if (tooltipEl) {
+            tooltipEl.style.setProperty('--gp-tip-max-width', tooltipMaxWidth);
+        }
+    }
+
+    if (options.mode) {
+        clearTimeout(showTimer);
+        clearTimeout(hideTimer);
+        hide();
+        restoreManagedTitles();
+        tooltipMode = options.mode;
+        syncTooltipTitles(document);
+    }
     return true;
 }
 
@@ -4652,7 +4704,7 @@ function ensureStyle() {
         'position:fixed;',
         'z-index:2147483647;',
         'width:max-content;',
-        'max-width:min(420px,calc(100vw - 16px));',
+        'max-width:min(var(--gp-tip-max-width,420px),calc(100vw - 16px));',
         'box-sizing:border-box;',
         'padding:3px 7px;',
         'background:var(--gp-tip-bg);',
@@ -4694,6 +4746,7 @@ function ensureTooltip() {
     tooltipEl = document.createElement('div');
     tooltipEl.className = 'gp-custom-tooltip';
     tooltipEl.setAttribute('role', 'tooltip');
+    tooltipEl.style.setProperty('--gp-tip-max-width', tooltipMaxWidth);
     document.body.appendChild(tooltipEl);
     return tooltipEl;
 }
