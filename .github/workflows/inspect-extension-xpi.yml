@@ -7,32 +7,97 @@ on:
       - 'multi-domain-container-enforcer.xpi.b64.txt'
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
-  inspect:
+  build-and-update:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Unpack extension
+      - name: Patch toolbar pause menu and rebuild XPI
         run: |
           python - <<'PY'
-          import base64, zipfile, pathlib
-          src = pathlib.Path("multi-domain-container-enforcer.xpi.b64.txt")
-          data = base64.b64decode(src.read_text())
-          pathlib.Path("multi-domain-container-enforcer.xpi").write_bytes(data)
-          with zipfile.ZipFile("multi-domain-container-enforcer.xpi") as z:
-              z.extractall("unpacked")
-              print("FILES:")
-              for n in z.namelist():
-                  print(n)
+          import base64, io, json, pathlib, zipfile
+          encoded = pathlib.Path("multi-domain-container-enforcer.xpi.b64.txt").read_text()
+          original = base64.b64decode("".join(encoded.split()))
+          files = {}
+          with zipfile.ZipFile(io.BytesIO(original)) as source:
+              for item in source.infolist():
+                  files[item.filename] = source.read(item.filename)
+
+          manifest = json.loads(files["manifest.json"])
+          assert manifest.get("manifest_version") == 2
+          assert "menus" in manifest.get("permissions", [])
+          background = files["background.js"].decode("utf-8")
+
+          old_update = """      await browser.menus.update(PAUSE_MENU_ID, {
+                checked: redirectionPaused,
+                title: "Pause container redirection"
+              });"""
+          new_update = """      await browser.menus.update(PAUSE_MENU_ID, {
+                title: redirectionPaused
+                  ? "Unpause container redirection"
+                  : "Pause container redirection"
+              });"""
+          old_create = """        title: "Pause container redirection",
+                type: "checkbox",
+                checked: redirectionPaused,
+                contexts: ["browser_action"]"""
+          new_create = """        title: redirectionPaused
+                  ? "Unpause container redirection"
+                  : "Pause container redirection",
+                type: "normal",
+                contexts: ["browser_action"]"""
+          old_click = """  browser.menus.onClicked.addListener((info) => {
+              if (info.menuItemId !== PAUSE_MENU_ID) {
+                return;
+              }
+
+              const nextValue = typeof info.checked === "boolean"
+                ? info.checked
+                : !redirectionPaused;
+              setRedirectionPaused(nextValue, "toolbar context menu");
+            });"""
+          new_click = """  browser.menus.onClicked.addListener(async info => {
+              if (info.menuItemId !== PAUSE_MENU_ID) {
+                return;
+              }
+
+              // Use the latest in-memory state for this normal toggle action.
+              await initializationPromise;
+              await setRedirectionPaused(!redirectionPaused, "toolbar context menu");
+            });"""
+
+          replacements = [(old_update, new_update), (old_create, new_create), (old_click, new_click)]
+          for old, new in replacements:
+              if background.count(old) != 1:
+                  raise SystemExit("Expected exactly one matching pause-menu block; refusing to patch")
+              background = background.replace(old, new, 1)
+
+          files["background.js"] = background.encode("utf-8")
+          output = "multi-domain-container-enforcer@eric.desktop.xpi"
+          with zipfile.ZipFile(output, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as target:
+              for name, content in files.items():
+                  target.writestr(name, content)
+
+          with zipfile.ZipFile(output) as check:
+              if check.testzip() is not None:
+                  raise SystemExit("XPI integrity check failed")
+              check_manifest = json.loads(check.read("manifest.json"))
+              check_bg = check.read("background.js").decode("utf-8")
+              assert "menus" in check_manifest["permissions"]
+              assert 'type: "normal"' in check_bg
+              assert "Unpause container redirection" in check_bg
+              assert "checked: redirectionPaused" not in check_bg
+          pathlib.Path("background.js").write_text(background, encoding="utf-8")
+          print(f"Built {output} ({pathlib.Path(output).stat().st_size} bytes)")
           PY
-      - name: Package source snapshot
+          node --check background.js
+      - name: Commit updated XPI and remove temporary staging files
         run: |
-          cd unpacked
-          zip -r ../source-inspection.zip .
-      - uses: actions/upload-artifact@v4
-        with:
-          name: extension-source-inspection
-          path: source-inspection.zip
-          retention-days: 1
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- 'multi-domain-container-enforcer@eric.desktop.xpi'
+          git rm -f -- 'multi-domain-container-enforcer.xpi.b64.txt' '.github/workflows/inspect-extension-xpi.yml'
+          git commit -m "Add dynamic toolbar pause and unpause menu"
+          git push origin HEAD:main
