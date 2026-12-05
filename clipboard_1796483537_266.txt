@@ -1,7 +1,7 @@
 ﻿// ==UserScript==
 // @name         ⚡ Gbar
-// @version      1.6.15
-// @description  Vertical-aware search box with live Google suggestions, configurable navigation including Google Books, Google-only custom favicon, configurable AI Mode query behavior, device-theme-aware settings, URL cleanup, redirect link cleaning, direct links, and image downloads.
+// @version      1.6.16
+// @description  Vertical-aware search box with live Google suggestions, configurable navigation, native/HTML breadcrumb tooltips, custom favicon, AI Mode query behavior, URL cleanup, direct links, and image downloads.
 // @include      https://scholar.google.com*
 // @include      https://www.google.com/
 // @include      https://www.google.com/search?q=*&*=gws-wiz-modeless-web-only*
@@ -4500,177 +4500,311 @@ new MutationObserver(records => {
 })();
 
 
-//tooltip
-// Fast, custom tooltip for Google result breadcrumbs. Replaces the slow
-// native "title" tooltip. Shows the full text of "div.Q6A6Dc.ddBkwd" and
-// also triggers when hovering "div.cvP2Ce.kb0PBd" (which wraps that text).
+// TOOLTIP COMMAND
+// Commands:
+//   GPGBAR_TOOLTIP_COMMAND("tooltip=native") — use the browser's native title tooltip.
+//   GPGBAR_TOOLTIP_COMMAND("tooltip=html")   — use the custom HTML tooltip.
+// In HTML mode, explicit newlines (including <br> elements) determine the tooltip's
+// natural width: the longest line sets the width, up to the 420px safety limit.
 (() => {
 'use strict';
 const BREADCRUMB = 'div.Q6A6Dc.ddBkwd';
 const HOVER_HOST = 'div.cvP2Ce.kb0PBd';
+const DEFAULT_TOOLTIP_COMMAND = 'tooltip=html';
 const SHOW_DELAY = 120;   // ms — faster than the native ~700ms tooltip
 const HIDE_DELAY = 80;    // ms — small grace to avoid flicker
+let tooltipMode = 'html';
 let tooltipEl = null;
 let showTimer = null;
 let hideTimer = null;
 let currentEl = null;
+const managedTitleOriginals = new WeakMap();
+const managedTitleElements = new Set();
 
-// Track mouse position to mimic native tooltip placement
+// Track mouse position to mimic native tooltip placement.
 let mouseX = 0;
 let mouseY = 0;
-document.addEventListener('mousemove', (e) => {
-    mouseX = e.clientX;
-    mouseY = e.clientY;
-    // Native behavior: cursor movement dismisses a visible tooltip.
-    if (tooltipEl && tooltipEl.classList.contains('visible')) {
-        hide();
-    }
-}, true);
 
-function ensureStyle() {
-if (document.getElementById('gp-custom-tooltip-style')) return;
-const style = document.createElement('style');
-style.id = 'gp-custom-tooltip-style';
-style.textContent = [
-'.gp-custom-tooltip{',
-'position:fixed;',
-'z-index:2147483647;',
-'max-width:200px;',
-'padding:3px 7px;',
-'background:var(--gp-tip-bg);',
-'color:var(--gp-tip-fg);',
-'font-size:12px;',
-'border-radius:6px;',
-'border:1px solid var(--gp-tip-border);',
-'box-shadow:0 1px 4px rgba(0,0,0,.4);',
-'pointer-events:none;',
-'opacity:0;',
-'transform:translateY(1px);',
-'transition:opacity .08s ease,transform .08s ease;',
-'white-space:normal;',
-'overflow-wrap:anywhere;',
-'word-break:break-word;',
-'}',
-// Dark theme (default): near-black surface, light border.
-'.gp-custom-tooltip{',
-'--gp-tip-bg:#000;',
-'--gp-tip-fg:#fff;',
-'--gp-tip-border:rgba(255,255,255,.55);',
-'}',
-// Light theme: light surface, dark border.
-'@media (prefers-color-scheme: light){',
-'.gp-custom-tooltip{',
-'--gp-tip-bg:#fff;',
-'--gp-tip-fg:#000;',
-'--gp-tip-border:rgba(0,0,0,.55);',
-'}',
-'}',
-'.gp-custom-tooltip.visible{opacity:1;transform:translateY(0);}'
-].join('');
-(document.head || document.documentElement).appendChild(style);
+function parseTooltipCommand(command) {
+    const match = String(command || '').trim().toLowerCase().match(/^tooltip=(native|html)$/);
+    return match ? match[1] : null;
 }
 
-function ensureTooltip() {
-if (tooltipEl) return tooltipEl;
-ensureStyle();
-tooltipEl = document.createElement('div');
-tooltipEl.className = 'gp-custom-tooltip';
-tooltipEl.setAttribute('role', 'tooltip');
-document.body.appendChild(tooltipEl);
-return tooltipEl;
+// Remember original title attributes so switching modes never permanently
+// destroys titles belonging to the page.
+function setManagedTitle(element, value) {
+    if (!element) return;
+    if (!managedTitleOriginals.has(element)) {
+        managedTitleOriginals.set(
+            element,
+            element.hasAttribute('title') ? element.getAttribute('title') : null
+        );
+        managedTitleElements.add(element);
+    }
+    if (element.getAttribute('title') !== value) {
+        element.setAttribute('title', value);
+    }
+}
+
+function restoreManagedTitles() {
+    for (const element of managedTitleElements) {
+        const original = managedTitleOriginals.get(element);
+        if (element.isConnected) {
+            if (original === null) {
+                element.removeAttribute('title');
+            } else {
+                element.setAttribute('title', original);
+            }
+        }
+        managedTitleOriginals.delete(element);
+    }
+    managedTitleElements.clear();
 }
 
 // Resolve the text element for a hovered node.
 function resolveBreadcrumb(node) {
-if (!node || node.nodeType !== Node.ELEMENT_NODE) return null;
-if (node.matches(BREADCRUMB)) return node;
-const host = node.closest(HOVER_HOST) || node.closest(BREADCRUMB);
-if (!host) return null;
-const inner = host.querySelector(BREADCRUMB);
-if (inner) return inner;
-if (host.matches(BREADCRUMB)) return host;
-const ancestor = host.closest(BREADCRUMB);
-if (ancestor) return ancestor;
-const sibling = host.parentElement && host.parentElement.querySelector(BREADCRUMB);
-return sibling || null;
+    if (!node || node.nodeType !== Node.ELEMENT_NODE) return null;
+    if (node.matches(BREADCRUMB)) return node;
+    const host = node.closest(HOVER_HOST) || node.closest(BREADCRUMB);
+    if (!host) return null;
+    const inner = host.querySelector(BREADCRUMB);
+    if (inner) return inner;
+    if (host.matches(BREADCRUMB)) return host;
+    const ancestor = host.closest(BREADCRUMB);
+    if (ancestor) return ancestor;
+    const sibling = host.parentElement && host.parentElement.querySelector(BREADCRUMB);
+    return sibling || null;
 }
 
-function place(el) {
-const tip = ensureTooltip();
-const tipRect = tip.getBoundingClientRect();
-
-// Position relative to the mouse cursor (like native tooltips)
-let top = mouseY + 15;
-let left = mouseX + 10;
-
-// Flip to the left if it overflows the right edge
-if (left + tipRect.width > window.innerWidth - 4) {
-    left = mouseX - tipRect.width - 10;
-}
-// Flip to the top if it overflows the bottom edge
-if (top + tipRect.height > window.innerHeight - 4) {
-    top = mouseY - tipRect.height - 10;
-}
-
-// Ensure it stays within the viewport boundaries
-if (left < 4) left = 4;
-if (top < 4) top = 4;
-
-tip.style.top = top + 'px';
-tip.style.left = left + 'px';
+// Preserve explicit text newlines and <br> elements. Those line breaks also
+// determine the max-content width of the custom tooltip.
+function getTooltipText(element) {
+    if (!element) return '';
+    const clone = element.cloneNode(true);
+    clone.querySelectorAll('br').forEach((br) => {
+        br.replaceWith(document.createTextNode('\n'));
+    });
+    return String(clone.textContent || '')
+        .replace(/\u00a0/g, ' ')
+        .replace(/\r\n?/g, '\n')
+        .split('\n')
+        .map((line) => line.replace(/[\t ]+/g, ' ').trim())
+        .join('\n')
+        .trim();
 }
 
-function show(el) {
-const text = (el.textContent || '').trim();
-if (!text) return;
-const tip = ensureTooltip();
-tip.textContent = text;
-tip.classList.add('visible');
-place(el);
+// Keep native title attributes synchronized with Google result DOM updates.
+// In HTML mode, empty titles suppress the browser tooltip and avoid duplicates.
+function syncTooltipTitles(root) {
+    if (!root) return;
+    const selector = BREADCRUMB + ', ' + HOVER_HOST;
+    const nodes = [];
+    if (root.nodeType === Node.ELEMENT_NODE && root.matches(selector)) {
+        nodes.push(root);
+    }
+    if (typeof root.querySelectorAll === 'function') {
+        root.querySelectorAll(selector).forEach((node) => nodes.push(node));
+    }
+
+    nodes.forEach((node) => {
+        const breadcrumb = resolveBreadcrumb(node);
+        if (!breadcrumb) return;
+        const host = node.matches(HOVER_HOST) ? node : node.closest(HOVER_HOST);
+        const targets = new Set([host, breadcrumb].filter(Boolean));
+        const text = getTooltipText(breadcrumb);
+        targets.forEach((target) => {
+            setManagedTitle(target, tooltipMode === 'native' ? text : '');
+        });
+    });
+}
+
+function setTooltipCommand(command) {
+    const nextMode = parseTooltipCommand(command);
+    if (!nextMode) {
+        console.warn('Gbar tooltip command must be "tooltip=native" or "tooltip=html".');
+        return false;
+    }
+    clearTimeout(showTimer);
+    clearTimeout(hideTimer);
+    hide();
+    restoreManagedTitles();
+    tooltipMode = nextMode;
+    syncTooltipTitles(document);
+    return true;
+}
+
+// Expose the two commands for live switching from the browser console.
+try {
+    window.GPGBAR_TOOLTIP_COMMAND = setTooltipCommand;
+} catch (error) {}
+try {
+    if (typeof unsafeWindow !== 'undefined') {
+        unsafeWindow.GPGBAR_TOOLTIP_COMMAND = setTooltipCommand;
+    }
+} catch (error) {}
+
+function ensureStyle() {
+    if (document.getElementById('gp-custom-tooltip-style')) return;
+    const style = document.createElement('style');
+    style.id = 'gp-custom-tooltip-style';
+    style.textContent = [
+        '.gp-custom-tooltip{',
+        'position:fixed;',
+        'z-index:2147483647;',
+        'width:max-content;',
+        'max-width:min(420px,calc(100vw - 16px));',
+        'box-sizing:border-box;',
+        'padding:3px 7px;',
+        'background:var(--gp-tip-bg);',
+        'color:var(--gp-tip-fg);',
+        'font-size:12px;',
+        'border-radius:6px;',
+        'border:1px solid var(--gp-tip-border);',
+        'box-shadow:0 1px 4px rgba(0,0,0,.4);',
+        'pointer-events:none;',
+        'opacity:0;',
+        'transform:translateY(1px);',
+        'transition:opacity .08s ease,transform .08s ease;',
+        'white-space:pre-wrap;',
+        'overflow-wrap:anywhere;',
+        'word-break:break-word;',
+        '}',
+        // Dark theme (default): near-black surface, light border.
+        '.gp-custom-tooltip{',
+        '--gp-tip-bg:#000;',
+        '--gp-tip-fg:#fff;',
+        '--gp-tip-border:rgba(255,255,255,.55);',
+        '}',
+        // Light theme: light surface, dark border.
+        '@media (prefers-color-scheme: light){',
+        '.gp-custom-tooltip{',
+        '--gp-tip-bg:#fff;',
+        '--gp-tip-fg:#000;',
+        '--gp-tip-border:rgba(0,0,0,.55);',
+        '}',
+        '}',
+        '.gp-custom-tooltip.visible{opacity:1;transform:translateY(0);}'
+    ].join('');
+    (document.head || document.documentElement).appendChild(style);
+}
+
+function ensureTooltip() {
+    if (tooltipEl) return tooltipEl;
+    ensureStyle();
+    tooltipEl = document.createElement('div');
+    tooltipEl.className = 'gp-custom-tooltip';
+    tooltipEl.setAttribute('role', 'tooltip');
+    document.body.appendChild(tooltipEl);
+    return tooltipEl;
+}
+
+function place() {
+    const tip = ensureTooltip();
+    const tipRect = tip.getBoundingClientRect();
+
+    // Position relative to the mouse cursor (like native tooltip placement).
+    let top = mouseY + 15;
+    let left = mouseX + 10;
+
+    // Flip to the left if it overflows the right edge.
+    if (left + tipRect.width > window.innerWidth - 4) {
+        left = mouseX - tipRect.width - 10;
+    }
+    // Flip to the top if it overflows the bottom edge.
+    if (top + tipRect.height > window.innerHeight - 4) {
+        top = mouseY - tipRect.height - 10;
+    }
+
+    // Ensure it stays within the viewport boundaries.
+    if (left < 4) left = 4;
+    if (top < 4) top = 4;
+
+    tip.style.top = top + 'px';
+    tip.style.left = left + 'px';
+}
+
+function show(element) {
+    if (tooltipMode !== 'html') return;
+    const text = getTooltipText(element);
+    if (!text) return;
+    const tip = ensureTooltip();
+    tip.textContent = text;
+    tip.classList.add('visible');
+    place();
 }
 
 function hide() {
-clearTimeout(showTimer);
-clearTimeout(hideTimer);
-if (tooltipEl) tooltipEl.classList.remove('visible');
-currentEl = null;
+    clearTimeout(showTimer);
+    clearTimeout(hideTimer);
+    if (tooltipEl) tooltipEl.classList.remove('visible');
+    currentEl = null;
 }
 
-function scheduleShow(el) {
-clearTimeout(hideTimer);
-clearTimeout(showTimer);
-showTimer = setTimeout(() => {
-    currentEl = el;
-    show(el);
-}, SHOW_DELAY);
+function scheduleShow(element) {
+    clearTimeout(hideTimer);
+    clearTimeout(showTimer);
+    showTimer = setTimeout(() => {
+        if (tooltipMode !== 'html') return;
+        currentEl = element;
+        show(element);
+    }, SHOW_DELAY);
 }
 
 function scheduleHide() {
-clearTimeout(showTimer);
-clearTimeout(hideTimer);
-hideTimer = setTimeout(hide, HIDE_DELAY);
+    clearTimeout(showTimer);
+    clearTimeout(hideTimer);
+    hideTimer = setTimeout(hide, HIDE_DELAY);
 }
 
+document.addEventListener('mousemove', (event) => {
+    mouseX = event.clientX;
+    mouseY = event.clientY;
+    // Native behavior: cursor movement dismisses a visible custom tooltip.
+    if (
+        tooltipMode === 'html' &&
+        tooltipEl &&
+        tooltipEl.classList.contains('visible')
+    ) {
+        hide();
+    }
+}, true);
+
 document.addEventListener('mouseover', (event) => {
-const el = resolveBreadcrumb(event.target);
-if (!el) return;
-scheduleShow(el);
+    if (tooltipMode !== 'html') return;
+    const element = resolveBreadcrumb(event.target);
+    if (!element) return;
+    scheduleShow(element);
 }, true);
 
 document.addEventListener('mouseout', (event) => {
-if (!currentEl) return;
-const to = event.relatedTarget;
-// Keep visible while moving between the host and the breadcrumb.
-if (to && (currentEl.contains(to) || resolveBreadcrumb(to))) return;
-scheduleHide();
+    if (tooltipMode !== 'html' || !currentEl) return;
+    const to = event.relatedTarget;
+    // Keep visible while moving between the host and the breadcrumb.
+    if (to && (currentEl.contains(to) || resolveBreadcrumb(to))) return;
+    scheduleHide();
 }, true);
 
-// Native tooltips disappear when the page is scrolled
+// Google may replace or refresh result nodes after the initial page load.
+const TooltipMutationObserver = window.MutationObserver || window.WebKitMutationObserver;
+if (TooltipMutationObserver && document.documentElement) {
+    const observer = new TooltipMutationObserver(() => {
+        syncTooltipTitles(document);
+    });
+    observer.observe(document.documentElement, {
+        childList: true,
+        characterData: true,
+        subtree: true
+    });
+}
+
+// Apply the default command after all handlers and helpers are ready.
+setTooltipCommand(DEFAULT_TOOLTIP_COMMAND);
+
+// Native tooltips disappear when the page is scrolled.
 window.addEventListener('scroll', hide, true);
 window.addEventListener('resize', hide);
 })();
-
-
+ 
 // ############################################################################
 // MODULE 07 — GOOGLE DIRECT LINKS (PAGES & IMAGES)
 // Restores Google redirect URLs to their direct destinations, blocks the
