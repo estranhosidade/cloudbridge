@@ -1,0 +1,38 @@
+name: Temporary extension source inspection
+
+on:
+  push:
+    paths:
+      - '.github/workflows/inspect-extension-xpi.yml'
+      - 'multi-domain-container-enforcer.xpi.b64.txt'
+
+permissions:
+  contents: read
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack extension
+        run: |
+          python - <<'PY'
+          import base64, zipfile, pathlib
+          src = pathlib.Path("multi-domain-container-enforcer.xpi.b64.txt")
+          data = base64.b64decode(src.read_text())
+          pathlib.Path("multi-domain-container-enforcer.xpi").write_bytes(data)
+          with zipfile.ZipFile("multi-domain-container-enforcer.xpi") as z:
+              z.extractall("unpacked")
+              print("FILES:")
+              for n in z.namelist():
+                  print(n)
+          PY
+      - name: Package source snapshot
+        run: |
+          cd unpacked
+          zip -r ../source-inspection.zip .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: extension-source-inspection
+          path: source-inspection.zip
+          retention-days: 1
