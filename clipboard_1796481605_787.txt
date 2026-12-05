@@ -1,0 +1,535 @@
+﻿// ==UserScript==
+// @name         ⚡ YouTube Better Embed
+// @namespace    http://tampermonkey.net/
+// @version      2.3
+// @description  Enforces native video controls and hides everything except the video when media is loaded on YouTube embed videos
+// @include      https://www.youtube.com/embed/*
+// @include      https://www.youtube-nocookie.com/*
+// @run-at       document-start
+// @grant        none
+// ==/UserScript==
+
+(function() {
+    'use strict';
+
+    /**
+     * =========================================================================
+     * ARCHITECTURAL INTENT & DESIGN PRINCIPLES
+     * =========================================================================
+     * 1. PROTOTYPE HIJACKING:
+     * Intercepts currentTime, play and pause operations during user interaction.
+     *
+     * 2. VIDEO LAYOUT ENFORCEMENT:
+     * Keeps native controls enabled and prevents YouTube from removing the
+     * video's required layout styles.
+     *
+     * 3. VIDEO-ONLY MODE:
+     * When media is loaded, unrelated page elements are hidden using generic
+     * CSS selectors instead of depending on YouTube's particular class names.
+     * The video and all its ancestor containers remain in the layout.
+     *
+     * Video-only mode stays active while playing, paused, buffering, or ended.
+     * It is disabled when the media is unloaded or the video element disappears.
+     *
+     * 4. CURSOR VISIBILITY:
+     * Keeps the cursor visible over the video.
+     * =========================================================================
+     */
+
+
+    // --- 1. LIVE CSS INJECTION LAYER ---
+
+    const style = document.createElement('style');
+
+    style.textContent = `
+        /* YouTube Embed Custom Suppression Rules */
+
+        .ytp-autohide .caption-window.ytp-caption-window-bottom,
+        .ytp-hide-controls .caption-window.ytp-caption-window-bottom,
+        .ytp-muted-autoplay .caption-window.ytp-caption-window-bottom,
+        #player-control-overlay.fadein .player-controls-content,
+        .action-menu-engagement-buttons-wrapper,
+        .fullscreen-controls-always-on.delhi-player .fullscreen-action-menu,
+        .ytSmartImationsContent > ytd-button-renderer > yt-button-shape,
+        .quick-actions-wrapper,
+        .ytmVideoInfoOverlay,
+        .yt-spec-touch-feedback-shape--overlay-touch-response-inverse,
+        .playerButtonImage,
+        .ytp-paid-content-overlay,
+        [class="ytp-impression-link"],
+        .action-menu-engagement-buttons-wrapper.delhi-player,
+        div.yt-spec-touch-feedback-shape__fill,
+        .ytp-scroll-min.ytp-related-on-error-overlay,
+        .ytp-tooltip-text,
+        .ytp-title-channel-logo,
+        .ytp-pause-overlay,
+        .html5-info-bar,
+        .html5-title,
+        .text-height,
+        .ytp-embed .ytp-info-panel-preview,
+        .ytp-can-sentiment.ytp-can-share.html5-info-bar *,
+        .ytp-chrome-top,
+        .ytp-tooltip.ytp-preview,
+        .ytp-gradient-top {
+            display: none !important;
+        }
+
+
+        /* === Keep Mouse Cursor Visible Over Video === */
+
+        video,
+        html body.vsc-initialized video {
+            cursor: default !important;
+        }
+
+        #movie_player.ytp-autohide video,
+        #movie_player.ytp-hide-controls video {
+            cursor: default !important;
+        }
+
+
+        /* === Player Black Top Bar Shade === */
+
+        .ytmCuedOverlayGradient {
+            display: none !important;
+        }
+
+
+        /* === Player Bottom === */
+
+        .ytp-chrome-bottom {
+            width: 99.7vw !important;
+            left: 0 !important;
+        }
+
+
+        /* === Video Sizing === */
+
+        html body.vsc-initialized video {
+            max-height: 100vh !important;
+        }
+
+
+        /* === YouTube Embed Structural Hides === */
+
+        .ytPlayerControlsContainerRendered:has(video-cover.ytmVideoCoverHost.hidden) {
+            display: none !important;
+        }
+
+        .ytmEmbedsInfoPanelRendererHost,
+        .ytmVideoInfoChannelContainer {
+            display: none !important;
+        }
+
+        .enable-rtl-mirroring .ytmVideoInfoLogoEnabled {
+            -moz-padding-start: 0px;
+            padding-inline-start: 0px;
+        }
+
+        .ytmVideoInfoChannelTitle {
+            font-size: 4vh !important;
+        }
+
+
+        /* ================================================================
+           GENERAL VIDEO-ONLY MODE
+           ================================================================ */
+
+        html.video-only-mode {
+            background: #000 !important;
+            overflow: hidden !important;
+        }
+
+        html.video-only-mode body {
+            margin: 0 !important;
+            background: #000 !important;
+        }
+
+        /*
+         * Hide every element that is neither a video nor an ancestor of one.
+         *
+         * :not(video) excludes the video element itself.
+         * :not(:has(video)) excludes elements containing a video.
+         *
+         * This works without depending on YouTube-specific element classes.
+         */
+        html.video-only-mode *:not(video):not(:has(video)) {
+            display: none !important;
+        }
+
+        /*
+         * Make the remaining ancestor containers invisible without removing
+         * them from the layout.
+         */
+        html.video-only-mode * {
+            visibility: hidden !important;
+        }
+
+        /*
+         * Explicitly restore visibility and interactivity to the video.
+         */
+        html.video-only-mode video {
+            display: block !important;
+            visibility: visible !important;
+            opacity: 1 !important;
+            pointer-events: auto !important;
+            cursor: default !important;
+        }
+    `;
+
+    if (document.head) {
+        document.head.appendChild(style);
+    } else {
+        document.documentElement.appendChild(style);
+    }
+
+
+    // --- 2. VIDEO-ONLY MODE STATE MANAGER ---
+
+    let videoOnlyTarget = null;
+
+    const videoOnlyEvents = [
+        'loadedmetadata',
+        'loadeddata',
+        'canplay',
+        'play',
+        'playing',
+        'pause',
+        'ended',
+        'emptied',
+        'error',
+        'abort'
+    ];
+
+
+    function syncVideoOnlyMode() {
+        const video = document.querySelector('video.video-stream');
+
+        /*
+         * Rebind events when YouTube replaces its video element.
+         */
+        if (video !== videoOnlyTarget) {
+            if (videoOnlyTarget) {
+                for (const eventName of videoOnlyEvents) {
+                    videoOnlyTarget.removeEventListener(
+                        eventName,
+                        syncVideoOnlyMode
+                    );
+                }
+            }
+
+            videoOnlyTarget = video;
+
+            if (videoOnlyTarget) {
+                for (const eventName of videoOnlyEvents) {
+                    videoOnlyTarget.addEventListener(
+                        eventName,
+                        syncVideoOnlyMode
+                    );
+                }
+            }
+        }
+
+        const root = document.documentElement;
+
+        if (!root) {
+            return;
+        }
+
+        /*
+         * Do not deactivate on pause or ended.
+         *
+         * readyState > 0 means the media has information available.
+         * Once active, video-only mode remains active while playing, paused,
+         * buffering, or displaying the final frame.
+         */
+        const shouldEnable = Boolean(
+            video && video.readyState > 0
+        );
+
+        root.classList.toggle(
+            'video-only-mode',
+            shouldEnable
+        );
+    }
+
+
+    // --- 3. JAVASCRIPT PROTOTYPE CORE ENGINE ---
+
+    const videoProto = HTMLMediaElement.prototype;
+
+    const realPlay = videoProto.play;
+    const realPause = videoProto.pause;
+
+    /*
+     * Cache the native currentTime getter and setter.
+     */
+    const nativeCurrentTimeDescriptor =
+        Object.getOwnPropertyDescriptor(videoProto, 'currentTime');
+
+    const nativeCurrentTimeGet =
+        nativeCurrentTimeDescriptor.get;
+
+    const nativeCurrentTimeSet =
+        nativeCurrentTimeDescriptor.set;
+
+
+    // --- State Flags ---
+
+    let isUserInteracting = false;
+    let fakeTime = 0;
+
+
+    // --- Forced Video Layout ---
+
+    const FORCED_STYLES =
+        "display: block !important; " +
+        "opacity: 1 !important; " +
+        "visibility: visible !important; " +
+        "pointer-events: auto !important;";
+
+
+    /**
+     * Reassert video layout and controls configuration.
+     */
+    function enforceVideoSpecs(video) {
+        if (!video) {
+            return;
+        }
+
+        if (video.getAttribute('controls') !== 'true') {
+            video.setAttribute('controls', 'true');
+        }
+
+        if (!video.controls) {
+            video.controls = true;
+        }
+
+        if (video.hasAttribute('controlslist')) {
+            video.removeAttribute('controlslist');
+        }
+
+        const currentStyle = video.getAttribute('style') || '';
+
+        if (!currentStyle.includes('display: block !important')) {
+            const widthMatch =
+                currentStyle.match(/width:\s*[^;]+/);
+
+            const heightMatch =
+                currentStyle.match(/height:\s*[^;]+/);
+
+            const leftMatch =
+                currentStyle.match(/left:\s*[^;]+/);
+
+            const topMatch =
+                currentStyle.match(/top:\s*[^;]+/);
+
+            const reconstructedStyle = `
+                ${widthMatch ? widthMatch[0] + ';' : ''}
+                ${heightMatch ? heightMatch[0] + ';' : ''}
+                ${leftMatch ? leftMatch[0] + ';' : ''}
+                ${topMatch ? topMatch[0] + ';' : ''}
+                ${FORCED_STYLES}
+            `.replace(/\s+/g, ' ').trim();
+
+            video.setAttribute('style', reconstructedStyle);
+        }
+    }
+
+
+    /**
+     * Guardrail 1:
+     * Keep the controls property enabled.
+     */
+    Object.defineProperty(videoProto, 'controls', {
+        get: function() {
+            return true;
+        },
+
+        set: function() {
+            return true;
+        },
+
+        configurable: true
+    });
+
+
+    /**
+     * Guardrail 2:
+     * Watch for changes to the video's attributes and styles.
+     */
+    const attributeObserver = new MutationObserver((mutations) => {
+        for (const mutation of mutations) {
+            if (
+                mutation.target &&
+                mutation.target.tagName === 'VIDEO'
+            ) {
+                attributeObserver.disconnect();
+
+                enforceVideoSpecs(mutation.target);
+
+                startObserving();
+
+                break;
+            }
+        }
+    });
+
+
+    function startObserving() {
+        const video =
+            document.querySelector('video.video-stream');
+
+        if (video) {
+            attributeObserver.observe(video, {
+                attributes: true,
+
+                attributeFilter: [
+                    'controls',
+                    'controlslist',
+                    'style',
+                    'class'
+                ]
+            });
+        }
+    }
+
+
+    // --- 4. PERSISTENCE AND DYNAMIC VIDEO DETECTION ---
+
+    setInterval(() => {
+        const video =
+            document.querySelector('video.video-stream');
+
+        if (video) {
+            enforceVideoSpecs(video);
+            startObserving();
+        }
+
+        syncVideoOnlyMode();
+
+    }, 250);
+
+
+    // Activate immediately if the video already exists.
+    syncVideoOnlyMode();
+
+
+    // --- 5. DRAG AND INTERACTION FIREWALL ---
+
+    window.addEventListener('mousedown', (e) => {
+        if (e.target.tagName === 'VIDEO') {
+            isUserInteracting = true;
+
+            fakeTime =
+                nativeCurrentTimeGet.call(e.target);
+        }
+    }, true);
+
+
+    window.addEventListener('mouseup', () => {
+        if (isUserInteracting) {
+            isUserInteracting = false;
+
+            const video =
+                document.querySelector('video.video-stream');
+
+            if (video) {
+                /*
+                 * Notify YouTube that the seek operation has finished.
+                 */
+                video.dispatchEvent(new Event('seeking'));
+                video.dispatchEvent(new Event('seeked'));
+
+                enforceVideoSpecs(video);
+                syncVideoOnlyMode();
+            }
+        }
+    }, true);
+
+
+    // --- 6. PROPERTY DESCRIPTOR PROXIES ---
+
+    Object.defineProperty(videoProto, 'currentTime', {
+        get: function() {
+            if (
+                isUserInteracting &&
+                this.matches('video')
+            ) {
+                return fakeTime;
+            }
+
+            return nativeCurrentTimeGet.call(this);
+        },
+
+        set: function(value) {
+            if (
+                isUserInteracting &&
+                this.matches('video')
+            ) {
+                return;
+            }
+
+            nativeCurrentTimeSet.call(this, value);
+        },
+
+        configurable: true
+    });
+
+
+    videoProto.play = function() {
+        if (
+            isUserInteracting &&
+            this.matches('video')
+        ) {
+            return Promise.resolve();
+        }
+
+        return realPlay.apply(this, arguments);
+    };
+
+
+    videoProto.pause = function() {
+        if (
+            isUserInteracting &&
+            this.matches('video')
+        ) {
+            return;
+        }
+
+        return realPause.apply(this, arguments);
+    };
+
+
+    // --- 7. UI INTERACTION BLACKHOLE ---
+
+    const nativeAddEventListener =
+        EventTarget.prototype.addEventListener;
+
+    const blockedEvents = [
+        'click',
+        'mousedown',
+        'mouseup',
+        'mousemove'
+    ];
+
+
+    EventTarget.prototype.addEventListener =
+        function(type, listener, options) {
+            if (
+                blockedEvents.includes(type) &&
+                this.matches &&
+                this.matches('video, #movie_player')
+            ) {
+                return;
+            }
+
+            return nativeAddEventListener.call(
+                this,
+                type,
+                listener,
+                options
+            );
+        };
+
+})();
