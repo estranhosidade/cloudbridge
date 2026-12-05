@@ -17,7 +17,7 @@ jobs:
       - name: Patch toolbar pause menu and rebuild XPI
         run: |
           python - <<'PY'
-          import base64, io, json, pathlib, zipfile
+          import base64, io, json, pathlib, re, zipfile
           encoded = pathlib.Path("multi-domain-container-enforcer.xpi.b64.txt").read_text()
           original = base64.b64decode("".join(encoded.split()))
           files = {}
@@ -30,49 +30,43 @@ jobs:
           assert "menus" in manifest.get("permissions", [])
           background = files["background.js"].decode("utf-8")
 
-          old_update = """      await browser.menus.update(PAUSE_MENU_ID, {
-                checked: redirectionPaused,
-                title: "Pause container redirection"
-              });"""
-          new_update = """      await browser.menus.update(PAUSE_MENU_ID, {
-                title: redirectionPaused
-                  ? "Unpause container redirection"
-                  : "Pause container redirection"
-              });"""
-          old_create = """        title: "Pause container redirection",
-                type: "checkbox",
-                checked: redirectionPaused,
-                contexts: ["browser_action"]"""
-          new_create = """        title: redirectionPaused
+          patches = [
+              (
+                  r'await browser\.menus\.update\(PAUSE_MENU_ID,\s*\{\s*checked:\s*redirectionPaused,\s*title:\s*"Pause container redirection"\s*\}\);',
+                  """await browser.menus.update(PAUSE_MENU_ID, {
+                  title: redirectionPaused
+                    ? "Unpause container redirection"
+                    : "Pause container redirection"
+                });"""
+              ),
+              (
+                  r'title:\s*"Pause container redirection",\s*type:\s*"checkbox",\s*checked:\s*redirectionPaused,\s*contexts:\s*\["browser_action"\]',
+                  """title: redirectionPaused
                   ? "Unpause container redirection"
                   : "Pause container redirection",
                 type: "normal",
                 contexts: ["browser_action"]"""
-          old_click = """  browser.menus.onClicked.addListener((info) => {
-              if (info.menuItemId !== PAUSE_MENU_ID) {
-                return;
-              }
+              ),
+              (
+                  r'if \(browser\.menus && browser\.menus\.onClicked\) \{\s*browser\.menus\.onClicked\.addListener\(\(info\) => \{\s*if \(info\.menuItemId !== PAUSE_MENU_ID\) \{\s*return;\s*\}\s*const nextValue = typeof info\.checked === "boolean"\s*\? info\.checked\s*:\s*!redirectionPaused;\s*setRedirectionPaused\(nextValue, "toolbar context menu"\);\s*\}\);\s*\}',
+                  """if (browser.menus && browser.menus.onClicked) {
+                browser.menus.onClicked.addListener(async info => {
+                  if (info.menuItemId !== PAUSE_MENU_ID) {
+                    return;
+                  }
 
-              const nextValue = typeof info.checked === "boolean"
-                ? info.checked
-                : !redirectionPaused;
-              setRedirectionPaused(nextValue, "toolbar context menu");
-            });"""
-          new_click = """  browser.menus.onClicked.addListener(async info => {
-              if (info.menuItemId !== PAUSE_MENU_ID) {
-                return;
-              }
+                  // Use the latest in-memory state for this normal toggle action.
+                  await initializationPromise;
+                  await setRedirectionPaused(!redirectionPaused, "toolbar context menu");
+                });
+              }"""
+              )
+          ]
 
-              // Use the latest in-memory state for this normal toggle action.
-              await initializationPromise;
-              await setRedirectionPaused(!redirectionPaused, "toolbar context menu");
-            });"""
-
-          replacements = [(old_update, new_update), (old_create, new_create), (old_click, new_click)]
-          for old, new in replacements:
-              if background.count(old) != 1:
-                  raise SystemExit("Expected exactly one matching pause-menu block; refusing to patch")
-              background = background.replace(old, new, 1)
+          for pattern, replacement in patches:
+              background, count = re.subn(pattern, lambda _: replacement, background, count=1, flags=re.S)
+              if count != 1:
+                  raise SystemExit("Expected one pause-menu block; refusing to publish a partial patch")
 
           files["background.js"] = background.encode("utf-8")
           output = "multi-domain-container-enforcer@eric.desktop.xpi"
@@ -89,6 +83,7 @@ jobs:
               assert 'type: "normal"' in check_bg
               assert "Unpause container redirection" in check_bg
               assert "checked: redirectionPaused" not in check_bg
+
           pathlib.Path("background.js").write_text(background, encoding="utf-8")
           print(f"Built {output} ({pathlib.Path(output).stat().st_size} bytes)")
           PY
