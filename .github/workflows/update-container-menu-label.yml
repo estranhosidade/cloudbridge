@@ -1,0 +1,64 @@
+name: Update toolbar menu resume wording
+
+on:
+  push:
+    paths:
+      - '.github/workflows/update-container-menu-label.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  update-xpi:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Patch and validate the XPI
+        run: |
+          python - <<'PY'
+          import io, json, pathlib, subprocess, zipfile
+          archive_path = "multi-domain-container-enforcer@eric.desktop.xpi"
+          original = subprocess.check_output(["git", "show", f"HEAD:{archive_path}"])
+          files = {}
+          with zipfile.ZipFile(io.BytesIO(original)) as source:
+              for item in source.infolist():
+                  files[item.filename] = source.read(item.filename)
+
+          manifest = json.loads(files["manifest.json"])
+          assert manifest.get("manifest_version") == 2
+          background = files["background.js"].decode("utf-8")
+          old = "Unpause container redirection"
+          new = "Resume container redirection"
+          count = background.count(old)
+          if count != 2:
+              raise SystemExit(f"Expected exactly two menu labels, found {count}")
+
+          background = background.replace(old, new)
+          files["background.js"] = background.encode("utf-8")
+
+          with zipfile.ZipFile(archive_path, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as target:
+              for name, content in files.items():
+                  target.writestr(name, content)
+
+          with zipfile.ZipFile(archive_path) as check:
+              if check.testzip() is not None:
+                  raise SystemExit("XPI integrity check failed")
+              checked = check.read("background.js").decode("utf-8")
+              assert checked.count(new) == 2
+              assert old not in checked
+              assert checked.count("Pause container redirection") == 2
+              assert 'type: "normal"' in checked
+              json.loads(check.read("manifest.json"))
+
+          pathlib.Path("background.js").write_text(background, encoding="utf-8")
+          print(f"Validated {archive_path}: {pathlib.Path(archive_path).stat().st_size} bytes")
+          PY
+          node --check background.js
+      - name: Publish XPI and remove temporary workflow
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- 'multi-domain-container-enforcer@eric.desktop.xpi'
+          git rm -f -- '.github/workflows/update-container-menu-label.yml'
+          git commit -m "Change toolbar menu unpause label to resume"
+          git push origin HEAD:main
