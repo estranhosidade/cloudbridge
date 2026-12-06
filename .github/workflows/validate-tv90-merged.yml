@@ -52,7 +52,7 @@ jobs:
           python3 - "$tmp/output.tsv" <<'PY'
           import csv, sys
           with open(sys.argv[1], encoding="utf-8-sig", newline="") as f:
-              rows = list(csv.DictReader(f, delimiter="\\t"))
+              rows = list(csv.DictReader(f, delimiter=chr(9)))
           assert len(rows) == 3, f"expected 3 video rows, got {len(rows)}"
           assert list(rows[0]) == ["id","title","synopsis","duration","duration_string","upload_date","upload_date_iso","channel","channel_id","tv90_channel","url","dia","horarios","kids","musica","is_original_entry","playlist_name","show_name","weight","review_note"]
           assert [r["title"] for r in rows] == ["Alpha episode","Beta episode","Direct episode"]
