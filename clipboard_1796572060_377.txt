@@ -1,0 +1,1340 @@
+﻿<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN"
+"http://www.w3.org/TR/html4/loose.dtd">
+<html>
+<!HAS_WEBDNA_TAGS> 
+<head>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  
+
+
+
+  
+
+
+<meta name="robots" content="noindex,nofollow">
+<meta name="msapplication-config" content="none"/>
+<meta name="description" content="Fictionmania is a big story archive. Transgender / TV / CD / TG stories, with images too.">
+<meta name="keywords" content="story, stories, TG, CD, TV, Transgender, Crossdressing, Transvestite, Shemale, MtF, FtM, Trans Man, Trans Woman, Trigender, Pangender, Bigender, Agender, Third Gender, Third Sex, Gender Role, Drag Queen, Drag King, Genderqueer">
+<meta http-equiv="content-type" content="text/html; charset=ISO-8859-1">
+<meta http-equiv="content-style-type" content="text/css">
+<meta http-equiv="content-language" content="en-US">
+<link rel="shortcut icon" href="/favicon.ico" type="image/x-icon">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="alternate" type="application/rss+xml" title="RSS" href="/fm.xml">
+<meta name="viewport" content="width=device-width, initial-scale=0.9, user-scalable=yes">
+<style type="text/css">
+
+dir {
+margin: 0;
+padding: 0;
+}
+
+li {
+margin: 0;
+padding: 0;
+}
+
+h3 {
+margin: 0;
+padding: 0;
+}
+
+#menu {
+width: 90%;
+padding: 0 50px;
+background: #e0e0e0;
+font-family: Verdana,Arial,sans-serif;
+font-size: 14px;
+line-height: 1.5;
+float: left;
+}
+
+#menu dir {
+float: left;
+width: 140px;
+list-style-type: none;
+}
+
+#menu h3 {
+font-size: 1em;
+text-align: center;
+color: #000;
+border: 1px solid #555555;
+background: #e0e0e0;
+}
+
+#menu a {
+text-decoration: none;
+display: block;
+border: 1px solid #555555;
+text-align: center;
+background: #e0e0e0;
+color: #000000;
+}
+
+#menu a:hover {
+color: #e0e0e0;
+background: #555555;
+}
+
+#menu li {
+position: relative;
+}
+
+#menu dir dir {
+position: absolute;
+z-index: 2;
+display: none;
+}
+
+#menu dir li:hover dir {
+display: block;
+}
+
+* html #menu dir li{
+float: left;
+width: 100%;
+}
+
+*+ html #menu dir li {
+float: left;
+width: 100%;
+}
+
+*html body {
+behavior: url(csshover3-source.htc);
+font-size: 100%;
+}
+
+*html #menu dir li a {
+height: 1%;
+}
+
+#menu a.dirbig:link {
+font-size: 14px;
+font-weight: bold;
+text-align: center;
+color: #000;
+border: 1px solid #555555;
+background: #e0e0e0;
+}
+
+
+#menu a.dirbig:hover {
+color: #e0e0e0;
+background: #555555;
+border: 1px solid #555555;
+}
+</style>
+
+<title>FictionMania - Stories by itsme</title> 
+<script language="JavaScript">
+<!--
+function newPopwin(page){
+Popwin = window.open(page,'', 
+'width=700,height=600,scrollbars=1,resizeable=1,status=0,menubar=0,toolbar=0,location=0,directories=0,copyhistory=0')
+}
+//  -->
+</script>
+</head>
+
+<body>
+
+
+<div id="menu">
+
+<dir>
+<li><a class="dirbig" href="/enter.html"><b>Fictionmania</b></a></li>
+</dir>
+
+<dir>
+<li><a class="dirbig" href="/webmessage/index.html"><b>Message Board</b></a></li>
+</dir>
+
+<dir>
+<li onmouseover="">
+<h3>New Stories</h3>
+
+<dir>
+<li onmouseover=""><a href="/searchdisplay/new1.html">New Today</a></li>
+<li onmouseover=""><a href="/searchdisplay/new2.html">New Last 2 Days</a></li>
+<li onmouseover=""><a href="/searchdisplay/new3.html">New Last 3 Days</a></li>
+<li onmouseover=""><a href="/searchdisplay/new7.html">New Last 7 Days</a></li>
+<li onmouseover=""><a href="/search/datesearch.html">By Other Date</a></li>
+<li onmouseover=""><a href="/search/rangesearch.html">By Date Range</a></li>
+</dir>
+
+</li>
+</dir>
+
+<dir>
+<li onmouseover="">
+<h3>Search</h3>
+<dir>
+<li onmouseover=""><a href="/search/supersearch.html">Super Search</a></li>
+<li onmouseover=""><a href="/search/authorshort.html">Author List</a></li>
+<li onmouseover=""><a href="/search/authornsearch.html">Author Search</a></li>
+<li onmouseover=""><a href="/searchdisplay/welcome.html">New Authors</a></li>
+<li onmouseover=""><a href="/search/categorysearch.html">Category</a></li>
+<li onmouseover=""><a href="/search/keywordsearch.html">Key Word</a></li>
+<li onmouseover=""><a href="/search/agesearch.html">Character Age</a></li>
+<li onmouseover=""><a href="/search/exactmultisearch.html">Exact Multi Search</a></li>
+<li onmouseover=""><a href="/search/biosearch.html">Biography</a></li>
+<li onmouseover=""><a href="/search/sizesearch.html">File Size</a></li>
+<li onmouseover=""><a href="/search/andormultisearch.html">And/Or Multi</a></li>
+<li onmouseover=""><a href="/search/excludemultisearch.html">Include/Exclude</a></li>
+<li onmouseover=""><a href="/searchdisplay/swidisplay.html">With Images</a></li>
+<li onmouseover=""><a href="/search/reviewsearch.html">By Reviewer</a></li>
+<li onmouseover=""><a href="/search/mainsearch.html">Other Search</a></li>
+<li onmouseover=""><a href="/searchdisplay/thisday.html">Added This Date</a></li>
+<li onmouseover=""><a href="/search/grabbagmultisearch.html">Grab Bag Cat-Key</a></li>
+<li onmouseover=""><a href="/searchdisplay/grabbagall.html">Grab Bag All</a></li>
+</dir>
+
+</li>
+</dir>
+
+
+<dir>
+<li onmouseover="">
+<h3>Info</h3>
+<dir>
+<li onmouseover=""><a href="/fm.xml"><img src="/img/rsslogo.png"> RSS</a></li>
+<li onmouseover=""><a href="/misc/faq.html">FAQ</a></li>
+<li onmouseover=""><a href="/links/index.html">Links</a></li>
+<li onmouseover=""><a href="/help/index.html">User Info</a></li>
+<li onmouseover=""><a href="/author/index.html">Author Info</a></li>
+<li onmouseover=""><a href="/author/contribute.html">Contribute</a></li>
+<li onmouseover=""><a href="/misc/newatsite.html">What's New<br><small>as of: 11/28/26</small></a></li>
+<li><a href="/misc/oldmenu.html?from=/searchdisplay/authordisplay.html">Switch to Old Menu</a></li>
+<li><a href="/misc/sellink.html?from=/searchdisplay/authordisplay.html">Select Link Type</a></li>
+</dir>
+
+</li>
+</dir>
+
+<dir>
+<li onmouseover="">
+<h3>Title Images</h3>
+<dir>
+<li onmouseover=""><a href="/misc/titleimages.html">Random Title Img.<br><small>as of: 04/28/2025</small></a></li>
+<li onmouseover=""><a href="/ywri/index.html">You Write Random Title Images<br><small>as of: 05/03/2025</small></a></li>
+</dir>
+
+</li>
+</dir>
+
+
+</div> <!-- close Menu  #menu -->
+<div style="clear: both;"> </div>
+<br>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<center><font size=+2>Stories by itsme</font><br>
+
+
+
+
+Viewing stories <b>1</b> to <b>25</b>
+</center><br>
+<p>
+Found 425 Stories written by: <b>itsme</b>
+Newest Stories at the Top of Page<br>
+
+
+Click on <b>Story Name</b> to view Story and Details - or click on <b>ST</b> to view the plain text file - or click on <b>HTML</b> to view the text converted to HTML - or click on <b>SWI</b> to read the <b>S</b>tory <b>W</b>ith <b>I</b>mages embedded into it.<br>
+
+
+<hr size=1 noshade></center>
+
+
+
+
+
+
+
+
+<b><a href="/stories/readhtmlstory.html?storyID=179564193976365107" target="_blank">Mom At Prom</a></b>&nbsp;&nbsp;
+
+
+<a href="/stories/readststory.html?storyID=179564193976365107"><b>ST</b></a>&nbsp;&nbsp;<a href="/stories/readhtmlstory.html?storyID=179564193976365107" target="_blank"><b>SWI</b></a>&nbsp;&nbsp;
+
+
+ by:&nbsp;
+
+<a href="/searchdisplay/authordisplay.html?word=4646"><b>itsme</a></b>&nbsp;(<b>425</b>)&nbsp;
+
+&nbsp;&nbsp;<a href="/stories/details.html?storyID=179564193976365107">Details</a>&nbsp;&nbsp;
+
+<a href="/review/readreview.html?fbcntrl=62913">Reviews</a>,&nbsp;last&nbsp;<b>11/27/26</b>&nbsp;(<b>5</b>)
+<br>
+Added: <b>11/26/2026</b>&nbsp;&nbsp;Rating: <b>G</b>&nbsp;&nbsp;Complete: <b>yes</b>&nbsp;&nbsp;
+File Size: <b>10.1 kB</b>&nbsp;&nbsp;
+Age:&nbsp;<a href="/searchdisplay/storyagedisplay.html?age=1006">Adult to Teen-AR</a><br>
+<b>Synopsis:</b> After Lorraine's prom date cancels, her mother magically transforms into an overprotective teenage boy, turning the night into a mortifying adventure that teaches Lorraine--and her former crush--a few unexpected lessons.<br>
+
+<B>Categories:</B>&nbsp;<a href="/searchdisplay/storycatdisplay.html?word=1012">Age Regression</a>&nbsp;
+<a href="/searchdisplay/storycatdisplay.html?word=1085">AI Artwork</a>&nbsp;
+<a href="/searchdisplay/storycatdisplay.html?word=1084">AI generated</a>&nbsp;
+<a href="/searchdisplay/storycatdisplay.html?word=1019">Female to Male Transformations</a>&nbsp;
+<a href="/searchdisplay/storycatdisplay.html?word=1048">Humor</a>&nbsp;
+<a href="/searchdisplay/storycatdisplay.html?word=1065">Real Life Situation</a>&nbsp;
+<a href="/searchdisplay/storycatdisplay.html?word=1070">Voluntary</a>&nbsp;
+
+&nbsp;
+
+<B>Key&nbsp;Words:</B>&nbsp;<br>
+
+
+<p>
+
+
+
+
+
+
+<b><a href="/stories/readhtmlstory.html?storyID=179486998735658060" target="_blank">Cindy and Bindy</a></b>&nbsp;&nbsp;
+
+
+<a href="/stories/readststory.html?storyID=179486998735658060"><b>ST</b></a>&nbsp;&nbsp;<a href="/stories/readhtmlstory.html?storyID=179486998735658060" target="_blank"><b>SWI</b></a>&nbsp;&nbsp;
+
+
+ by:&nbsp;
+
+<a href="/searchdisplay/authordisplay.html?word=4646"><b>itsme</a></b>&nbsp;(<b>425</b>)&nbsp;
+
+&nbsp;&nbsp;<a href="/stories/details.html?storyID=179486998735658060">Details</a>&nbsp;&nbsp;
+
+<a href="/review/readreview.html?fbcntrl=62799">Reviews</a>,&nbsp;last&nbsp;<b>11/17/26</b>&nbsp;(<b>1</b>)
+<br>
+Added: <b>11/17/2026</b>&nbsp;&nbsp;Rating: <b>G</b>&nbsp;&nbsp;Complete: <b>yes</b>&nbsp;&nbsp;
+File Size: <b>22.8 kB</b>&nbsp;&nbsp;
+Age:&nbsp;<a href="/searchdisplay/storyagedisplay.html?age=1001">Pre-Teen Under 13</a><br>
+<b>Synopsis:</b> In the Brady Bunch Universe. After pretending a basketball collision made him think he was Cindy, Bobby grows attached to the role and, with his family's support, becomes "Bindy" and welcomes the real Cindy home.<br>
+
+<B>Categories:</B>&nbsp;<a href="/searchdisplay/storycatdisplay.html?word=1085">AI Artwork</a>&nbsp;
+<a href="/searchdisplay/storycatdisplay.html?word=1084">AI generated</a>&nbsp;
+<a href="/searchdisplay/storycatdisplay.html?word=1003">Crossdressing / TV</a>&nbsp;
+<a href="/searchdisplay/storycatdisplay.html?word=1060">Fast Transformation</a>&nbsp;
+<a href="/searchdisplay/storycatdisplay.html?word=1048">Humor</a>&nbsp;
+<a href="/searchdisplay/storycatdisplay.html?word=1063">Identity Theft</a>&nbsp;
+<a href="/searchdisplay/storycatdisplay.html?word=1065">Real Life Situation</a>&nbsp;
+<a href="/searchdisplay/storycatdisplay.html?word=1067">Sweet / Sentimental</a>&nbsp;
+<a href="/searchdisplay/storycatdisplay.html?word=1070">Voluntary</a>&nbsp;
+
+&nbsp;
+
+<B>Key&nbsp;Words:</B>&nbsp;<br>
+
+
+<p>
+
+
+
+
+
+
+<b><a href="/stories/readhtmlstory.html?storyID=179436327140127791" target="_blank">Great Shift Girls' Glee Club</a></b>&nbsp;&nbsp;
+
+
+<a href="/stories/readststory.html?storyID=179436327140127791"><b>ST</b></a>&nbsp;&nbsp;<a href="/stories/readhtmlstory.html?storyID=179436327140127791" target="_blank"><b>SWI</b></a>&nbsp;&nbsp;
+
+
+ by:&nbsp;
+
+<a href="/searchdisplay/authordisplay.html?word=4646"><b>itsme</a></b>&nbsp;(<b>425</b>)&nbsp;
+
+&nbsp;&nbsp;<a href="/stories/details.html?storyID=179436327140127791">Details</a>&nbsp;&nbsp;
+
+<a href="/review/readreview.html?fbcntrl=62708">Reviews</a>,&nbsp;last&nbsp;<b>11/11/26</b>&nbsp;(<b>3</b>)
+<br>
+Added: <b>11/11/2026</b>&nbsp;&nbsp;Rating: <b>G</b>&nbsp;&nbsp;Complete: <b>yes</b>&nbsp;&nbsp;
+File Size: <b> 4.7 kB</b>&nbsp;&nbsp;
+Age:&nbsp;<a href="/searchdisplay/storyagedisplay.html?age=1015">Pre-Teen to Adult-AP</a><br>
+<b>Synopsis:</b> After a world-altering shift places six young girls in adult bodies, they cling to their old dresses, songs, and routines as a fragile reminder of who they are.<br>
+
+<B>Categories:</B>&nbsp;<a href="/searchdisplay/storycatdisplay.html?word=1058">Accidental Change</a>&nbsp;
+<a href="/searchdisplay/storycatdisplay.html?word=1029">Body Swap</a>&nbsp;
+<a href="/searchdisplay/storycatdisplay.html?word=1036">Morpheus' The Great Shift</a>&nbsp;
+
+&nbsp;
+
+<B>Key&nbsp;Words:</B>&nbsp;<br>
+
+
+<p>
+
+
+
+
+
+
+<b><a href="/stories/readhtmlstory.html?storyID=179353979619006214" target="_blank">Acute Identity Regression</a></b>&nbsp;&nbsp;
+
+
+<a href="/stories/readststory.html?storyID=179353979619006214"><b>ST</b></a>&nbsp;&nbsp;<a href="/stories/readhtmlstory.html?storyID=179353979619006214" target="_blank"><b>SWI</b></a>&nbsp;&nbsp;
+
+
+ by:&nbsp;
+
+<a href="/searchdisplay/authordisplay.html?word=4646"><b>itsme</a></b>&nbsp;(<b>425</b>)&nbsp;
+
+&nbsp;&nbsp;<a href="/stories/details.html?storyID=179353979619006214">Details</a>&nbsp;&nbsp;
+
+<a href="/review/readreview.html?fbcntrl=62561">Reviews</a>,&nbsp;last&nbsp;<b>11/03/26</b>&nbsp;(<b>2</b>)
+<br>
+Added: <b>11/02/2026</b>&nbsp;&nbsp;Rating: <b>G</b>&nbsp;&nbsp;Complete: <b>yes</b>&nbsp;&nbsp;
+File Size: <b>34.0 kB</b>&nbsp;&nbsp;
+Age:&nbsp;<a href="/searchdisplay/storyagedisplay.html?age=1010">Adult to Pre-Teen-AR</a><br>
+<b>Synopsis:</b> A mysterious outbreak permanently regresses adult men into childlike identities.<br>
+
+<B>Categories:</B>&nbsp;<a href="/searchdisplay/storycatdisplay.html?word=1012">Age Regression</a>&nbsp;
+<a href="/searchdisplay/storycatdisplay.html?word=1085">AI Artwork</a>&nbsp;
+<a href="/searchdisplay/storycatdisplay.html?word=1084">AI generated</a>&nbsp;
+<a href="/searchdisplay/storycatdisplay.html?word=1062">Horror</a>&nbsp;
+<a href="/searchdisplay/storycatdisplay.html?word=1017">Mind Altered, Hypnosis, Brainwashed</a>&nbsp;
+
+&nbsp;
+
+<B>Key&nbsp;Words:</B>&nbsp;<a href="/searchdisplay/keyworddisplay.html?word=1019">Diapers or Little Girls</a>&nbsp;
+<br>
+
+
+<p>
+
+
+
+
+
+
+<b><a href="/stories/readhtmlstory.html?storyID=179269373425487673" target="_blank">Model APP</a></b>&nbsp;&nbsp;
+
+
+<a href="/stories/readststory.html?storyID=179269373425487673"><b>ST</b></a>&nbsp;&nbsp;<a href="/stories/readhtmlstory.html?storyID=179269373425487673" target="_blank"><b>SWI</b></a>&nbsp;&nbsp;
+
+
+ by:&nbsp;
+
+<a href="/searchdisplay/authordisplay.html?word=4646"><b>itsme</a></b>&nbsp;(<b>425</b>)&nbsp;
+
+&nbsp;&nbsp;<a href="/stories/details.html?storyID=179269373425487673">Details</a>&nbsp;&nbsp;
+
+<a href="/review/readreview.html?fbcntrl=62384">Reviews</a>,&nbsp;last&nbsp;<b>10/24/26</b>&nbsp;(<b>5</b>)
+<br>
+Added: <b>10/23/2026</b>&nbsp;&nbsp;Rating: <b>G</b>&nbsp;&nbsp;Complete: <b>yes</b>&nbsp;&nbsp;
+File Size: <b> 7.1 kB</b>&nbsp;&nbsp;
+Age:&nbsp;<a href="/searchdisplay/storyagedisplay.html?age=1004">Adult 26-55</a><br>
+<b>Synopsis:</b> A mysterious app permanently transforms Peter into a woman in a lavish runway gown, and he must face the change after failing to reverse it before the countdown ends.<br>
+
+<B>Categories:</B>&nbsp;<a href="/searchdisplay/storycatdisplay.html?word=1058">Accidental Change</a>&nbsp;
+<a href="/searchdisplay/storycatdisplay.html?word=1085">AI Artwork</a>&nbsp;
+<a href="/searchdisplay/storycatdisplay.html?word=1084">AI generated</a>&nbsp;
+<a href="/searchdisplay/storycatdisplay.html?word=1060">Fast Transformation</a>&nbsp;
+<a href="/searchdisplay/storycatdisplay.html?word=1074">Identity Death</a>&nbsp;
+<a href="/searchdisplay/storycatdisplay.html?word=1004">Magical Transformations</a>&nbsp;
+
+&nbsp;
+
+<B>Key&nbsp;Words:</B>&nbsp;<br>
+
+
+<p>
+
+
+
+
+
+
+<b><a href="/stories/readhtmlstory.html?storyID=179252339929953624" target="_blank">The Only Life She Remembered</a></b>&nbsp;&nbsp;
+
+
+<a href="/stories/readststory.html?storyID=179252339929953624"><b>ST</b></a>&nbsp;&nbsp;<a href="/stories/readhtmlstory.html?storyID=179252339929953624" target="_blank"><b>SWI</b></a>&nbsp;&nbsp;
+
+
+ by:&nbsp;
+
+<a href="/searchdisplay/authordisplay.html?word=4646"><b>itsme</a></b>&nbsp;(<b>425</b>)&nbsp;
+
+&nbsp;&nbsp;<a href="/stories/details.html?storyID=179252339929953624">Details</a>&nbsp;&nbsp;
+
+<a href="/review/readreview.html?fbcntrl=62358">Reviews</a>,&nbsp;last&nbsp;<b>11/27/26</b>&nbsp;(<b>7</b>)
+<br>
+Added: <b>10/21/2026</b>&nbsp;&nbsp;Rating: <b>G</b>&nbsp;&nbsp;Complete: <b>yes</b>&nbsp;&nbsp;
+File Size: <b>40.3 kB</b>&nbsp;&nbsp;
+Age:&nbsp;<a href="/searchdisplay/storyagedisplay.html?age=1006">Adult to Teen-AR</a><br>
+<b>Synopsis:</b> After Rachel secretly transforms her husband Patrick into eighteen-year-old Patricia and reshapes her identity and memories, Patricia accepts her new life and chooses to remain herself.<br>
+
+<B>Categories:</B>&nbsp;<a href="/searchdisplay/storycatdisplay.html?word=1012">Age Regression</a>&nbsp;
+<a href="/searchdisplay/storycatdisplay.html?word=1085">AI Artwork</a>&nbsp;
+<a href="/searchdisplay/storycatdisplay.html?word=1084">AI generated</a>&nbsp;
+<a href="/searchdisplay/storycatdisplay.html?word=1074">Identity Death</a>&nbsp;
+<a href="/searchdisplay/storycatdisplay.html?word=1017">Mind Altered, Hypnosis, Brainwashed</a>&nbsp;
+<a href="/searchdisplay/storycatdisplay.html?word=1018">School Girl</a>&nbsp;
+
+&nbsp;
+
+<B>Key&nbsp;Words:</B>&nbsp;<br>
+
+
+<p>
+
+
+
+
+
+
+<b><a href="/stories/readhtmlstory.html?storyID=179013102136916515" target="_blank">Mother's Shadow</a></b>&nbsp;&nbsp;
+
+
+<a href="/stories/readststory.html?storyID=179013102136916515"><b>ST</b></a>&nbsp;&nbsp;<a href="/stories/readhtmlstory.html?storyID=179013102136916515" target="_blank"><b>SWI</b></a>&nbsp;&nbsp;
+
+
+ by:&nbsp;
+
+<a href="/searchdisplay/authordisplay.html?word=4646"><b>itsme</a></b>&nbsp;(<b>425</b>)&nbsp;
+
+&nbsp;&nbsp;<a href="/stories/details.html?storyID=179013102136916515">Details</a>&nbsp;&nbsp;
+
+<a href="/review/readreview.html?fbcntrl=61989">Reviews</a>,&nbsp;last&nbsp;<b>10/29/26</b>&nbsp;(<b>8</b>)
+<br>
+Added: <b>09/23/2026</b>&nbsp;&nbsp;Rating: <b>G</b>&nbsp;&nbsp;Complete: <b>yes</b>&nbsp;&nbsp;
+File Size: <b>13.3 kB</b>&nbsp;&nbsp;
+Age:&nbsp;<a href="/searchdisplay/storyagedisplay.html?age=1007">Teen to Adult-AP</a><br>
+<b>Synopsis:</b> A young man's punishment is to spend an entire week as his mother, doing what she does.<br>
+
+<B>Categories:</B>&nbsp;<a href="/searchdisplay/storycatdisplay.html?word=1035">Age Progression</a>&nbsp;
+<a href="/searchdisplay/storycatdisplay.html?word=1085">AI Artwork</a>&nbsp;
+<a href="/searchdisplay/storycatdisplay.html?word=1060">Fast Transformation</a>&nbsp;
+<a href="/searchdisplay/storycatdisplay.html?word=1004">Magical Transformations</a>&nbsp;
+
+&nbsp;
+
+<B>Key&nbsp;Words:</B>&nbsp;<br>
+
+
+<p>
+
+
+
+
+
+
+
+<b><a href="/stories/readtextstory.html?storyID=178579720836664831" target="_blank">Meghan Chapter 26</a></b>&nbsp;&nbsp;
+
+<a href="/stories/readststory.html?storyID=178579720836664831"><b>ST</b></a>&nbsp;&nbsp;
+
+<a href="javascript:newPopwin('/stories/readxstory.html?storyID=178579720836664831')"><b>HTML</b></a> &nbsp;
+
+ by:&nbsp;
+
+<a href="/searchdisplay/authordisplay.html?word=4646"><b>itsme</a></b>&nbsp;(<b>425</b>)&nbsp;
+
+&nbsp;&nbsp;<a href="/stories/details.html?storyID=178579720836664831">Details</a>&nbsp;&nbsp;
+
+<a href="/review/readreview.html?fbcntrl=61428">Reviews</a>,&nbsp;last&nbsp;<b>08/04/26</b>&nbsp;(<b>3</b>)
+<br>
+Added: <b>08/04/2026</b>&nbsp;&nbsp;Rating: <b>G</b>&nbsp;&nbsp;Complete: <b>yes</b>&nbsp;&nbsp;
+File Size: <b> 4.3 kB</b>&nbsp;&nbsp;
+Age:&nbsp;<a href="/searchdisplay/storyagedisplay.html?age=1010">Adult to Pre-Teen-AR</a><br>
+<b>Synopsis:</b> After choosing to remain a toddler and embracing her new identity as Meghan, she eventually became the baby sister Matilda through a device, allowing her to continue her acting career and find happiness in her transformed life.<br>
+
+<B>Categories:</B>&nbsp;<a href="/searchdisplay/storycatdisplay.html?word=1012">Age Regression</a>&nbsp;
+<a href="/searchdisplay/storycatdisplay.html?word=1084">AI generated</a>&nbsp;
+<a href="/searchdisplay/storycatdisplay.html?word=1004">Magical Transformations</a>&nbsp;
+
+&nbsp;
+
+<B>Key&nbsp;Words:</B>&nbsp;<a href="/searchdisplay/keyworddisplay.html?word=1019">Diapers or Little Girls</a>&nbsp;
+<br>
+
+
+<p>
+
+
+
+
+
+
+
+<b><a href="/stories/readtextstory.html?storyID=1785713594139586456" target="_blank">Meghan Chapter 24 - 25</a></b>&nbsp;&nbsp;
+
+<a href="/stories/readststory.html?storyID=1785713594139586456"><b>ST</b></a>&nbsp;&nbsp;
+
+<a href="javascript:newPopwin('/stories/readxstory.html?storyID=1785713594139586456')"><b>HTML</b></a> &nbsp;
+
+ by:&nbsp;
+
+<a href="/searchdisplay/authordisplay.html?word=4646"><b>itsme</a></b>&nbsp;(<b>425</b>)&nbsp;
+
+&nbsp;&nbsp;<a href="/stories/details.html?storyID=1785713594139586456">Details</a>&nbsp;&nbsp;
+
+<a href="/review/readreview.html?fbcntrl=61418">Reviews</a>,&nbsp;last&nbsp;<b>08/03/26</b>&nbsp;(<b>5</b>)
+<br>
+Added: <b>08/03/2026</b>&nbsp;&nbsp;Rating: <b>G</b>&nbsp;&nbsp;Complete: <b>no</b>&nbsp;&nbsp;
+File Size: <b>10.5 kB</b>&nbsp;&nbsp;
+Age:&nbsp;<a href="/searchdisplay/storyagedisplay.html?age=1010">Adult to Pre-Teen-AR</a><br>
+<b>Synopsis:</b> In Chapters 24 and 25, Lauren discreetly tests Meghan's ability to live fully as a toddler without Andy's device, leading to a week of Meghan embracing her role with the care of professional nannies. When Lauren seeks psychiatric help, she discovers that Andy, now fully identified as Meghan, has psychologically transitioned into her new identity, and the psychiatrist confirms that Meghan's happiness and stability are now rooted in her life as a child, leaving Lauren to confront the profound reality that Meghan has chosen to remain as she is permanently.<br>
+
+<B>Categories:</B>&nbsp;<a href="/searchdisplay/storycatdisplay.html?word=1012">Age Regression</a>&nbsp;
+<a href="/searchdisplay/storycatdisplay.html?word=1084">AI generated</a>&nbsp;
+<a href="/searchdisplay/storycatdisplay.html?word=1004">Magical Transformations</a>&nbsp;
+
+&nbsp;
+
+<B>Key&nbsp;Words:</B>&nbsp;<a href="/searchdisplay/keyworddisplay.html?word=1019">Diapers or Little Girls</a>&nbsp;
+<br>
+
+
+<p>
+
+
+
+
+
+
+
+<b><a href="/stories/readtextstory.html?storyID=178563655193796347" target="_blank">Meghan Chapter 22 - 23</a></b>&nbsp;&nbsp;
+
+<a href="/stories/readststory.html?storyID=178563655193796347"><b>ST</b></a>&nbsp;&nbsp;
+
+<a href="javascript:newPopwin('/stories/readxstory.html?storyID=178563655193796347')"><b>HTML</b></a> &nbsp;
+
+ by:&nbsp;
+
+<a href="/searchdisplay/authordisplay.html?word=4646"><b>itsme</a></b>&nbsp;(<b>425</b>)&nbsp;
+
+&nbsp;&nbsp;<a href="/stories/details.html?storyID=178563655193796347">Details</a>&nbsp;&nbsp;
+
+<a href="/review/readreview.html?fbcntrl=61404">Reviews</a>,&nbsp;last&nbsp;<b>08/02/26</b>&nbsp;(<b>3</b>)
+<br>
+Added: <b>08/02/2026</b>&nbsp;&nbsp;Rating: <b>G</b>&nbsp;&nbsp;Complete: <b>no</b>&nbsp;&nbsp;
+File Size: <b> 8.7 kB</b>&nbsp;&nbsp;
+Age:&nbsp;<a href="/searchdisplay/storyagedisplay.html?age=1010">Adult to Pre-Teen-AR</a><br>
+<b>Synopsis:</b> In chapters 22 and 23, Andy, struggling with feelings of failure, chooses to fully live as Meghan, a toddler, finding comfort and success in embodying her. Lauren observes his transformation, torn between concern and acceptance, as Andy's immersion in his childlike persona brings him happiness but blurs the line between his identity as an adult and Meghan.<br>
+
+<B>Categories:</B>&nbsp;<a href="/searchdisplay/storycatdisplay.html?word=1012">Age Regression</a>&nbsp;
+<a href="/searchdisplay/storycatdisplay.html?word=1084">AI generated</a>&nbsp;
+<a href="/searchdisplay/storycatdisplay.html?word=1004">Magical Transformations</a>&nbsp;
+
+&nbsp;
+
+<B>Key&nbsp;Words:</B>&nbsp;<a href="/searchdisplay/keyworddisplay.html?word=1019">Diapers or Little Girls</a>&nbsp;
+<br>
+
+
+<p>
+
+
+
+
+
+
+
+<b><a href="/stories/readtextstory.html?storyID=178480737995746032" target="_blank">Meghan Chapter 20 - 21</a></b>&nbsp;&nbsp;
+
+<a href="/stories/readststory.html?storyID=178480737995746032"><b>ST</b></a>&nbsp;&nbsp;
+
+<a href="javascript:newPopwin('/stories/readxstory.html?storyID=178480737995746032')"><b>HTML</b></a> &nbsp;
+
+ by:&nbsp;
+
+<a href="/searchdisplay/authordisplay.html?word=4646"><b>itsme</a></b>&nbsp;(<b>425</b>)&nbsp;
+
+&nbsp;&nbsp;<a href="/stories/details.html?storyID=178480737995746032">Details</a>&nbsp;&nbsp;
+
+<a href="/review/readreview.html?fbcntrl=61304">Reviews</a>,&nbsp;last&nbsp;<b>07/24/26</b>&nbsp;(<b>7</b>)
+<br>
+Added: <b>07/24/2026</b>&nbsp;&nbsp;Rating: <b>G</b>&nbsp;&nbsp;Complete: <b>no</b>&nbsp;&nbsp;
+File Size: <b> 9.9 kB</b>&nbsp;&nbsp;
+Age:&nbsp;<a href="/searchdisplay/storyagedisplay.html?age=1010">Adult to Pre-Teen-AR</a><br>
+<b>Synopsis:</b> During an extended and challenging filming in England, Lauren and Andy experienced profound personal and behavioral changes while caring for Meghan, whose role as a toddler blurred the lines between performance and reality, ultimately impacting their return to normal life.<br>
+
+<B>Categories:</B>&nbsp;<a href="/searchdisplay/storycatdisplay.html?word=1012">Age Regression</a>&nbsp;
+<a href="/searchdisplay/storycatdisplay.html?word=1084">AI generated</a>&nbsp;
+<a href="/searchdisplay/storycatdisplay.html?word=1004">Magical Transformations</a>&nbsp;
+
+&nbsp;
+
+<B>Key&nbsp;Words:</B>&nbsp;<a href="/searchdisplay/keyworddisplay.html?word=1019">Diapers or Little Girls</a>&nbsp;
+<br>
+
+
+<p>
+
+
+
+
+
+
+
+<b><a href="/stories/readtextstory.html?storyID=178471184245323465" target="_blank">Meghan Chapter 18 - 19</a></b>&nbsp;&nbsp;
+
+<a href="/stories/readststory.html?storyID=178471184245323465"><b>ST</b></a>&nbsp;&nbsp;
+
+<a href="javascript:newPopwin('/stories/readxstory.html?storyID=178471184245323465')"><b>HTML</b></a> &nbsp;
+
+ by:&nbsp;
+
+<a href="/searchdisplay/authordisplay.html?word=4646"><b>itsme</a></b>&nbsp;(<b>425</b>)&nbsp;
+
+&nbsp;&nbsp;<a href="/stories/details.html?storyID=178471184245323465">Details</a>&nbsp;&nbsp;
+
+<a href="/review/readreview.html?fbcntrl=61295">Reviews</a>,&nbsp;last&nbsp;<b>07/23/26</b>&nbsp;(<b>5</b>)
+<br>
+Added: <b>07/23/2026</b>&nbsp;&nbsp;Rating: <b>G</b>&nbsp;&nbsp;Complete: <b>no</b>&nbsp;&nbsp;
+File Size: <b>11.2 kB</b>&nbsp;&nbsp;
+Age:&nbsp;<a href="/searchdisplay/storyagedisplay.html?age=1010">Adult to Pre-Teen-AR</a><br>
+<b>Synopsis:</b> The British film studio treats Meghan like royalty, creating a luxurious nursery and strict schedule to maintain her childlike persona during filming. Over time, living as Meghan becomes increasingly immersive for Andy and Lauren, blurring the lines between performance and reality, and leading to unintended psychological shifts.<br>
+
+<B>Categories:</B>&nbsp;<a href="/searchdisplay/storycatdisplay.html?word=1012">Age Regression</a>&nbsp;
+<a href="/searchdisplay/storycatdisplay.html?word=1084">AI generated</a>&nbsp;
+<a href="/searchdisplay/storycatdisplay.html?word=1004">Magical Transformations</a>&nbsp;
+
+&nbsp;
+
+<B>Key&nbsp;Words:</B>&nbsp;<a href="/searchdisplay/keyworddisplay.html?word=1019">Diapers or Little Girls</a>&nbsp;
+<br>
+
+
+<p>
+
+
+
+
+
+
+
+<b><a href="/stories/readtextstory.html?storyID=1784615054256484" target="_blank">Meghan Chapter 16 - 17</a></b>&nbsp;&nbsp;
+
+<a href="/stories/readststory.html?storyID=1784615054256484"><b>ST</b></a>&nbsp;&nbsp;
+
+<a href="javascript:newPopwin('/stories/readxstory.html?storyID=1784615054256484')"><b>HTML</b></a> &nbsp;
+
+ by:&nbsp;
+
+<a href="/searchdisplay/authordisplay.html?word=4646"><b>itsme</a></b>&nbsp;(<b>425</b>)&nbsp;
+
+&nbsp;&nbsp;<a href="/stories/details.html?storyID=1784615054256484">Details</a>&nbsp;&nbsp;
+
+<a href="/review/readreview.html?fbcntrl=61287">Reviews</a>,&nbsp;last&nbsp;<b>07/22/26</b>&nbsp;(<b>5</b>)
+<br>
+Added: <b>07/22/2026</b>&nbsp;&nbsp;Rating: <b>G</b>&nbsp;&nbsp;Complete: <b>no</b>&nbsp;&nbsp;
+File Size: <b>11.7 kB</b>&nbsp;&nbsp;
+Age:&nbsp;<a href="/searchdisplay/storyagedisplay.html?age=1010">Adult to Pre-Teen-AR</a><br>
+<b>Synopsis:</b> Meghan Fulton's modeling career skyrockets with a busy week of commercials, TV appearances, and growing on-screen chemistry, leading Andy to realize he's improving as an actor through his role. However, after a brief escape to regain his sense of self, Lauren reveals that he must stay in character as Meghan for an extended six-week film shoot in England, with no device to revert to his adult form, leaving Andy feeling trapped inside his toddler alter ego.<br>
+
+<B>Categories:</B>&nbsp;<a href="/searchdisplay/storycatdisplay.html?word=1012">Age Regression</a>&nbsp;
+<a href="/searchdisplay/storycatdisplay.html?word=1084">AI generated</a>&nbsp;
+<a href="/searchdisplay/storycatdisplay.html?word=1004">Magical Transformations</a>&nbsp;
+
+&nbsp;
+
+<B>Key&nbsp;Words:</B>&nbsp;<a href="/searchdisplay/keyworddisplay.html?word=1019">Diapers or Little Girls</a>&nbsp;
+<br>
+
+
+<p>
+
+
+
+
+
+
+
+<b><a href="/stories/readtextstory.html?storyID=1784530953146805108" target="_blank">Meghan Chapter 14 - 15 of 26</a></b>&nbsp;&nbsp;
+
+<a href="/stories/readststory.html?storyID=1784530953146805108"><b>ST</b></a>&nbsp;&nbsp;
+
+<a href="javascript:newPopwin('/stories/readxstory.html?storyID=1784530953146805108')"><b>HTML</b></a> &nbsp;
+
+ by:&nbsp;
+
+<a href="/searchdisplay/authordisplay.html?word=4646"><b>itsme</a></b>&nbsp;(<b>425</b>)&nbsp;
+
+&nbsp;&nbsp;<a href="/stories/details.html?storyID=1784530953146805108">Details</a>&nbsp;&nbsp;
+
+<a href="/review/readreview.html?fbcntrl=61279">Reviews</a>,&nbsp;last&nbsp;<b>07/21/26</b>&nbsp;(<b>8</b>)
+<br>
+Added: <b>07/21/2026</b>&nbsp;&nbsp;Rating: <b>G</b>&nbsp;&nbsp;Complete: <b>no</b>&nbsp;&nbsp;
+File Size: <b> 9.4 kB</b>&nbsp;&nbsp;
+Age:&nbsp;<a href="/searchdisplay/storyagedisplay.html?age=1010">Adult to Pre-Teen-AR</a><br>
+<b>Synopsis:</b> In Chapter 14, Andy endures a grueling two-day stress test of remaining in toddler character, orchestrated by his agent to showcase his ability to handle unexpected situations for a potential film role, despite the emotional and physical toll. In Chapter 15, Lauren reveals that the extension was part of the test, and Andy struggles with feelings of humiliation and exhaustion as he finally reclaims his adult self, contemplating how much further he can endure in the role.<br>
+
+<B>Categories:</B>&nbsp;<a href="/searchdisplay/storycatdisplay.html?word=1012">Age Regression</a>&nbsp;
+<a href="/searchdisplay/storycatdisplay.html?word=1084">AI generated</a>&nbsp;
+<a href="/searchdisplay/storycatdisplay.html?word=1004">Magical Transformations</a>&nbsp;
+
+&nbsp;
+
+<B>Key&nbsp;Words:</B>&nbsp;<a href="/searchdisplay/keyworddisplay.html?word=1019">Diapers or Little Girls</a>&nbsp;
+<br>
+
+
+<p>
+
+
+
+
+
+
+
+<b><a href="/stories/readtextstory.html?storyID=1784468120107132318" target="_blank">Meghan Chapter 12 - 13 of 26</a></b>&nbsp;&nbsp;
+
+<a href="/stories/readststory.html?storyID=1784468120107132318"><b>ST</b></a>&nbsp;&nbsp;
+
+<a href="javascript:newPopwin('/stories/readxstory.html?storyID=1784468120107132318')"><b>HTML</b></a> &nbsp;
+
+ by:&nbsp;
+
+<a href="/searchdisplay/authordisplay.html?word=4646"><b>itsme</a></b>&nbsp;(<b>425</b>)&nbsp;
+
+&nbsp;&nbsp;<a href="/stories/details.html?storyID=1784468120107132318">Details</a>&nbsp;&nbsp;
+
+<a href="/review/readreview.html?fbcntrl=61268">Reviews</a>,&nbsp;last&nbsp;<b>07/20/26</b>&nbsp;(<b>3</b>)
+<br>
+Added: <b>07/20/2026</b>&nbsp;&nbsp;Rating: <b>G</b>&nbsp;&nbsp;Complete: <b>no</b>&nbsp;&nbsp;
+File Size: <b> 8.9 kB</b>&nbsp;&nbsp;
+Age:&nbsp;<a href="/searchdisplay/storyagedisplay.html?age=1010">Adult to Pre-Teen-AR</a><br>
+<b>Synopsis:</b> Felicity skillfully supports Meghan's natural play and encourages her independence, leading to the studio casting her as the ideal older sister figure. The following day, Meghan experiences a full day of unstructured play at Felicity's house, revealing the emotional and physical challenges of maintaining a convincing childlike performance, especially as she faces moments of embarrassment and exhaustion.<br>
+
+<B>Categories:</B>&nbsp;<a href="/searchdisplay/storycatdisplay.html?word=1012">Age Regression</a>&nbsp;
+<a href="/searchdisplay/storycatdisplay.html?word=1084">AI generated</a>&nbsp;
+<a href="/searchdisplay/storycatdisplay.html?word=1004">Magical Transformations</a>&nbsp;
+
+&nbsp;
+
+<B>Key&nbsp;Words:</B>&nbsp;<a href="/searchdisplay/keyworddisplay.html?word=1019">Diapers or Little Girls</a>&nbsp;
+<br>
+
+
+<p>
+
+
+
+
+
+
+
+<b><a href="/stories/readtextstory.html?storyID=178435685638239571" target="_blank">Meghan Chapter 10 - 11 of 26</a></b>&nbsp;&nbsp;
+
+<a href="/stories/readststory.html?storyID=178435685638239571"><b>ST</b></a>&nbsp;&nbsp;
+
+<a href="javascript:newPopwin('/stories/readxstory.html?storyID=178435685638239571')"><b>HTML</b></a> &nbsp;
+
+ by:&nbsp;
+
+<a href="/searchdisplay/authordisplay.html?word=4646"><b>itsme</a></b>&nbsp;(<b>425</b>)&nbsp;
+
+&nbsp;&nbsp;<a href="/stories/details.html?storyID=178435685638239571">Details</a>&nbsp;&nbsp;
+
+<a href="/review/readreview.html?fbcntrl=61265">Reviews</a>,&nbsp;last&nbsp;<b>07/19/26</b>&nbsp;(<b>1</b>)
+<br>
+Added: <b>07/19/2026</b>&nbsp;&nbsp;Rating: <b>G</b>&nbsp;&nbsp;Complete: <b>no</b>&nbsp;&nbsp;
+File Size: <b> 5.1 kB</b>&nbsp;&nbsp;
+Age:&nbsp;<a href="/searchdisplay/storyagedisplay.html?age=1010">Adult to Pre-Teen-AR</a><br>
+<b>Synopsis:</b> Lauren and Andy realize that casting two child actors requires capturing their genuine relationship rather than individual performances, leading to a successful screen test for Harmonie and Meghan. When Harmonie's partnership ends, the search continues until Felicity's warm, collaborative approach helps Meghan build an authentic connection, highlighting the importance of natural interactions and mutual engagement in creating believable performances.<br>
+
+<B>Categories:</B>&nbsp;<a href="/searchdisplay/storycatdisplay.html?word=1035">Age Progression</a>&nbsp;
+<a href="/searchdisplay/storycatdisplay.html?word=1085">AI Artwork</a>&nbsp;
+<a href="/searchdisplay/storycatdisplay.html?word=1004">Magical Transformations</a>&nbsp;
+
+&nbsp;
+
+<B>Key&nbsp;Words:</B>&nbsp;<a href="/searchdisplay/keyworddisplay.html?word=1019">Diapers or Little Girls</a>&nbsp;
+<br>
+
+
+<p>
+
+
+
+
+
+
+
+<b><a href="/stories/readtextstory.html?storyID=178426514544609776" target="_blank">Meghan Chapter 8 - 9 of 26</a></b>&nbsp;&nbsp;
+
+<a href="/stories/readststory.html?storyID=178426514544609776"><b>ST</b></a>&nbsp;&nbsp;
+
+<a href="javascript:newPopwin('/stories/readxstory.html?storyID=178426514544609776')"><b>HTML</b></a> &nbsp;
+
+ by:&nbsp;
+
+<a href="/searchdisplay/authordisplay.html?word=4646"><b>itsme</a></b>&nbsp;(<b>425</b>)&nbsp;
+
+&nbsp;&nbsp;<a href="/stories/details.html?storyID=178426514544609776">Details</a>&nbsp;&nbsp;
+
+<a href="/review/readreview.html?fbcntrl=61251">Reviews</a>,&nbsp;last&nbsp;<b>07/18/26</b>&nbsp;(<b>4</b>)
+<br>
+Added: <b>07/18/2026</b>&nbsp;&nbsp;Rating: <b>G</b>&nbsp;&nbsp;Complete: <b>no</b>&nbsp;&nbsp;
+File Size: <b> 4.3 kB</b>&nbsp;&nbsp;
+Age:&nbsp;<a href="/searchdisplay/storyagedisplay.html?age=1010">Adult to Pre-Teen-AR</a><br>
+<b>Synopsis:</b> Lauren discovers that children visiting the studio are effectively auditioning for roles through their natural interactions, emphasizing the importance of genuine chemistry in casting. When Harmonie arrives, her confident and theatrical play style highlights the differences in children's approaches, with her structured storytelling contrasting Olivia's spontaneous improvisation, illustrating how each child's unique personality influences their creative participation.<br>
+
+<B>Categories:</B>&nbsp;<a href="/searchdisplay/storycatdisplay.html?word=1035">Age Progression</a>&nbsp;
+<a href="/searchdisplay/storycatdisplay.html?word=1085">AI Artwork</a>&nbsp;
+<a href="/searchdisplay/storycatdisplay.html?word=1004">Magical Transformations</a>&nbsp;
+
+&nbsp;
+
+<B>Key&nbsp;Words:</B>&nbsp;<a href="/searchdisplay/keyworddisplay.html?word=1019">Diapers or Little Girls</a>&nbsp;
+<br>
+
+
+<p>
+
+
+
+
+
+
+
+<b><a href="/stories/readtextstory.html?storyID=17841809506517583" target="_blank">Meghan Chapter 6 - 7 of 26</a></b>&nbsp;&nbsp;
+
+<a href="/stories/readststory.html?storyID=17841809506517583"><b>ST</b></a>&nbsp;&nbsp;
+
+<a href="javascript:newPopwin('/stories/readxstory.html?storyID=17841809506517583')"><b>HTML</b></a> &nbsp;
+
+ by:&nbsp;
+
+<a href="/searchdisplay/authordisplay.html?word=4646"><b>itsme</a></b>&nbsp;(<b>425</b>)&nbsp;
+
+&nbsp;&nbsp;<a href="/stories/details.html?storyID=17841809506517583">Details</a>&nbsp;&nbsp;
+
+<a href="/review/readreview.html?fbcntrl=61240">Reviews</a>,&nbsp;last&nbsp;<b>07/17/26</b>&nbsp;(<b>2</b>)
+<br>
+Added: <b>07/17/2026</b>&nbsp;&nbsp;Rating: <b>G</b>&nbsp;&nbsp;Complete: <b>no</b>&nbsp;&nbsp;
+File Size: <b> 4.0 kB</b>&nbsp;&nbsp;
+Age:&nbsp;<a href="/searchdisplay/storyagedisplay.html?age=1006">Adult to Teen-AR</a><br>
+<b>Synopsis:</b> Andy faces his first true challenge in maintaining his child's persona amidst everyday distractions, realizing that authentic acting requires patience and spontaneity beyond rehearsed scenes. By the end of the day, he recognizes that improvising with a real child's imagination is far more demanding than any scripted shoot, highlighting the depth of genuine connection needed for believable performances.<br>
+
+<B>Categories:</B>&nbsp;<a href="/searchdisplay/storycatdisplay.html?word=1012">Age Regression</a>&nbsp;
+<a href="/searchdisplay/storycatdisplay.html?word=1084">AI generated</a>&nbsp;
+<a href="/searchdisplay/storycatdisplay.html?word=1004">Magical Transformations</a>&nbsp;
+
+&nbsp;
+
+<B>Key&nbsp;Words:</B>&nbsp;<a href="/searchdisplay/keyworddisplay.html?word=1019">Diapers or Little Girls</a>&nbsp;
+<br>
+
+
+<p>
+
+
+
+
+
+
+
+<b><a href="/stories/readtextstory.html?storyID=1784132237152437094" target="_blank">Meghan Chapter 4 - 5 of 26</a></b>&nbsp;&nbsp;
+
+<a href="/stories/readststory.html?storyID=1784132237152437094"><b>ST</b></a>&nbsp;&nbsp;
+
+<a href="javascript:newPopwin('/stories/readxstory.html?storyID=1784132237152437094')"><b>HTML</b></a> &nbsp;
+
+ by:&nbsp;
+
+<a href="/searchdisplay/authordisplay.html?word=4646"><b>itsme</a></b>&nbsp;(<b>425</b>)&nbsp;
+
+&nbsp;&nbsp;<a href="/stories/details.html?storyID=1784132237152437094">Details</a>&nbsp;&nbsp;
+
+<a href="/review/readreview.html?fbcntrl=61233">Reviews</a>,&nbsp;last&nbsp;<b>07/16/26</b>&nbsp;(<b>3</b>)
+<br>
+Added: <b>07/16/2026</b>&nbsp;&nbsp;Rating: <b>G</b>&nbsp;&nbsp;Complete: <b>no</b>&nbsp;&nbsp;
+File Size: <b> 3.0 kB</b>&nbsp;&nbsp;
+Age:&nbsp;<a href="/searchdisplay/storyagedisplay.html?age=1010">Adult to Pre-Teen-AR</a><br>
+<b>Synopsis:</b> In Chapter 4, Andy prepares to act as "Meghan" for Olivia's natural and unpredictable play, realizing he must adapt to the child's spontaneous imagination. By Chapter 5, Andy struggles to keep up with Olivia's ever-changing scenarios, learning that success in real play requires patience and flexibility beyond scripted commercials.<br>
+
+<B>Categories:</B>&nbsp;<a href="/searchdisplay/storycatdisplay.html?word=1012">Age Regression</a>&nbsp;
+<a href="/searchdisplay/storycatdisplay.html?word=1084">AI generated</a>&nbsp;
+<a href="/searchdisplay/storycatdisplay.html?word=1004">Magical Transformations</a>&nbsp;
+
+&nbsp;
+
+<B>Key&nbsp;Words:</B>&nbsp;<a href="/searchdisplay/keyworddisplay.html?word=1019">Diapers or Little Girls</a>&nbsp;
+<br>
+
+
+<p>
+
+
+
+
+
+
+
+<b><a href="/stories/readtextstory.html?storyID=178400816892975574" target="_blank">Meghan Chapter 2-3 of 26</a></b>&nbsp;&nbsp;
+
+<a href="/stories/readststory.html?storyID=178400816892975574"><b>ST</b></a>&nbsp;&nbsp;
+
+<a href="javascript:newPopwin('/stories/readxstory.html?storyID=178400816892975574')"><b>HTML</b></a> &nbsp;
+
+ by:&nbsp;
+
+<a href="/searchdisplay/authordisplay.html?word=4646"><b>itsme</a></b>&nbsp;(<b>425</b>)&nbsp;
+
+&nbsp;&nbsp;<a href="/stories/details.html?storyID=178400816892975574">Details</a>&nbsp;&nbsp;
+
+<a href="/review/readreview.html?fbcntrl=61223">Reviews</a>,&nbsp;last&nbsp;<b>07/15/26</b>&nbsp;(<b>3</b>)
+<br>
+Added: <b>07/15/2026</b>&nbsp;&nbsp;Rating: <b>G</b>&nbsp;&nbsp;Complete: <b>no</b>&nbsp;&nbsp;
+File Size: <b> 9.5 kB</b>&nbsp;&nbsp;
+Age:&nbsp;<a href="/searchdisplay/storyagedisplay.html?age=1010">Adult to Pre-Teen-AR</a><br>
+<b>Synopsis:</b> Andy witnesses his performance as a toddler in a commercial, realizing how convincingly the device transforms his appearance and movements, blurring the line between himself and the innocent child he portrays. Meanwhile, he and Lauren grapple with the implications of his new career as Meghan Fulton, whose success rapidly leads to a carefully constructed life and routine that increasingly eclipse Andy's own identity.<br>
+
+<B>Categories:</B>&nbsp;<a href="/searchdisplay/storycatdisplay.html?word=1012">Age Regression</a>&nbsp;
+<a href="/searchdisplay/storycatdisplay.html?word=1084">AI generated</a>&nbsp;
+<a href="/searchdisplay/storycatdisplay.html?word=1004">Magical Transformations</a>&nbsp;
+
+&nbsp;
+
+<B>Key&nbsp;Words:</B>&nbsp;<a href="/searchdisplay/keyworddisplay.html?word=1019">Diapers or Little Girls</a>&nbsp;
+<br>
+
+
+<p>
+
+
+
+
+
+
+
+<b><a href="/stories/readtextstory.html?storyID=178398038680024368" target="_blank">Meghan Chapter 1 of 26</a></b>&nbsp;&nbsp;
+
+<a href="/stories/readststory.html?storyID=178398038680024368"><b>ST</b></a>&nbsp;&nbsp;
+
+<a href="javascript:newPopwin('/stories/readxstory.html?storyID=178398038680024368')"><b>HTML</b></a> &nbsp;
+
+ by:&nbsp;
+
+<a href="/searchdisplay/authordisplay.html?word=4646"><b>itsme</a></b>&nbsp;(<b>425</b>)&nbsp;
+
+&nbsp;&nbsp;<a href="/stories/details.html?storyID=178398038680024368">Details</a>&nbsp;&nbsp;
+
+<a href="/review/readreview.html?fbcntrl=61220">Reviews</a>,&nbsp;last&nbsp;<b>07/14/26</b>&nbsp;(<b>1</b>)
+<br>
+Added: <b>07/14/2026</b>&nbsp;&nbsp;Rating: <b>G</b>&nbsp;&nbsp;Complete: <b>no</b>&nbsp;&nbsp;
+File Size: <b>15.1 kB</b>&nbsp;&nbsp;
+Age:&nbsp;<a href="/searchdisplay/storyagedisplay.html?age=1010">Adult to Pre-Teen-AR</a><br>
+<b>Synopsis:</b> Andy's use of a perceptual-altering device to convincingly portray a toddler leads to a career-changing acting opportunity, but also raises questions about identity and authenticity.<br>
+
+<B>Categories:</B>&nbsp;<a href="/searchdisplay/storycatdisplay.html?word=1012">Age Regression</a>&nbsp;
+<a href="/searchdisplay/storycatdisplay.html?word=1084">AI generated</a>&nbsp;
+<a href="/searchdisplay/storycatdisplay.html?word=1004">Magical Transformations</a>&nbsp;
+
+&nbsp;
+
+<B>Key&nbsp;Words:</B>&nbsp;<a href="/searchdisplay/keyworddisplay.html?word=1019">Diapers or Little Girls</a>&nbsp;
+<br>
+
+
+<p>
+
+
+
+
+
+
+<b><a href="/stories/readhtmlstory.html?storyID=178374185283557355" target="_blank">Brush with Disaster</a></b>&nbsp;&nbsp;
+
+
+<a href="/stories/readststory.html?storyID=178374185283557355"><b>ST</b></a>&nbsp;&nbsp;<a href="/stories/readhtmlstory.html?storyID=178374185283557355" target="_blank"><b>SWI</b></a>&nbsp;&nbsp;
+
+
+ by:&nbsp;
+
+<a href="/searchdisplay/authordisplay.html?word=4646"><b>itsme</a></b>&nbsp;(<b>425</b>)&nbsp;
+
+&nbsp;&nbsp;<a href="/stories/details.html?storyID=178374185283557355">Details</a>&nbsp;&nbsp;
+
+<a href="/review/readreview.html?fbcntrl=61191">Reviews</a>,&nbsp;last&nbsp;<b>07/11/26</b>&nbsp;(<b>2</b>)
+<br>
+Added: <b>07/11/2026</b>&nbsp;&nbsp;Rating: <b>G</b>&nbsp;&nbsp;Complete: <b>yes</b>&nbsp;&nbsp;
+File Size: <b> 3.8 kB</b>&nbsp;&nbsp;
+Age:&nbsp;<a href="/searchdisplay/storyagedisplay.html?age=1007">Teen to Adult-AP</a><br>
+<b>Synopsis:</b> Belinda, trapped in her teenage son's body, struggles to style her hair while her son, in her body, awkwardly ogles her, leading to a humorous and embarrassing family scene.<br>
+
+<B>Categories:</B>&nbsp;<a href="/searchdisplay/storycatdisplay.html?word=1058">Accidental Change</a>&nbsp;
+<a href="/searchdisplay/storycatdisplay.html?word=1035">Age Progression</a>&nbsp;
+<a href="/searchdisplay/storycatdisplay.html?word=1012">Age Regression</a>&nbsp;
+<a href="/searchdisplay/storycatdisplay.html?word=1085">AI Artwork</a>&nbsp;
+<a href="/searchdisplay/storycatdisplay.html?word=1029">Body Swap</a>&nbsp;
+<a href="/searchdisplay/storycatdisplay.html?word=1060">Fast Transformation</a>&nbsp;
+<a href="/searchdisplay/storycatdisplay.html?word=1048">Humor</a>&nbsp;
+<a href="/searchdisplay/storycatdisplay.html?word=1065">Real Life Situation</a>&nbsp;
+
+&nbsp;
+
+<B>Key&nbsp;Words:</B>&nbsp;<br>
+
+
+<p>
+
+
+
+
+
+
+
+<b><a href="/stories/readtextstory.html?storyID=178344565725510868" target="_blank">Unexpected Attraction Part 9 - End</a></b>&nbsp;&nbsp;
+
+<a href="/stories/readststory.html?storyID=178344565725510868"><b>ST</b></a>&nbsp;&nbsp;
+
+<a href="javascript:newPopwin('/stories/readxstory.html?storyID=178344565725510868')"><b>HTML</b></a> &nbsp;
+
+ by:&nbsp;
+
+<a href="/searchdisplay/authordisplay.html?word=4646"><b>itsme</a></b>&nbsp;(<b>425</b>)&nbsp;
+
+&nbsp;&nbsp;<a href="/stories/details.html?storyID=178344565725510868">Details</a>&nbsp;&nbsp;
+
+<a href="/review/readreview.html?fbcntrl=61159">Reviews</a>,&nbsp;last&nbsp;<b>07/08/26</b>&nbsp;(<b>7</b>)
+<br>
+Added: <b>07/08/2026</b>&nbsp;&nbsp;Rating: <b>G</b>&nbsp;&nbsp;Complete: <b>yes</b>&nbsp;&nbsp;
+File Size: <b>10.6 kB</b>&nbsp;&nbsp;
+Age:&nbsp;<a href="/searchdisplay/storyagedisplay.html?age=1014">College Age 19-26 to Adult-AP</a><br>
+<b>Synopsis:</b> Dustin's intense struggle as he endures a week of forced transformation, fighting to suppress his natural mannerisms in everyday situations. Despite his efforts to act masculine and hide his true self, moments of vulnerability and exhaustion surface, especially in private, revealing the toll of his internal conflict. The story concludes with Aunt Rebekah offering a temporary reprieve--a day where Dustin can be fully himself--setting the stage for a moment of liberation and self-acceptance.<br>
+
+<B>Categories:</B>&nbsp;<a href="/searchdisplay/storycatdisplay.html?word=1058">Accidental Change</a>&nbsp;
+<a href="/searchdisplay/storycatdisplay.html?word=1035">Age Progression</a>&nbsp;
+<a href="/searchdisplay/storycatdisplay.html?word=1084">AI generated</a>&nbsp;
+<a href="/searchdisplay/storycatdisplay.html?word=1004">Magical Transformations</a>&nbsp;
+<a href="/searchdisplay/storycatdisplay.html?word=1017">Mind Altered, Hypnosis, Brainwashed</a>&nbsp;
+<a href="/searchdisplay/storycatdisplay.html?word=1065">Real Life Situation</a>&nbsp;
+
+&nbsp;
+
+<B>Key&nbsp;Words:</B>&nbsp;<br>
+
+
+<p>
+
+
+
+
+
+
+
+<b><a href="/stories/readtextstory.html?storyID=178338594888218687" target="_blank">Unexpected Attraction Part 7 - 8</a></b>&nbsp;&nbsp;
+
+<a href="/stories/readststory.html?storyID=178338594888218687"><b>ST</b></a>&nbsp;&nbsp;
+
+<a href="javascript:newPopwin('/stories/readxstory.html?storyID=178338594888218687')"><b>HTML</b></a> &nbsp;
+
+ by:&nbsp;
+
+<a href="/searchdisplay/authordisplay.html?word=4646"><b>itsme</a></b>&nbsp;(<b>425</b>)&nbsp;
+
+&nbsp;&nbsp;<a href="/stories/details.html?storyID=178338594888218687">Details</a>&nbsp;&nbsp;
+
+<a href="/review/readreview.html?fbcntrl=61154">Reviews</a>,&nbsp;last&nbsp;<b>07/07/26</b>&nbsp;(<b>3</b>)
+<br>
+Added: <b>07/07/2026</b>&nbsp;&nbsp;Rating: <b>G</b>&nbsp;&nbsp;Complete: <b>no</b>&nbsp;&nbsp;
+File Size: <b> 7.0 kB</b>&nbsp;&nbsp;
+Age:&nbsp;<a href="/searchdisplay/storyagedisplay.html?age=1014">College Age 19-26 to Adult-AP</a><br>
+<b>Synopsis:</b> Dustin embraces his temporary identity as a woman, savoring the kindness and attention he receives, but struggles with the emotional toll and the reality of returning to his life as Dustin. Ultimately, he resolves to revert to his original self, preparing to confess everything to Aunt Rebekah and seek her help to change back.<br>
+
+<B>Categories:</B>&nbsp;<a href="/searchdisplay/storycatdisplay.html?word=1058">Accidental Change</a>&nbsp;
+<a href="/searchdisplay/storycatdisplay.html?word=1035">Age Progression</a>&nbsp;
+<a href="/searchdisplay/storycatdisplay.html?word=1084">AI generated</a>&nbsp;
+<a href="/searchdisplay/storycatdisplay.html?word=1004">Magical Transformations</a>&nbsp;
+<a href="/searchdisplay/storycatdisplay.html?word=1017">Mind Altered, Hypnosis, Brainwashed</a>&nbsp;
+<a href="/searchdisplay/storycatdisplay.html?word=1065">Real Life Situation</a>&nbsp;
+
+&nbsp;
+
+<B>Key&nbsp;Words:</B>&nbsp;<br>
+
+
+<p>
+
+
+
+
+
+
+
+<b><a href="/stories/readtextstory.html?storyID=178328707335534719" target="_blank">Unexpected Attraction Part 6</a></b>&nbsp;&nbsp;
+
+<a href="/stories/readststory.html?storyID=178328707335534719"><b>ST</b></a>&nbsp;&nbsp;
+
+<a href="javascript:newPopwin('/stories/readxstory.html?storyID=178328707335534719')"><b>HTML</b></a> &nbsp;
+
+ by:&nbsp;
+
+<a href="/searchdisplay/authordisplay.html?word=4646"><b>itsme</a></b>&nbsp;(<b>425</b>)&nbsp;
+
+&nbsp;&nbsp;<a href="/stories/details.html?storyID=178328707335534719">Details</a>&nbsp;&nbsp;
+
+<a href="/review/readreview.html?fbcntrl=61141">Reviews</a>,&nbsp;last&nbsp;<b>07/06/26</b>&nbsp;(<b>2</b>)
+<br>
+Added: <b>07/06/2026</b>&nbsp;&nbsp;Rating: <b>G</b>&nbsp;&nbsp;Complete: <b>no</b>&nbsp;&nbsp;
+File Size: <b> 4.2 kB</b>&nbsp;&nbsp;
+Age:&nbsp;<a href="/searchdisplay/storyagedisplay.html?age=1014">College Age 19-26 to Adult-AP</a><br>
+<b>Synopsis:</b> After experiencing a moment of vulnerability and desire while in a feminine body, Dustin decides to embrace his feelings and confidently reaches out to Bradley, hinting at a budding romantic connection.<br>
+
+<B>Categories:</B>&nbsp;<a href="/searchdisplay/storycatdisplay.html?word=1058">Accidental Change</a>&nbsp;
+<a href="/searchdisplay/storycatdisplay.html?word=1035">Age Progression</a>&nbsp;
+<a href="/searchdisplay/storycatdisplay.html?word=1085">AI Artwork</a>&nbsp;
+<a href="/searchdisplay/storycatdisplay.html?word=1004">Magical Transformations</a>&nbsp;
+<a href="/searchdisplay/storycatdisplay.html?word=1017">Mind Altered, Hypnosis, Brainwashed</a>&nbsp;
+<a href="/searchdisplay/storycatdisplay.html?word=1065">Real Life Situation</a>&nbsp;
+
+&nbsp;
+
+<B>Key&nbsp;Words:</B>&nbsp;<br>
+
+
+<p>
+
+<center><hr size=1 noshade>
+Viewing stories <b>1</b> to <b>25</b>
+</center>
+
+<p>
+
+<a href="authordisplay.html?startat=26&word=4646">Show Stories 26-50</a></br>
+
+<a href="authordisplay.html?startat=51&word=4646">Show Stories 51-75</a></br>
+
+<a href="authordisplay.html?startat=76&word=4646">Show Stories 76-100</a></br>
+
+<a href="authordisplay.html?startat=101&word=4646">Show Stories 101-125</a></br>
+
+<a href="authordisplay.html?startat=126&word=4646">Show Stories 126-150</a></br>
+
+<a href="authordisplay.html?startat=151&word=4646">Show Stories 151-175</a></br>
+
+<a href="authordisplay.html?startat=176&word=4646">Show Stories 176-200</a></br>
+
+<a href="authordisplay.html?startat=201&word=4646">Show Stories 201-225</a></br>
+
+<a href="authordisplay.html?startat=226&word=4646">Show Stories 226-250</a></br>
+
+<a href="authordisplay.html?startat=251&word=4646">Show Stories 251-275</a></br>
+
+<a href="authordisplay.html?startat=276&word=4646">Show Stories 276-300</a></br>
+
+<a href="authordisplay.html?startat=301&word=4646">Show Stories 301-325</a></br>
+
+<a href="authordisplay.html?startat=326&word=4646">Show Stories 326-350</a></br>
+
+<a href="authordisplay.html?startat=351&word=4646">Show Stories 351-375</a></br>
+
+<a href="authordisplay.html?startat=376&word=4646">Show Stories 376-400</a></br>
+
+<a href="authordisplay.html?startat=401&word=4646">Show Stories 401-425</a></br>
+
+
+<p>
+<!--Banner - Sponsors -->
+<br>
+<table align="center" border="0">
+<tr>
+<td align="center"><a href="https://www.roanyer.com/&tracking=5efbf17ca0f9a" target="_blank"><img src="/img/Roanyer.jpg" style="max-width:100%; height:auto" alt="Fictionmania is sponsored by Roanyer" title="click to visit Roanyer"></a><br>
+<a href="https://www.roanyer.com/?tracking=5efbf17ca0f9a" target="_blank" alt="Fictionmania is sponsored by Roanyer" title="crossdress">crossdress</a></td>
+</tr><tr>
+<td><hr></td>
+</tr><tr>
+<td align="center"><form action="https://www.paypal.com/cgi-bin/webscr" method="post" target="_top">
+<input type="hidden" name="cmd" value="_s-xclick" />
+<input type="hidden" name="hosted_button_id" value="YN59JVUJ249HE">
+<input type="image" src="/img/paypal.gif" border="0" name="submit" title="Donate to fictionmania@gmx.net" alt="Donate with PayPal to fictionmania@gmx.net">
+</form>
+</td>
+</tr></table>
+<br>
+<!--End Banner - Sponsors-->
+
+
+</body>
+</html>
