@@ -1,0 +1,268 @@
+﻿ArchiveFind floating search / iframe: AI engineering handoff
+Target package inspected: archivefind-history@local-1.4.44.xpi
+Manifest: Firefox WebExtension, Manifest V2
+Extension ID: archivefind-history@local
+Firefox minimum: 115.0
+Scope: Diagnose why the floating ArchiveFind search/Vomnibar iframe does not appear or initialize. This document describes the current implementation and gives the next AI a concrete investigation plan. It is not a claim that the runtime bug has already been fixed.
+1. User-visible objective
+When the user invokes ArchiveFind's floating search on a normal web page, a centered, modal-like ArchiveFind search window should appear over the current page, implemented as an extension-origin iframe inside a closed Shadow DOM root. It should focus the query input and reuse the same history.js search application as the full History page.
+
+Expected launch methods in the inspected 1.4.44 package:
+1. Default keyboard shortcut: Alt+H (manifest.json, commands.open-archivefind-search).
+2. Clicking the extension toolbar button (browser.browserAction.onClicked). The current code routes this through the same floating-search launcher.
+Important distinction: this is not Firefox's native address bar. The h keyword configured under manifest.json → omnibox.keyword is a separate feature. Typing h, pressing Space, and searching uses Firefox's native omnibox dropdown. Accepting its full-search suggestion navigates to history.html?q=...; it does not open the floating iframe. Do not confuse this with the floating search bug.
+
+The floating feature can intentionally fall back to a full History tab when:
+- prefs.vomnibarEnabled === false;
+- the active tab URL is not HTTP or HTTPS;
+- script injection fails;
+- the injected content script does not acknowledge the open message;
+- the iframe handshake or authentication fails;
+- the iframe does not become ready before the 8-second timeout.
+Restricted Firefox pages such as browser UI, Add-ons Manager, PDF viewer, and other internal pages are not expected to support injection. file:, about:, moz-extension:, and other non-HTTP(S) pages also take the fallback path in the current launcher.
+2. Current architecture at a glance
+User presses Alt+H or clicks toolbar button
+                |
+                v
+background/background.js
+openFloatingSearchInTab(tab)
+  - read prefs.vomnibarEnabled
+  - require active tab URL to be http(s)
+  - tabs.executeScript(content/vomnibar-host.js)
+  - tabs.sendMessage(ARCHIVEFIND_OPEN_VOMNIBAR)
+                |
+                v
+content/vomnibar-host.js (isolated content-script world)
+  - ask background for a short-lived session nonce
+  - create host <div>
+  - attach closed Shadow DOM
+  - create extension-origin iframe: vomnibar/frame.html#<nonce>
+  - append host to document.documentElement
+  - wait for iframe load
+                |
+                +---- MessageChannel + postMessage handshake ----+
+                |                                                 |
+                v                                                 v
+background session authorization                    vomnibar/frame.js
+  - bind nonce to tab ID + page origin                - validate parent/source,
+  - one-time activation                                 origin variant, nonce,
+  - mint one-time proof                                 channel, MessagePort
+                |                                                 |
+                +---- AUTHORIZED + proof over private port -------+
+                                                                  |
+                                                                  v
+                                                       background proof validation
+                                                         - sender must be this
+                                                           extension's frame.html
+                                                         - proof is one-time
+                                                                  |
+                                                                  v
+                                                       dynamically load history.js
+                                                       focus #query
+                                                       send READY over port
+                                                                  |
+                                                                  v
+                                                       search UI works in iframe
+The iframe is deliberately inert until it completes the handshake. vomnibar/frame.html must not statically load history.js.
+3. Relevant source files and responsibilities
+File	Responsibility	Important locations
+manifest.json	MV2 manifest, permissions, shortcut, h omnibox keyword, web-accessible entry point	version, permissions, commands, omnibox, web_accessible_resources
+background/background.js	Launch/fallback path, session/proof authorization, runtime message routing	createVomnibarSession() ~107; activateVomnibarSession() ~123; verifyVomnibarProof() ~157; openFloatingSearchInTab() ~226; toolbar click ~254; command ~276; message switch ~567
+content/vomnibar-host.js	On-demand injected content script; creates overlay, iframe, private MessageChannel, redeems first token	buildOverlay() ~30; iframe setup ~81–106; timeout ~112; iframe load and handshake ~120–183; document.documentElement.append(host) ~185
+vomnibar/frame.html	Static iframe shell: header, close button, query input, results placeholder	Entire file; should not statically import history.js
+vomnibar/frame.css	Compact iframe layout and result scrolling	.vomnibar-view, .results
+vomnibar/frame.js	Waits for the host handshake; independently redeems proof; then dynamically loads history.js	startApplication() ~26; acceptConnection() ~61
+history.js	Shared search UI and result interactions	Result activation closes floating UI via window.ArchiveFindVomnibar?.close() around openRow() ~220–230
+VOMNIBAR-SECURITY.md	Previous design/security notes	Stale in 1.4.44. Do not trust its shortcut/entry-point descriptions without checking source.
+tests/vomnibar-iframe-1.4.30.test.cjs	Mostly static assertions for wiring and manifest	Does not perform a real Firefox injection/layout/handshake test
+tests/vomnibar-session-auth-1.4.30.test.cjs	Unit tests for token/proof binding and one-time use	Does not simulate the real browser messaging implementation
+tests/sidebar-cache-floating-1.4.39.test.cjs	Checks shared launcher and accepted origin serialization variants	Source-level assertions
+
+
+4. Actual implementation details
+4.1 Launch in background
+background/background.js:
+- openFloatingSearchInTab(tab) extracts tab.id and tab.url.
+- Reads preferences using getPrefs().
+- If floating search is disabled, the tab is missing, or the URL does not begin http:// or https://, it opens history.html in a new tab.
+- Otherwise injects content/vomnibar-host.js with browser.tabs.executeScript(tabId, { file, runAt: 'document_idle' }).
+- Then sends { type: 'ARCHIVEFIND_OPEN_VOMNIBAR' } to frame 0. It retries four times with short waits because injection can resolve before the message listener is addressable.
+- If injection/message setup throws or receives no positive { opened: true }, it logs a warning and opens the full History page.
+The toolbar click and Alt+H command call this same launcher.
+4.2 Host content script / overlay
+content/vomnibar-host.js:
+- Has a per-document guard: globalThis.__archivefindVomnibarHostInstalled.
+- Listens for ARCHIVEFIND_OPEN_VOMNIBAR.
+- If an overlay already exists, it sends FOCUS over the private port and reuses it.
+- Requests a session by sending ARCHIVEFIND_CREATE_VOMNIBAR_SESSION to the background.
+- Creates a <div data-archivefind-vomnibar-host> and attaches attachShadow({ mode: 'closed' }).
+- Creates a .backdrop with position: fixed; inset: 0; z-index: 2147483647.
+- Creates an iframe with src = browser.runtime.getURL('vomnibar/frame.html') + '#' + session.nonce.
+- Sets referrerpolicy="no-referrer"; it is intentionally not sandboxed, because it needs the extension origin and WebExtension APIs.
+- Appends the iframe to the backdrop, appends style/backdrop to the closed shadow root, sets an 8-second timeout, adds the iframe load listener, and finally appends the host to document.documentElement.
+- On iframe load, creates a MessageChannel, sends the nonce/channel/host origin plus the second port to the iframe using postMessage(..., '*', [port]), and activates the session through the background from the isolated content script.
+- Sends the independently minted proof to the iframe over the private port as { type: 'AUTHORIZED', proof }.
+- Removes the overlay on CLOSE; falls back on AUTH_FAILED or timeout.
+- Removes the overlay on pagehide.
+The page can see the host element exists, but ordinary page script cannot obtain the closed shadow root or read the extension-origin iframe document.
+4.3 Iframe shell and authorization
+vomnibar/frame.html includes:
+- ../style.css
+- frame.css
+- frame.js
+- #query, #results, #connection, and #closeVom UI elements.
+It does not include history.js as a static script.
+
+vomnibar/frame.js:
+- Captures the expected one-time nonce from location.hash.
+- Defines window.ArchiveFindVomnibar.close() and .focus().
+- Accepts the host handshake only when the channel name, hash nonce, origin variant, parent/source condition, and exactly one transferred MessagePort are valid.
+- Accepts event.source === parent or event.source === null. Firefox documents that postMessage events dispatched from extension/privileged code can have event.source === null; this exception is intentional and must not be removed without a browser-backed replacement.
+- Waits for AUTHORIZED and a 32-hex-character proof over the private port.
+- Calls ARCHIVEFIND_VERIFY_VOMNIBAR_PROOF from the extension-origin iframe.
+- Loads history.js dynamically only when proof verification returns { ok: true }.
+- Focuses #query and sends READY after history.js script load.
+4.4 Authorization rules
+background/background.js enforces two separate one-time credentials:
+1. Initial nonce: created only for a sender with a real tab ID, frameId === 0, and an HTTP(S) URL. Bound to that tab ID and exact origin. Expires after 20 seconds. Map capped at 32 entries.
+2. Proof: created only after the isolated content script redeems the nonce from the same tab/frame/origin. The iframe must redeem the proof from this extension's exact vomnibar/frame.html URL. Expires after 20 seconds and is one-time.
+Do not remove either credential stage, make the frame trust a bare AUTHORIZED string, expose history.js as a public web-accessible entry point, or pass SQL/query operations over the page-facing port.
+5. Critical documentation drift
+VOMNIBAR-SECURITY.md inside this package is not current:
+- It says the shortcut is Alt+G; manifest.json in 1.4.44 declares Alt+H.
+- It says toolbar and h omnibox open the full History page; current code routes the toolbar button through openFloatingSearchInTab(). The h omnibox remains a separate interface and opens the full History page for the full-search suggestion.
+- It describes an earlier state of the implementation.
+Use the manifest and executable source code as ground truth. The changelog's newer 1.4.39 entry says toolbar click and Alt+H share the floating-search launcher.
+
+Firefox may retain a user-customized keyboard shortcut. To inspect the actual binding, use about:addons → gear/menu → Manage Extension Shortcuts. Do not assume the manifest's suggested key is the effective key for every installed profile.
+6. What the current automated tests do and do not prove
+The package's test suite is useful but insufficient to verify the reported visual/runtime bug.
+
+What is covered:
+- Manifest declares activeTab, default Alt+H, and exposes vomnibar/frame.html.
+- Source contains the injection/launcher/message path.
+- Source contains a private MessageChannel and token/proof protocol.
+- Unit tests validate one-time credentials, sender/tab/origin binding, expiry, and proof consumption.
+- Static tests assert that history.js is loaded only after authorization.
+What is not covered:
+- No real Firefox/Zen GUI launches the feature.
+- No real tabs.executeScript() call is exercised.
+- No real browser confirms the iframe load event fires after insertion.
+- No real browser captures MessageEvent.origin, MessageEvent.source, or transferred MessagePort behavior for this exact content-script → extension-iframe case.
+- No test verifies that the iframe is visible above real websites with hostile CSS, transforms, clipping, fixed headers, fullscreen, or strict CSP.
+- No test verifies the visual bounds/position of the closed-shadow overlay.
+- No test verifies fallback behavior in a real tab.
+The inspected archive passed node --test tests/*.test.cjs: 69 tests passed, 0 failed. This is not a browser integration result. node --check passed for background/background.js, content/vomnibar-host.js, vomnibar/frame.js, and history.js. unzip -t reported no package corruption.
+7. Most important diagnostic distinction
+Classify the failure before changing code:
+Case A — A normal history.html tab opens instead of an overlay
+This means the launcher likely chose its fallback path. Inspect the background console for:
+
+ArchiveFind floating search could not open in this tab; using the full History page.
+
+Check:
+- Was the user triggering Alt+H / toolbar click, rather than typing h in the address bar?
+- Is the actual shortcut customized or conflicting?
+- Is prefs.vomnibarEnabled false in stored prefs?
+- Is the active tab really http(s)?
+- Did tabs.executeScript reject due to activeTab, a restricted page, or injection timing?
+- Did tabs.sendMessage fail after its retry loop?
+Case B — A dark/blank floating rectangle appears, but the search UI does not load
+The host inserted the iframe; investigate the iframe load and handshake, not the initial trigger.
+
+Check:
+- Did iframe load fire?
+- Did frame frame.js receive the window.message event?
+- What were event.origin, whether event.source === parent, whether event.source === null, the nonce match, and event.ports.length? Do not log the nonce/proof values themselves.
+- Did ARCHIVEFIND_ACTIVATE_VOMNIBAR_SESSION return { ok: true, proof }?
+- Did ARCHIVEFIND_VERIFY_VOMNIBAR_PROOF return { ok: true }?
+- Did the dynamic history.js request load or hit CSP/resource errors?
+- Did READY reach the host before timeout?
+Case C — The iframe UI works on some websites but not others
+Prioritize page-specific rendering restrictions:
+- Page CSP frame-src / child-src / default-src might prevent the moz-extension://.../vomnibar/frame.html iframe from loading. Verify this in Firefox's Console and Network panel. Do not assume a CSP bypass is possible or safe.
+- A fullscreen element is in the browser's top layer and can cover ordinary document content regardless of a high z-index. Test when fullscreen is active.
+- Host-page CSS on html can establish containing blocks or clipping/stacking behavior for fixed-position descendants (for example transforms, filters, perspective, containment, overflow). The child backdrop has position: fixed, but its ancestor is the host <html> element. Verify computed geometry on affected pages.
+- Page-level overlays and browser UI are not necessarily below page content.
+Case D — The frame appears and shows ArchiveFind but has no search results
+The iframe launch succeeded. Investigate history.js, browser.runtime.sendMessage({type:'SEARCH'}), database initialization/connection, and the external SQLite worker separately. Do not rewrite iframe injection to fix a search/database issue.
+8. Suggested live-debug procedure in Firefox / Zen
+Use a simple normal page first, then a problem page.
+1. Confirm installed extension version is 1.4.44 and the extension is enabled.
+2. Open about:addons → Manage Extension Shortcuts. Verify the actual open-archivefind-search shortcut. The current suggested default is Alt+H.
+3. In ArchiveFind Options → Display & behavior, verify Enable floating history search (Vomnibar) is enabled.
+4. Open about:debugging#/runtime/this-firefox, find ArchiveFind, and click Inspect. Keep the background console open.
+5. Open a simple https://example.com/ tab. Click the toolbar button first, then test the actual keyboard shortcut separately.
+6. Record whether a new history.html tab appears, whether any overlay/blank rectangle appears in the original tab, or nothing happens.
+7. In the page's DevTools Inspector, check for div[data-archivefind-vomnibar-host] under <html>. The host should exist if content-script insertion succeeded. Because the shadow root is closed, host.shadowRoot returns null to page JavaScript; that alone is expected, not a failure. Use the browser Inspector to inspect the closed shadow tree if it exposes it.
+8. In the page DevTools Console, inspect the moz-extension://.../vomnibar/frame.html child frame's execution context when available. Look for resource load/CSP/auth errors. The extension UUID is browser-instance-specific; never hardcode it.
+9. Repeat on a site that fails. Compare iframe load/network and console output between working and failing origins.
+10. Test fullscreen separately. Exit fullscreen before concluding the normal overlay path is broken.
+Useful page-console check (does not pierce closed Shadow DOM):
+const host = document.querySelector('[data-archivefind-vomnibar-host]');
+({
+  found: !!host,
+  hostConnected: !!host?.isConnected,
+  hostDisplay: host ? getComputedStyle(host).display : null,
+  hostPosition: host ? getComputedStyle(host).position : null,
+  hostRect: host ? host.getBoundingClientRect().toJSON() : null,
+  shadowRootVisibleToPage: host?.shadowRoot ?? null
+});
+shadowRootVisibleToPage: null is expected because the shadow root is intentionally closed.
+
+Useful background-console check for the effective shortcut:
+browser.commands.getAll().then(console.table);
+9. Instrumentation the next AI should add before attempting a speculative fix
+Add temporary, structured diagnostic events at each boundary, preferably behind a local debug preference. Do not log session nonces, proofs, page content, form values, or private database contents.
+
+Recommended events:
+- launcher.start — trigger (toolbar or command), tab ID, sanitized scheme/origin, preference enabled/disabled.
+- launcher.inject.ok / launcher.inject.error — injection completion or exact error string.
+- launcher.host-ack — positive/negative response to ARCHIVEFIND_OPEN_VOMNIBAR.
+- host.session.create.ok / .error — only success/failure and timing.
+- host.overlay.inserted — host appended, viewport dimensions.
+- host.iframe.load / .error — exact event and elapsed time.
+- host.handshake.posted — transferred port created and postMessage attempted.
+- host.session.activate.ok / .denied — no nonce/proof values.
+- frame.message.received — origin string, source-is-parent boolean, source-is-null boolean, port count, nonce-match boolean (never the nonce).
+- frame.proof.verify.ok / .denied — no proof value.
+- frame.history-script.load / .error — history.js dynamic load result.
+- frame.ready.sent and host.ready.received.
+- host.timeout — report which milestones had happened before timeout.
+- launcher.fallback — explicit reason enum, not only a generic fallback message.
+If possible expose a diagnostic status page or copyable log. Remove or gate verbose logging before final release.
+10. Potential code improvements to evaluate (not yet implemented)
+These are investigation targets, not established root causes:
+1. Differentiate iframe load failure from handshake timeout. The host currently listens for load but not an explicit error event. Add bounded error reporting and a stage field to the timeout message.
+2. Fix READY semantics. frame.js currently sends READY from both history.js onload and onerror. That tells the host the iframe is ready even if the application script failed. Consider a distinct APP_ERROR status and reserve READY for successful script load.
+3. Check strict-CSP sites. Establish whether page CSP blocks the moz-extension iframe. Do not weaken content security or attempt to evade site policy without a browser-supported and reviewed design.
+4. Check actual Firefox event values. The host intentionally uses targetOrigin: '*' for its directed content-script-to-extension-frame postMessage. The frame permits event.source === null because MDN documents this for privileged/extension code. Confirm actual values in the user's Firefox/Zen version before changing acceptance rules.
+5. Check shadow host and fixed positioning. Test html transforms/filters/perspective/containment/overflow, fullscreen top layer, and pages with unusual root styles. A high child z-index cannot escape every ancestor stacking/containing context or the browser's top layer.
+6. Check event ordering. The host sets frame.src, appends it to a detached backdrop, later registers the load listener, then inserts the host into the document. This appears designed so the listener is attached before the host enters the live document; still confirm with real Firefox. Avoid changing event ordering without reproducing a missed load.
+7. Keep the fallback observable. The current launcher falls back to a full History tab on errors. A diagnostic build should make the cause visible, so a user doesn't report only “floating bar doesn't work.”
+11. Non-negotiable compatibility/security constraints
+- Keep Manifest V2 and current Firefox support target unless there is a demonstrated reason to change it.
+- Keep activeTab; do not add <all_urls> or permanent HTTP/HTTPS host permissions just to make injection easier.
+- Do not run the host content script continuously on every website. It is injected on user action only.
+- Keep the iframe inside a closed Shadow DOM unless a tested alternative is needed.
+- Keep the page-facing MessageChannel narrow: focus, close, readiness/error, and authorization only.
+- Keep the nonce bound to tab ID + exact origin + top-level frame and one-time use.
+- Keep the independent one-time proof required before loading history.js.
+- Do not make history.js a static script in frame.html.
+- Do not change the external SQLite read-only source implementation or search semantics while fixing the overlay.
+- Preserve the regular h Firefox omnibox behavior; it is separate from the floating iframe.
+- Do not treat Node source tests as proof of real Firefox behavior.
+12. Concrete task prompt for the next AI
+Investigate and fix the ArchiveFind 1.4.44 floating search/Vomnibar iframe failing to appear or initialize in Firefox/Zen. Start by examining manifest.json, background/background.js, content/vomnibar-host.js, vomnibar/frame.html, vomnibar/frame.js, vomnibar/frame.css, and VOMNIBAR-SECURITY.md (which is stale; prefer the executable source and current manifest). The expected floating UI is launched by Alt+H or the toolbar button. The h keyword in the Firefox address bar is a different omnibox feature and intentionally opens the full History page.
+
+Trace the real sequence from user action → activeTab injection → content-script acknowledgement → background session nonce → Shadow DOM host/iframe insertion → iframe load → postMessage + MessageChannel → nonce activation → one-time proof → dynamic history.js load → READY. Instrument each stage with safe diagnostics before changing architecture. Reproduce in real Firefox/Zen, including a simple HTTPS page, a strict-CSP page, fullscreen, and pages with root transforms/overflow. Identify whether failure means no injection, fallback, iframe load/CSP failure, handshake/proof failure, overlay hidden by CSS/top-layer, or a later search/database failure.
+
+Preserve the security model: do not add broad host permissions, do not trust a bare postMessage, do not remove either one-time credential, do not statically expose/load history.js, and do not alter the user's working external SQLite database support. Add real browser-backed tests or a repeatable manual validation procedure. Report exactly what was reproduced and what remains unverified.
+
+13. External technical references
+- Mozilla MDN, activeTab permission: keyboard shortcuts and toolbar actions are user actions that grant temporary active-tab access; the grant is document/tab scoped and restricted pages remain restricted.
+- Mozilla MDN, tabs.executeScript(): MV2 programmatic content-script injection and the required page permission.
+- MDN, Window.postMessage(): extension/privileged-code messages can yield event.source === null; wildcard target-origin handling must be constrained by independent validation.
+- Mozilla MDN, web_accessible_resources: Firefox uses a per-browser moz-extension://<UUID>/... URL for accessible extension resources. Use browser.runtime.getURL(); do not hardcode the UUID.
+Bottom line
+The source code contains a complete floating iframe implementation, but the available tests are mainly static/unit tests; they do not prove that Firefox actually injects, loads, authorizes, and paints the iframe on a real web page. The next engineering step must be browser-backed stage-by-stage diagnosis, not another speculative rewrite of the iframe/authentication architecture.
