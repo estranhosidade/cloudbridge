@@ -1,0 +1,57 @@
+name: Temporary UltimaDark inspection
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/ud-inspect.yml"
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download and inspect current XPI
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p ud-work/unpacked
+          curl -fL "https://raw.githubusercontent.com/estranhosidade/cloudbridge/main/ultimadark%40local.com.xpi" -o ud-work/current.xpi
+          unzip -q ud-work/current.xpi -d ud-work/unpacked
+          python - <<'PY'
+          import json, pathlib, re
+          root = pathlib.Path("ud-work/unpacked")
+          manifest = json.loads((root / "manifest.json").read_text())
+          print("EXTENSION_VERSION:", manifest.get("version"))
+          print("MANIFEST_BACKGROUND:", manifest.get("background"))
+          for p in sorted(root.rglob("*")):
+              if p.is_file():
+                  print("FILE:", p.relative_to(root), p.stat().st_size)
+          needles = [
+              "refreshSettingsAndListeners", "EXCLUDE", "exclude",
+              "excluded", "excludedSites", "storage.sync",
+              "browser.storage.onChanged", "storage.onChanged"
+          ]
+          for p in sorted(root.rglob("*.js")):
+              try: s = p.read_text(errors="replace")
+              except Exception: continue
+              hits = []
+              for needle in needles:
+                  start = 0
+                  while True:
+                      i = s.find(needle, start)
+                      if i < 0: break
+                      hits.append((i, needle))
+                      start = i + len(needle)
+              if hits:
+                  print("\\n===== SOURCE:", p.relative_to(root), "=====")
+                  for i, needle in sorted(hits)[:35]:
+                      a, b = max(0, i-500), min(len(s), i+900)
+                      print(f"--- HIT {needle} @ {i} ---")
+                      print(s[a:b].replace("\\n", "\\n"))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ud-inspection
+          path: ud-work/
+          if-no-files-found: error
