@@ -1,0 +1,70 @@
+name: Validate merged TV90 Bash integration
+
+on:
+  push:
+    branches:
+      - refactor/bash-tv90-unified-20261206
+
+jobs:
+  bash-and-tv90-fixture:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Bash syntax
+        run: bash -n youtubesearch-tv90-merged.sh
+      - name: Mocked TV90 end-to-end test
+        shell: bash
+        run: |
+          set -euo pipefail
+          source ./youtubesearch-tv90-merged.sh
+          youtubesearch() {
+            local target=""
+            for target do :; done
+            case "$target" in
+              */videos)
+                cat <<'JSON'
+          [
+            {"title":"Beta episode","id":"a1B2c3D4e5F","length":"5:00","views":1200,"author":"Channel A","author_url":"https://www.youtube.com/@channelA","upload_date":"20200102","description":"Beta synopsis","url":"https://www.youtube.com/watch?v=a1B2c3D4e5F","duration":300,"duration_string":"5:00","channel_id":"UCchannelA","metadata":{"id":"a1B2c3D4e5F","title":"Beta episode","uploader":"Channel A","description":"Beta synopsis","duration":300,"duration_string":"5:00","upload_date":"20200102","channel_id":"UCchannelA","webpage_url":"https://www.youtube.com/watch?v=a1B2c3D4e5F","playlist_title":"Channel A uploads","view_count":1200}},
+            {"title":"Alpha episode","id":"z9Y8x7W6v5U","length":"7:00","views":2400,"author":"Channel A","author_url":"https://www.youtube.com/@channelA","upload_date":"20210304","description":"Alpha synopsis","url":"https://www.youtube.com/watch?v=z9Y8x7W6v5U","duration":420,"duration_string":"7:00","channel_id":"UCchannelA","metadata":{"id":"z9Y8x7W6v5U","title":"Alpha episode","uploader":"Channel A","description":"Alpha synopsis","duration":420,"duration_string":"7:00","upload_date":"20210304","channel_id":"UCchannelA","webpage_url":"https://www.youtube.com/watch?v=z9Y8x7W6v5U","playlist_title":"Channel A uploads","view_count":2400}}
+          ]
+          JSON
+                ;;
+              *)
+                cat <<'JSON'
+          [
+            {"title":"Direct episode","id":"m1N2b3V4c5X","length":"3:30","views":55,"author":"Direct Channel","upload_date":"20191231","url":"https://www.youtube.com/watch?v=m1N2b3V4c5X","duration":210,"duration_string":"3:30","channel_id":"UCdirect","metadata":{"id":"m1N2b3V4c5X","title":"Direct episode","uploader":"Direct Channel","duration":210,"duration_string":"3:30","upload_date":"20191231","channel_id":"UCdirect","webpage_url":"https://www.youtube.com/watch?v=m1N2b3V4c5X","view_count":55}}
+          ]
+          JSON
+                ;;
+            esac
+          }
+
+          tmp="$(mktemp -d)"
+          trap 'rm -rf "$tmp"' EXIT
+          cat > "$tmp/input.tsv" <<'TSV'
+          url	tv90_channel	dia	horarios	kids	musica	synopsis	playlist_name	show_name	weight	review_note
+          https://www.youtube.com/channel/UCchannelA/videos	5|Test	Sábado	20:00	yes	no			Programa A	8	keep this
+          https://www.youtube.com/watch?v=m1N2b3V4c5X	7|Direct	Domingo	18:30	no	yes	Existing summary	Provided playlist	Programa B	3	direct note
+          TSV
+
+          listadeprogramasyt --output "$tmp/output.tsv" --order title "$tmp/input.tsv"
+
+          python3 - "$tmp/output.tsv" <<'PY'
+          import csv, sys
+          with open(sys.argv[1], encoding="utf-8-sig", newline="") as f:
+              rows = list(csv.DictReader(f, delimiter="\\t"))
+          assert len(rows) == 3, f"expected 3 video rows, got {len(rows)}"
+          assert list(rows[0]) == ["id","title","synopsis","duration","duration_string","upload_date","upload_date_iso","channel","channel_id","tv90_channel","url","dia","horarios","kids","musica","is_original_entry","playlist_name","show_name","weight","review_note"]
+          assert [r["title"] for r in rows] == ["Alpha episode","Beta episode","Direct episode"]
+          channel_rows = [r for r in rows if r["channel_id"] == "UCchannelA"]
+          assert len(channel_rows) == 2
+          assert all(r["is_original_entry"] == "no" for r in channel_rows)
+          assert all(r["playlist_name"] == "Channel A uploads" for r in channel_rows)
+          assert all(r["tv90_channel"] == "5|Test" and r["kids"] == "yes" and r["musica"] == "no" for r in channel_rows)
+          direct = next(r for r in rows if r["channel_id"] == "UCdirect")
+          assert direct["is_original_entry"] == "yes"
+          assert direct["synopsis"] == "Existing summary"
+          assert direct["playlist_name"] == "Provided playlist"
+          assert direct["show_name"] == "Programa B" and direct["weight"] == "3" and direct["review_note"] == "direct note"
+          print("TV90 TSV enrichment integration passed.")
+          PY
