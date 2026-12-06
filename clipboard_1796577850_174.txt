@@ -3,6 +3,12 @@ if we type "https://www.youtube.com/channel/UChcJzSJp6sy-3B9BHZbeZNA/videos"
 
 make our code to fully extract it, make it sorta liek a playlist
 
+# Detect channel Videos-tab URLs so they can be expanded like playlists.
+function _youtubesearch_is_channel_videos_url() {
+    local value="${1:-}"
+    [[ "$value" =~ ^https?://(www\.|m\.)?youtube\.com/(channel/[^/?#]+|@[^/?#]+|c/[^/?#]+|user/[^/?#]+)/videos/?([?#].*)?$ ]]
+}
+
 function youtubesearch() {
     #youtubesearch --fast --pt-br --scroll 10000 "https://www.youtube.com/results?search_query=intitle%3ARatinho+intitle%3A(1991|1992|1993|1994|1995|1996|1997|1998|1999|91|92|93|94|95|96|97|98|99)" > 00.tsv
     #youtubesearch --fast --pt-br --scroll 10000 "https://www.youtube.com/results?search_query=intitle%3AFant%C3%A1stico+intitle%3A(1991|1992|1993|1994|1995|1996|1997|1998|1999|91|92|93|94|95|96|97|98|99)" > 01.tsv
@@ -11,6 +17,8 @@ function youtubesearch() {
     #youtubesearch --fast --pt-br --scroll 10000 "https://www.youtube.com/results?search_query=intitle%3AFant%C3%A1stico+intitle%3A%281991%7C1992%7C1993%7C1994%7C1995%7C1996%7C1997%7C1998%7C1999%7C91%7C92%7C93%7C94%7C95%7C96%7C97%7C98%7C99%29+&sp=EgIYAg%253D%253D" > 04.tsv
 
     local mode="fast"
+    local mode_explicit=0
+    local type_explicit=0
     local scroll=""
     local type="all"
     local min_duration=""
@@ -47,10 +55,12 @@ function youtubesearch() {
 
             --fast)
                 mode="fast"
+                mode_explicit=1
                 ;;
 
             --full)
                 mode="full"
+                mode_explicit=1
                 ;;
 
             --json)
@@ -97,6 +107,7 @@ function youtubesearch() {
                 fi
 
                 type="${2,,}"
+                type_explicit=1
                 shift
                 ;;
 
@@ -169,6 +180,7 @@ Search syntax:
 Extraction:
   --fast                  Flat, faster search-result extraction (default)
   --full                  Extract individual video metadata
+                            (automatic for channel /videos URLs unless --fast is explicit)
   --batch-file FILE       Extract URLs listed one per line (internal fallback)
   --scroll N              Maximum number of results
 
@@ -246,6 +258,18 @@ HELP
     if [[ -z "$input" && -z "$batch_file" ]]; then
         printf 'Error: provide a search query, YouTube URL, or --batch-file.\n' >&2
         return 2
+    fi
+
+    # A channel's /videos tab is a playlist of video entries. Fully expand
+    # each entry by default; --fast remains available for a lightweight scan.
+    if [[ -z "$batch_file" ]] && _youtubesearch_is_channel_videos_url "$input"; then
+        if ((!mode_explicit)); then
+            mode="full"
+        fi
+        if ((!type_explicit)); then
+            type="videos"
+        fi
+        printf '[youtubesearch] Channel Videos tab detected; extracting as a video playlist (mode=%s).\n' "$mode" >&2
     fi
 
     # ---------------------------------------------------------
@@ -1503,6 +1527,14 @@ def classify_result(data):
     ) is not None:
         return "video"
 
+    # yt-dlp's flat YouTube-tab entries may be {_type: "url", id: ...}
+    # with url containing only the video ID and no duration or watch URL.
+    # YouTube video IDs are 11 URL-safe characters; channel and playlist IDs
+    # use different lengths, so this safely recognizes those video stubs.
+    video_id = first(data, "id", "display_id")
+    if video_id and re.fullmatch(r"[A-Za-z0-9_-]{11}", str(video_id)):
+        return "video"
+
     return "unknown"
 
 
@@ -1621,6 +1653,30 @@ def matches_filters(data):
 
 
 # -------------------------------------------------------------
+# NORMALIZE VIDEO PAGE URL
+#
+# Flat playlist entries can expose url as a bare 11-character video ID.
+# Convert those IDs into watch URLs instead of leaking them into TSV/JSON.
+# -------------------------------------------------------------
+
+def make_video_url(data, video_id):
+    url = first(data, "webpage_url", "original_url", "url")
+
+    if url is not None:
+        url = str(url).strip()
+
+        if re.fullmatch(r"[A-Za-z0-9_-]{11}", url):
+            url = ""
+        elif not re.match(r"^https?://", url, re.IGNORECASE):
+            url = ""
+
+    if not url and video_id:
+        url = f"https://www.youtube.com/watch?v={video_id}"
+
+    return url or ""
+
+
+# -------------------------------------------------------------
 # BUILD STANDARD TSV OUTPUT ROW
 # -------------------------------------------------------------
 
@@ -1682,15 +1738,7 @@ def make_row(data):
             ensure_ascii=False,
         )
 
-    url = first(
-        data,
-        "webpage_url",
-        "original_url",
-        "url",
-    )
-
-    if not url and video_id:
-        url = f"https://www.youtube.com/watch?v={video_id}"
+    url = make_video_url(data, video_id)
 
     return [
         title,
@@ -1760,15 +1808,7 @@ def make_json_object(data):
         "descriptionSnippet",
     )
 
-    url = first(
-        data,
-        "webpage_url",
-        "original_url",
-        "url",
-    )
-
-    if not url and video_id:
-        url = f"https://www.youtube.com/watch?v={video_id}"
+    url = make_video_url(data, video_id)
 
     # Normalized generic fields plus raw yt-dlp metadata. The raw record
     # keeps extractor fields available to downstream adapters without
@@ -2015,6 +2055,7 @@ PY
 function listadeprogramasyt() {
     local scroll="1000000"
     local mode="fast"
+    local mode_explicit=0
     local pt_br=1
     local output=""
     local input=""
@@ -2082,9 +2123,11 @@ function listadeprogramasyt() {
                 ;;
             --fast)
                 mode="fast"
+                mode_explicit=1
                 ;;
             --full)
                 mode="full"
+                mode_explicit=1
                 ;;
             --pt|--pt-br)
                 pt_br=1
@@ -2136,8 +2179,8 @@ Options:
   -o FILE          Alias for --output
   --extrairano A-B Run two searches per year in the inclusive range (e.g. 90-99
                    runs intitle:(90), intitle:(1990), ... intitle:(99), intitle:(1999))
-  --fast           Fast extraction (default)
-  --full           Full video metadata extraction
+  --fast           Fast extraction (overrides automatic full mode for channel /videos URLs)
+  --full           Full video metadata extraction (automatic for channel /videos URLs)
                    In --fast mode, entries missing BOTH channel and description
                    are automatically retried by video URL using full metadata.
   --pt-br          Brazilian Portuguese preference (default)
@@ -2170,6 +2213,15 @@ HELP
     if [[ -z "$input" ]]; then
         printf 'Error: provide a YouTube search URL or query.\n' >&2
         return 2
+    fi
+
+    # A channel's /videos tab is a playlist. Prefer full metadata automatically,
+    # unless the caller explicitly requests --fast.
+    if _youtubesearch_is_channel_videos_url "$input"; then
+        if ((!mode_explicit)); then
+            mode="full"
+        fi
+        printf '[listadeprogramasyt] Channel Videos tab detected; extracting all entries as a playlist (mode=%s).\n' "$mode" >&2
     fi
 
     # Expand the requested inclusive year range into YY and 19YY searches.
