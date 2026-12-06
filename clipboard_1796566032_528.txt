@@ -1,0 +1,898 @@
+﻿{
+  "application": "No Bullshit Tube",
+  "version": "0.13.72",
+  "exportedAt": "2026-12-06T14:06:37.023Z",
+  "entryCount": 41,
+  "recorderEnabled": true,
+  "categories": {
+    "navigation": true,
+    "tabs": true,
+    "videos": true,
+    "player": true,
+    "iframe": true,
+    "iframeHooks": true,
+    "requests": true,
+    "settings": true,
+    "ui": true,
+    "lifecycle": true,
+    "errors": true
+  },
+  "retentionLimit": 6000,
+  "privacy": "Diagnostic event metadata only. Raw message bodies, comments, captions/transcripts, input text, cookies, authorization headers, API keys, continuation tokens and signed URL query strings are redacted or omitted.",
+  "entries": [
+    {
+      "timestamp": "2026-12-06T14:06:01.010Z",
+      "source": "background",
+      "category": "settings",
+      "level": "info",
+      "event": "debug.enabled",
+      "details": {
+        "enabled": true
+      }
+    },
+    {
+      "timestamp": "2026-12-06T14:06:08.891Z",
+      "source": "background",
+      "category": "settings",
+      "level": "info",
+      "event": "debug.enabled",
+      "details": {
+        "enabled": true
+      }
+    },
+    {
+      "timestamp": "2026-12-06T14:06:08.889Z",
+      "source": "iframe-content",
+      "category": "settings",
+      "level": "info",
+      "event": "settings.diagnostics-enabled",
+      "details": {
+        "frame": "iframe",
+        "host": "www.youtube.com",
+        "path": "/debug",
+        "sequence": 7,
+        "elapsedMs": 61874,
+        "enabled": true
+      }
+    },
+    {
+      "timestamp": "2026-12-06T14:06:08.891Z",
+      "source": "iframe-content",
+      "category": "settings",
+      "level": "info",
+      "event": "settings.diagnostics-enabled",
+      "details": {
+        "frame": "iframe",
+        "host": "www.youtube.com",
+        "path": "/watch",
+        "videoId": "SLcbP5qJzyo",
+        "sequence": 7,
+        "elapsedMs": 8112,
+        "enabled": true
+      }
+    },
+    {
+      "timestamp": "2026-12-06T14:06:08.910Z",
+      "source": "iframe-content",
+      "category": "settings",
+      "level": "info",
+      "event": "debug.enabled",
+      "details": {
+        "frame": "iframe",
+        "host": "www.youtube.com",
+        "path": "/debug",
+        "sequence": 8,
+        "elapsedMs": 61895,
+        "source": "terminal-button",
+        "route": "debug"
+      }
+    },
+    {
+      "timestamp": "2026-12-06T14:06:09.646Z",
+      "source": "background",
+      "category": "tabs",
+      "level": "info",
+      "event": "tabs.updated",
+      "details": {
+        "tabId": 3,
+        "windowId": 1,
+        "active": false,
+        "status": "complete",
+        "discarded": false,
+        "pinned": true,
+        "host": "chat.google.com",
+        "path": "/u/0/app/chat/uqGnWyAAAAE",
+        "pageType": "other",
+        "changedFields": [
+          "title"
+        ]
+      }
+    },
+    {
+      "timestamp": "2026-12-06T14:06:10.669Z",
+      "source": "background",
+      "category": "tabs",
+      "level": "info",
+      "event": "tabs.activated",
+      "details": {
+        "tabId": 107,
+        "windowId": 1
+      }
+    },
+    {
+      "timestamp": "2026-12-06T14:06:12.669Z",
+      "source": "background",
+      "category": "tabs",
+      "level": "info",
+      "event": "tabs.updated",
+      "details": {
+        "tabId": 3,
+        "windowId": 1,
+        "active": false,
+        "status": "complete",
+        "discarded": false,
+        "pinned": true,
+        "host": "chat.google.com",
+        "path": "/u/0/app/chat/uqGnWyAAAAE",
+        "pageType": "other",
+        "changedFields": [
+          "title"
+        ]
+      }
+    },
+    {
+      "timestamp": "2026-12-06T14:06:13.668Z",
+      "source": "background",
+      "category": "tabs",
+      "level": "info",
+      "event": "tabs.activated",
+      "details": {
+        "tabId": 99,
+        "windowId": 1
+      }
+    },
+    {
+      "timestamp": "2026-12-06T14:06:13.683Z",
+      "source": "background",
+      "category": "ui",
+      "level": "info",
+      "event": "extension.message.received",
+      "details": {
+        "type": "TubeDeck_GET_ACCOUNT_PROFILE",
+        "senderTabId": 99,
+        "senderFrameId": 0,
+        "sender": "https://www.youtube.com/watch"
+      }
+    },
+    {
+      "timestamp": "2026-12-06T14:06:13.689Z",
+      "source": "background",
+      "category": "requests",
+      "level": "info",
+      "event": "network.request",
+      "details": {
+        "label": "YouTube homepage bootstrap",
+        "method": "GET",
+        "url": "https://www.youtube.com/",
+        "timeoutMs": 18000
+      }
+    },
+    {
+      "timestamp": "2026-12-06T14:06:14.002Z",
+      "source": "background",
+      "category": "requests",
+      "level": "info",
+      "event": "network.response",
+      "details": {
+        "label": "YouTube homepage bootstrap",
+        "method": "GET",
+        "url": "https://www.youtube.com/",
+        "status": 200,
+        "ok": true,
+        "bytes": 969610,
+        "contentType": "text/html; charset=utf-8",
+        "elapsedMs": 305
+      }
+    },
+    {
+      "timestamp": "2026-12-06T14:06:14.003Z",
+      "source": "background",
+      "category": "ui",
+      "level": "info",
+      "event": "youtube.bootstrap.ready",
+      "details": {
+        "clientVersion": "2.20261203.03.00",
+        "loggedIn": true,
+        "hasApiKey": "[redacted]",
+        "hasVisitorData": "[redacted]",
+        "hasSessionIndex": true,
+        "hasUserSession": true,
+        "hasDelegatedSession": false
+      }
+    },
+    {
+      "timestamp": "2026-12-06T14:06:14.004Z",
+      "source": "background",
+      "category": "requests",
+      "level": "info",
+      "event": "network.request",
+      "details": {
+        "label": "YouTube account profile",
+        "method": "POST",
+        "url": "https://www.youtube.com/youtubei/v1/account/account_menu",
+        "timeoutMs": 10000
+      }
+    },
+    {
+      "timestamp": "2026-12-06T14:06:14.106Z",
+      "source": "background",
+      "category": "requests",
+      "level": "info",
+      "event": "network.response",
+      "details": {
+        "label": "YouTube account profile",
+        "method": "POST",
+        "url": "https://www.youtube.com/youtubei/v1/account/account_menu",
+        "status": 200,
+        "ok": true,
+        "bytes": 115175,
+        "contentType": "application/json; charset=UTF-8",
+        "elapsedMs": 102
+      }
+    },
+    {
+      "timestamp": "2026-12-06T14:06:15.669Z",
+      "source": "background",
+      "category": "tabs",
+      "level": "info",
+      "event": "tabs.updated",
+      "details": {
+        "tabId": 3,
+        "windowId": 1,
+        "active": false,
+        "status": "complete",
+        "discarded": false,
+        "pinned": true,
+        "host": "chat.google.com",
+        "path": "/u/0/app/chat/uqGnWyAAAAE",
+        "pageType": "other",
+        "changedFields": [
+          "title"
+        ]
+      }
+    },
+    {
+      "timestamp": "2026-12-06T14:06:17.424Z",
+      "source": "background",
+      "category": "tabs",
+      "level": "info",
+      "event": "tabs.activated",
+      "details": {
+        "tabId": 107,
+        "windowId": 1
+      }
+    },
+    {
+      "timestamp": "2026-12-06T14:06:18.216Z",
+      "source": "iframe-content",
+      "category": "ui",
+      "level": "info",
+      "event": "ui.pointer-down",
+      "details": {
+        "frame": "iframe",
+        "host": "www.youtube.com",
+        "path": "/watch",
+        "videoId": "SLcbP5qJzyo",
+        "sequence": 8,
+        "elapsedMs": 17437,
+        "tag": "video",
+        "id": "td-native-caption-SLcbP5qJzyo-e26dj1fs",
+        "classes": "player-video",
+        "role": "",
+        "route": "",
+        "href": "",
+        "x": 541,
+        "y": 356,
+        "pointerId": 0,
+        "pointerType": "mouse",
+        "button": 0,
+        "buttons": 1
+      }
+    },
+    {
+      "timestamp": "2026-12-06T14:06:18.330Z",
+      "source": "iframe-content",
+      "category": "ui",
+      "level": "info",
+      "event": "ui.pointerup",
+      "details": {
+        "frame": "iframe",
+        "host": "www.youtube.com",
+        "path": "/watch",
+        "videoId": "SLcbP5qJzyo",
+        "sequence": 9,
+        "elapsedMs": 17551,
+        "tag": "video",
+        "id": "td-native-caption-SLcbP5qJzyo-e26dj1fs",
+        "classes": "player-video",
+        "role": "",
+        "route": "",
+        "href": "",
+        "x": 541,
+        "y": 356,
+        "pointerId": 0,
+        "pointerType": "mouse",
+        "button": 0,
+        "buttons": 0
+      }
+    },
+    {
+      "timestamp": "2026-12-06T14:06:18.331Z",
+      "source": "iframe-content",
+      "category": "ui",
+      "level": "info",
+      "event": "ui.mouse-click",
+      "details": {
+        "frame": "iframe",
+        "host": "www.youtube.com",
+        "path": "/watch",
+        "videoId": "SLcbP5qJzyo",
+        "sequence": 10,
+        "elapsedMs": 17552,
+        "tag": "video",
+        "id": "td-native-caption-SLcbP5qJzyo-e26dj1fs",
+        "classes": "player-video",
+        "role": "",
+        "route": "",
+        "href": "",
+        "x": 541,
+        "y": 356,
+        "button": 0,
+        "buttons": 0,
+        "detail": 1,
+        "pointerType": "mouse"
+      }
+    },
+    {
+      "timestamp": "2026-12-06T14:06:18.694Z",
+      "source": "background",
+      "category": "tabs",
+      "level": "info",
+      "event": "tabs.updated",
+      "details": {
+        "tabId": 3,
+        "windowId": 1,
+        "active": false,
+        "status": "complete",
+        "discarded": false,
+        "pinned": true,
+        "host": "chat.google.com",
+        "path": "/u/0/app/chat/uqGnWyAAAAE",
+        "pageType": "other",
+        "changedFields": [
+          "title"
+        ]
+      }
+    },
+    {
+      "timestamp": "2026-12-06T14:06:18.736Z",
+      "source": "iframe-content",
+      "category": "ui",
+      "level": "info",
+      "event": "ui.keydown",
+      "details": {
+        "frame": "iframe",
+        "host": "www.youtube.com",
+        "path": "/watch",
+        "videoId": "SLcbP5qJzyo",
+        "sequence": 11,
+        "elapsedMs": 17957,
+        "key": " ",
+        "keyLabel": "Space",
+        "shortcut": "Space",
+        "code": "Space",
+        "which": 32,
+        "keyCode": 32,
+        "location": 0,
+        "editable": false,
+        "repeat": false,
+        "isComposing": false,
+        "ctrlKey": false,
+        "altKey": false,
+        "shiftKey": false,
+        "metaKey": false,
+        "target": "[object]",
+        "targetTag": "video",
+        "targetType": "",
+        "targetId": "td-native-caption-SLcbP5qJzyo-e26dj1fs",
+        "targetClasses": "player-video",
+        "targetRole": ""
+      }
+    },
+    {
+      "timestamp": "2026-12-06T14:06:18.851Z",
+      "source": "iframe-content",
+      "category": "ui",
+      "level": "info",
+      "event": "ui.keyup",
+      "details": {
+        "frame": "iframe",
+        "host": "www.youtube.com",
+        "path": "/watch",
+        "videoId": "SLcbP5qJzyo",
+        "sequence": 12,
+        "elapsedMs": 18072,
+        "key": " ",
+        "keyLabel": "Space",
+        "shortcut": "Space",
+        "code": "Space",
+        "which": 32,
+        "keyCode": 32,
+        "location": 0,
+        "editable": false,
+        "repeat": false,
+        "isComposing": false,
+        "ctrlKey": false,
+        "altKey": false,
+        "shiftKey": false,
+        "metaKey": false,
+        "target": "[object]",
+        "targetTag": "video",
+        "targetType": "",
+        "targetId": "td-native-caption-SLcbP5qJzyo-e26dj1fs",
+        "targetClasses": "player-video",
+        "targetRole": ""
+      }
+    },
+    {
+      "timestamp": "2026-12-06T14:06:20.257Z",
+      "source": "iframe-content",
+      "category": "ui",
+      "level": "info",
+      "event": "ui.keydown",
+      "details": {
+        "frame": "iframe",
+        "host": "www.youtube.com",
+        "path": "/watch",
+        "videoId": "SLcbP5qJzyo",
+        "sequence": 13,
+        "elapsedMs": 19478,
+        "key": " ",
+        "keyLabel": "Space",
+        "shortcut": "Space",
+        "code": "Space",
+        "which": 32,
+        "keyCode": 32,
+        "location": 0,
+        "editable": false,
+        "repeat": false,
+        "isComposing": false,
+        "ctrlKey": false,
+        "altKey": false,
+        "shiftKey": false,
+        "metaKey": false,
+        "target": "[object]",
+        "targetTag": "video",
+        "targetType": "",
+        "targetId": "td-native-caption-SLcbP5qJzyo-e26dj1fs",
+        "targetClasses": "player-video",
+        "targetRole": ""
+      }
+    },
+    {
+      "timestamp": "2026-12-06T14:06:20.382Z",
+      "source": "iframe-content",
+      "category": "ui",
+      "level": "info",
+      "event": "ui.keyup",
+      "details": {
+        "frame": "iframe",
+        "host": "www.youtube.com",
+        "path": "/watch",
+        "videoId": "SLcbP5qJzyo",
+        "sequence": 14,
+        "elapsedMs": 19603,
+        "key": " ",
+        "keyLabel": "Space",
+        "shortcut": "Space",
+        "code": "Space",
+        "which": 32,
+        "keyCode": 32,
+        "location": 0,
+        "editable": false,
+        "repeat": false,
+        "isComposing": false,
+        "ctrlKey": false,
+        "altKey": false,
+        "shiftKey": false,
+        "metaKey": false,
+        "target": "[object]",
+        "targetTag": "video",
+        "targetType": "",
+        "targetId": "td-native-caption-SLcbP5qJzyo-e26dj1fs",
+        "targetClasses": "player-video",
+        "targetRole": ""
+      }
+    },
+    {
+      "timestamp": "2026-12-06T14:06:21.014Z",
+      "source": "iframe-content",
+      "category": "ui",
+      "level": "info",
+      "event": "ui.keydown",
+      "details": {
+        "frame": "iframe",
+        "host": "www.youtube.com",
+        "path": "/watch",
+        "videoId": "SLcbP5qJzyo",
+        "sequence": 15,
+        "elapsedMs": 20235,
+        "key": " ",
+        "keyLabel": "Space",
+        "shortcut": "Space",
+        "code": "Space",
+        "which": 32,
+        "keyCode": 32,
+        "location": 0,
+        "editable": false,
+        "repeat": false,
+        "isComposing": false,
+        "ctrlKey": false,
+        "altKey": false,
+        "shiftKey": false,
+        "metaKey": false,
+        "target": "[object]",
+        "targetTag": "video",
+        "targetType": "",
+        "targetId": "td-native-caption-SLcbP5qJzyo-e26dj1fs",
+        "targetClasses": "player-video",
+        "targetRole": ""
+      }
+    },
+    {
+      "timestamp": "2026-12-06T14:06:21.131Z",
+      "source": "iframe-content",
+      "category": "ui",
+      "level": "info",
+      "event": "ui.keyup",
+      "details": {
+        "frame": "iframe",
+        "host": "www.youtube.com",
+        "path": "/watch",
+        "videoId": "SLcbP5qJzyo",
+        "sequence": 16,
+        "elapsedMs": 20352,
+        "key": " ",
+        "keyLabel": "Space",
+        "shortcut": "Space",
+        "code": "Space",
+        "which": 32,
+        "keyCode": 32,
+        "location": 0,
+        "editable": false,
+        "repeat": false,
+        "isComposing": false,
+        "ctrlKey": false,
+        "altKey": false,
+        "shiftKey": false,
+        "metaKey": false,
+        "target": "[object]",
+        "targetTag": "video",
+        "targetType": "",
+        "targetId": "td-native-caption-SLcbP5qJzyo-e26dj1fs",
+        "targetClasses": "player-video",
+        "targetRole": ""
+      }
+    },
+    {
+      "timestamp": "2026-12-06T14:06:21.701Z",
+      "source": "background",
+      "category": "tabs",
+      "level": "info",
+      "event": "tabs.updated",
+      "details": {
+        "tabId": 3,
+        "windowId": 1,
+        "active": false,
+        "status": "complete",
+        "discarded": false,
+        "pinned": true,
+        "host": "chat.google.com",
+        "path": "/u/0/app/chat/uqGnWyAAAAE",
+        "pageType": "other",
+        "changedFields": [
+          "title"
+        ]
+      }
+    },
+    {
+      "timestamp": "2026-12-06T14:06:24.711Z",
+      "source": "background",
+      "category": "tabs",
+      "level": "info",
+      "event": "tabs.updated",
+      "details": {
+        "tabId": 3,
+        "windowId": 1,
+        "active": false,
+        "status": "complete",
+        "discarded": false,
+        "pinned": true,
+        "host": "chat.google.com",
+        "path": "/u/0/app/chat/uqGnWyAAAAE",
+        "pageType": "other",
+        "changedFields": [
+          "title"
+        ]
+      }
+    },
+    {
+      "timestamp": "2026-12-06T14:06:25.492Z",
+      "source": "background",
+      "category": "tabs",
+      "level": "info",
+      "event": "tabs.activated",
+      "details": {
+        "tabId": 99,
+        "windowId": 1
+      }
+    },
+    {
+      "timestamp": "2026-12-06T14:06:26.737Z",
+      "source": "background",
+      "category": "tabs",
+      "level": "info",
+      "event": "tabs.updated",
+      "details": {
+        "tabId": 3,
+        "windowId": 1,
+        "active": false,
+        "status": "complete",
+        "discarded": false,
+        "pinned": true,
+        "host": "chat.google.com",
+        "path": "/u/0/app/chat/uqGnWyAAAAE",
+        "pageType": "other",
+        "changedFields": [
+          "title"
+        ]
+      }
+    },
+    {
+      "timestamp": "2026-12-06T14:06:28.972Z",
+      "source": "iframe-content",
+      "category": "ui",
+      "level": "info",
+      "event": "ui.pointer-down",
+      "details": {
+        "frame": "iframe",
+        "host": "www.youtube.com",
+        "path": "/debug",
+        "sequence": 9,
+        "elapsedMs": 81957,
+        "tag": "button",
+        "id": "",
+        "classes": "action-button",
+        "role": "",
+        "route": "",
+        "href": "",
+        "x": 154,
+        "y": 156,
+        "pointerId": 0,
+        "pointerType": "mouse",
+        "button": 0,
+        "buttons": 1
+      }
+    },
+    {
+      "timestamp": "2026-12-06T14:06:29.072Z",
+      "source": "iframe-content",
+      "category": "ui",
+      "level": "info",
+      "event": "ui.pointerup",
+      "details": {
+        "frame": "iframe",
+        "host": "www.youtube.com",
+        "path": "/debug",
+        "sequence": 10,
+        "elapsedMs": 82057,
+        "tag": "button",
+        "id": "",
+        "classes": "action-button",
+        "role": "",
+        "route": "",
+        "href": "",
+        "x": 154,
+        "y": 156,
+        "pointerId": 0,
+        "pointerType": "mouse",
+        "button": 0,
+        "buttons": 0
+      }
+    },
+    {
+      "timestamp": "2026-12-06T14:06:29.075Z",
+      "source": "iframe-content",
+      "category": "ui",
+      "level": "info",
+      "event": "ui.mouse-click",
+      "details": {
+        "frame": "iframe",
+        "host": "www.youtube.com",
+        "path": "/debug",
+        "sequence": 11,
+        "elapsedMs": 82060,
+        "tag": "button",
+        "id": "",
+        "classes": "action-button",
+        "role": "",
+        "route": "",
+        "href": "",
+        "x": 154,
+        "y": 156,
+        "button": 0,
+        "buttons": 0,
+        "detail": 1,
+        "pointerType": "mouse"
+      }
+    },
+    {
+      "timestamp": "2026-12-06T14:06:29.075Z",
+      "source": "iframe-content",
+      "category": "settings",
+      "level": "info",
+      "event": "settings.debug-monitor-live-changed",
+      "details": {
+        "frame": "iframe",
+        "host": "www.youtube.com",
+        "path": "/debug",
+        "sequence": 12,
+        "elapsedMs": 82060,
+        "paused": true,
+        "source": "terminal-button",
+        "recording": true
+      }
+    },
+    {
+      "timestamp": "2026-12-06T14:06:29.751Z",
+      "source": "background",
+      "category": "tabs",
+      "level": "info",
+      "event": "tabs.updated",
+      "details": {
+        "tabId": 3,
+        "windowId": 1,
+        "active": false,
+        "status": "complete",
+        "discarded": false,
+        "pinned": true,
+        "host": "chat.google.com",
+        "path": "/u/0/app/chat/uqGnWyAAAAE",
+        "pageType": "other",
+        "changedFields": [
+          "title"
+        ]
+      }
+    },
+    {
+      "timestamp": "2026-12-06T14:06:32.763Z",
+      "source": "background",
+      "category": "tabs",
+      "level": "info",
+      "event": "tabs.updated",
+      "details": {
+        "tabId": 3,
+        "windowId": 1,
+        "active": false,
+        "status": "complete",
+        "discarded": false,
+        "pinned": true,
+        "host": "chat.google.com",
+        "path": "/u/0/app/chat/uqGnWyAAAAE",
+        "pageType": "other",
+        "changedFields": [
+          "title"
+        ]
+      }
+    },
+    {
+      "timestamp": "2026-12-06T14:06:35.781Z",
+      "source": "background",
+      "category": "tabs",
+      "level": "info",
+      "event": "tabs.updated",
+      "details": {
+        "tabId": 3,
+        "windowId": 1,
+        "active": false,
+        "status": "complete",
+        "discarded": false,
+        "pinned": true,
+        "host": "chat.google.com",
+        "path": "/u/0/app/chat/uqGnWyAAAAE",
+        "pageType": "other",
+        "changedFields": [
+          "title"
+        ]
+      }
+    },
+    {
+      "timestamp": "2026-12-06T14:06:36.884Z",
+      "source": "iframe-content",
+      "category": "ui",
+      "level": "info",
+      "event": "ui.pointer-down",
+      "details": {
+        "frame": "iframe",
+        "host": "www.youtube.com",
+        "path": "/debug",
+        "sequence": 13,
+        "elapsedMs": 89869,
+        "tag": "button",
+        "id": "",
+        "classes": "action-button",
+        "role": "",
+        "route": "",
+        "href": "",
+        "x": 428,
+        "y": 149,
+        "pointerId": 0,
+        "pointerType": "mouse",
+        "button": 0,
+        "buttons": 1
+      }
+    },
+    {
+      "timestamp": "2026-12-06T14:06:37.009Z",
+      "source": "iframe-content",
+      "category": "ui",
+      "level": "info",
+      "event": "ui.pointerup",
+      "details": {
+        "frame": "iframe",
+        "host": "www.youtube.com",
+        "path": "/debug",
+        "sequence": 14,
+        "elapsedMs": 89994,
+        "tag": "button",
+        "id": "",
+        "classes": "action-button",
+        "role": "",
+        "route": "",
+        "href": "",
+        "x": 428,
+        "y": 149,
+        "pointerId": 0,
+        "pointerType": "mouse",
+        "button": 0,
+        "buttons": 0
+      }
+    },
+    {
+      "timestamp": "2026-12-06T14:06:37.010Z",
+      "source": "iframe-content",
+      "category": "ui",
+      "level": "info",
+      "event": "ui.mouse-click",
+      "details": {
+        "frame": "iframe",
+        "host": "www.youtube.com",
+        "path": "/debug",
+        "sequence": 15,
+        "elapsedMs": 89995,
+        "tag": "button",
+        "id": "",
+        "classes": "action-button",
+        "role": "",
+        "route": "",
+        "href": "",
+        "x": 428,
+        "y": 149,
+        "button": 0,
+        "buttons": 0,
+        "detail": 1,
+        "pointerType": "mouse"
+      }
+    }
+  ]
+}
