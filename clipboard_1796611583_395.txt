@@ -1,0 +1,1635 @@
+﻿// ==UserScript==
+// @name         ⚡ ChatGPT: Auto Submit + Thinking
+// @namespace    https://github.com/shiquda/shiquda_Userscript
+// @version      3.3.0
+// @description  Auto-submit URL prompts with optional ChatGPT Thinking mode (?think). Supports Gemini.
+// @author       shiquda
+// @match        https://chatgpt.com/*
+// @match        https://chat.openai.com/*
+// @match        https://gemini.google.com/*
+// @run-at       document-start
+// @grant        none
+// @license      MIT
+// ==/UserScript==
+
+(() => {
+    'use strict';
+
+    const TAG = '[AI URL Auto Submit]';
+
+    const CONFIG = {
+        POLL_INTERVAL_MS: 250,
+        GIVE_UP_MS: 60_000,
+        PAGE_LOAD_GRACE_MS: 700,
+        EDITOR_STABLE_MS: 600,
+        BUTTON_STABLE_MS: 600,
+        THINK_BUTTON_STABLE_MS: 350,
+        THINK_VERIFY_MS: 2_000,
+        THINK_SETTLE_MS: 650,
+        ENTER_FALLBACK_AFTER_MS: 10_000,
+        GEMINI_RETRY_AFTER_MS: 3_500,
+        MAX_GEMINI_SEND_ATTEMPTS: 2,
+        MAX_EXTRA_WAIT_MS: 30_000
+    };
+
+    const SEND_LABEL_RE =
+        /^(send|submit|发送|傳送|送信|보내기|enviar|envoyer|senden|invia|отправить)/i;
+
+    const NON_SEND_LABEL_RE =
+        /stop|voice|dictation|microphone|语音|語音|听写|聽寫|音声|マイク|음성|voz|voix|stimme|sprache|голос/i;
+
+    const STOP_LABEL_RE =
+        /^(stop|停止|arrêter|stopp|detener)/i;
+
+    const IS_GEMINI =
+        location.hostname === 'gemini.google.com' ||
+        location.hostname.endsWith('.gemini.google.com');
+
+    const startedAt = Date.now();
+
+    let pageLoadedAt =
+        document.readyState === 'complete' ? Date.now() : 0;
+
+    let timer = null;
+    let observer = null;
+    let submitted = false;
+    let stopped = false;
+    let tickRunning = false;
+    let observerTickQueued = false;
+
+    // -------------------------------------------------------------------------
+    // URL request
+    // -------------------------------------------------------------------------
+
+    function readRequest() {
+        const hrefs = [];
+
+        try {
+            hrefs.push(location.href);
+        } catch (_) {}
+
+        try {
+            const navigation =
+                performance.getEntriesByType('navigation')[0];
+
+            if (navigation?.name) {
+                hrefs.push(navigation.name);
+            }
+        } catch (_) {}
+
+        for (const href of hrefs) {
+            try {
+                const params = new URL(href).searchParams;
+
+                const prompt =
+                    params.get('q') || params.get('prompt');
+
+                if (!prompt || !prompt.trim()) continue;
+
+                const requestedWait = Number.parseInt(
+                    params.get('wait') || '0',
+                    10
+                );
+
+                const extraWaitMs = Number.isFinite(requestedWait)
+                    ? Math.max(
+                        0,
+                        Math.min(
+                            CONFIG.MAX_EXTRA_WAIT_MS,
+                            requestedWait
+                        )
+                    )
+                    : 0;
+
+                const thinkValue =
+                    (params.get('think') || '').trim().toLowerCase();
+
+                const think =
+                    params.has('think') &&
+                    ![
+                        '0',
+                        'false',
+                        'off',
+                        'no',
+                        'disabled'
+                    ].includes(thinkValue);
+
+                return {
+                    prompt,
+                    extraWaitMs,
+                    think
+                };
+
+            } catch (_) {}
+        }
+
+        return null;
+    }
+
+    const request = readRequest();
+
+    if (!request) return;
+
+    const promptText = request.prompt;
+    const extraWaitMs = request.extraWaitMs;
+    const wantsThink = request.think;
+
+    if (IS_GEMINI && wantsThink) {
+        console.warn(
+            TAG,
+            '?think is a ChatGPT-only option; Gemini will ignore it'
+        );
+    }
+
+    window.addEventListener('load', () => {
+        if (!pageLoadedAt) {
+            pageLoadedAt = Date.now();
+        }
+    }, { once: true });
+
+    function pageIsReady() {
+        if (
+            !pageLoadedAt &&
+            document.readyState === 'complete'
+        ) {
+            pageLoadedAt = Date.now();
+        }
+
+        if (!pageLoadedAt) return false;
+
+        return Date.now() - pageLoadedAt >=
+            CONFIG.PAGE_LOAD_GRACE_MS + extraWaitMs;
+    }
+
+    // -------------------------------------------------------------------------
+    // Shared helpers
+    // -------------------------------------------------------------------------
+
+    function isVisible(element) {
+        if (
+            !element ||
+            !element.isConnected ||
+            element.hidden
+        ) {
+            return false;
+        }
+
+        try {
+            if (
+                element.getAttribute('aria-hidden') === 'true'
+            ) {
+                return false;
+            }
+
+            return element.getClientRects().length > 0;
+
+        } catch (_) {
+            return false;
+        }
+    }
+
+    function isUsable(button) {
+        if (!button || !isVisible(button)) return false;
+
+        if (
+            button.disabled ||
+            button.getAttribute('disabled') !== null ||
+            button.getAttribute('aria-disabled') === 'true'
+        ) {
+            return false;
+        }
+
+        return true;
+    }
+
+    function editorText(editor) {
+        if (!editor) return '';
+
+        const raw =
+            typeof editor.value === 'string'
+                ? editor.value
+                : (
+                    editor.innerText ||
+                    editor.textContent ||
+                    ''
+                );
+
+        return raw.replace(
+            /[\u200b\u200c\u200d\ufeff]/g,
+            ''
+        ).trim();
+    }
+
+    function comparableText(value) {
+        return String(value || '')
+            .replace(/[\u200b\u200c\u200d\ufeff]/g, '')
+            .replace(/\u00a0/g, ' ')
+            .replace(/\s+/g, ' ')
+            .trim();
+    }
+
+    function editorMatchesPrompt(editor) {
+        return comparableText(editorText(editor)) ===
+            comparableText(promptText);
+    }
+
+    let trackedEditor = null;
+    let trackedEditorSince = 0;
+    let trackedText = null;
+    let trackedTextSince = 0;
+
+    function editorHasSettled(
+        editor,
+        requiredStableMs = CONFIG.EDITOR_STABLE_MS
+    ) {
+        if (!editor || !isVisible(editor)) return false;
+
+        const now = Date.now();
+        const currentText = editorText(editor);
+
+        if (editor !== trackedEditor) {
+            trackedEditor = editor;
+            trackedEditorSince = now;
+            trackedText = currentText;
+            trackedTextSince = now;
+            return false;
+        }
+
+        if (currentText !== trackedText) {
+            trackedText = currentText;
+            trackedTextSince = now;
+            return false;
+        }
+
+        return (
+            now - trackedEditorSince >= 250 &&
+            now - trackedTextSince >= requiredStableMs
+        );
+    }
+
+    function pressEnter(editor) {
+        if (!editor) return;
+
+        editor.focus();
+
+        const event = new KeyboardEvent('keydown', {
+            key: 'Enter',
+            code: 'Enter',
+            bubbles: true,
+            cancelable: true,
+            composed: true
+        });
+
+        try {
+            Object.defineProperty(event, 'keyCode', {
+                get: () => 13
+            });
+
+            Object.defineProperty(event, 'which', {
+                get: () => 13
+            });
+        } catch (_) {}
+
+        editor.dispatchEvent(event);
+    }
+
+    // -------------------------------------------------------------------------
+    // URL cleanup
+    // -------------------------------------------------------------------------
+
+    let stripping = false;
+
+    function stripPromptParams() {
+        if (stripping) return;
+
+        try {
+            const url = new URL(location.href);
+
+            const paramsToRemove = [
+                'q',
+                'prompt',
+                'think',
+                'wait'
+            ];
+
+            if (
+                !paramsToRemove.some(key =>
+                    url.searchParams.has(key)
+                )
+            ) {
+                return;
+            }
+
+            for (const key of paramsToRemove) {
+                url.searchParams.delete(key);
+            }
+
+            stripping = true;
+
+            history.replaceState(
+                history.state,
+                '',
+                url.toString()
+            );
+
+        } catch (_) {
+            // URL cleanup is best-effort.
+        } finally {
+            stripping = false;
+        }
+    }
+
+    // -------------------------------------------------------------------------
+    // Lifecycle
+    // -------------------------------------------------------------------------
+
+    function stop(reason) {
+        if (stopped) return;
+
+        stopped = true;
+
+        if (timer !== null) {
+            clearInterval(timer);
+            timer = null;
+        }
+
+        if (observer) {
+            observer.disconnect();
+            observer = null;
+        }
+
+        if (reason) {
+            console.log(TAG, reason);
+        }
+    }
+
+    function timedOut(reason) {
+        if (Date.now() - startedAt < CONFIG.GIVE_UP_MS) {
+            return false;
+        }
+
+        stop(
+            'timeout: ' + reason +
+            '; nothing submitted'
+        );
+
+        return true;
+    }
+
+    function finish(reason) {
+        if (submitted) return;
+
+        submitted = true;
+
+        stripPromptParams();
+        stop(reason || 'submitted');
+    }
+
+    // -------------------------------------------------------------------------
+    // ChatGPT Thinking mode: verified composer + menu interaction
+    //
+    // Confirmed menu button:
+    // button[aria-label="Add files and more"]
+    // [data-composer-navigation-target="add-context"]
+    //
+    // Confirmed Thinking item:
+    // button[data-list-navigation-item="true"]
+    //
+    // Confirmed primary label:
+    // .min-w-0.truncate.shrink-0
+    //
+    // Confirmed menu containers:
+    // [data-composer-overlay-floating-ui="true"]
+    // [data-mention-section-items="true"]
+    //
+    // Activation method: button.click()
+    // -------------------------------------------------------------------------
+
+    function normalizeThinkLabel(value) {
+        return String(value || '')
+            .normalize('NFKD')
+            .toLocaleLowerCase()
+            .replace(/\p{M}/gu, '')
+            .replace(/[\u200b\u200c\u200d\ufeff]/g, '')
+            .replace(/[.…!?。！？:：]+$/u, '')
+            .replace(/[\-_–—]+/g, ' ')
+            .replace(/[()\[\]]/g, ' ')
+            .replace(/\s+/g, ' ')
+            .trim();
+    }
+
+    const THINK_LABELS = new Set([
+        // English
+        'think', 'thinking', 'think harder', 'use think',
+        'think mode', 'thinking mode',
+        'reason', 'reasoning', 'reason mode',
+        'reasoning mode', 'use reasoning',
+
+        // Portuguese
+        'pensar', 'pensando', 'pensamento',
+        'modo pensar', 'modo de pensar',
+        'raciocinar', 'raciocínio', 'raciocinio',
+        'modo de raciocínio', 'modo de raciocinio',
+
+        // Spanish
+        'pensar', 'pensando', 'pensamiento',
+        'razonar', 'razonamiento',
+        'modo de razonamiento',
+
+        // French
+        'penser', 'pensée', 'pensee',
+        'réfléchir', 'reflechir',
+        'réflexion', 'reflexion',
+        'raisonnement', 'mode réflexion',
+        'mode reflexion',
+
+        // German
+        'denken', 'nachdenken', 'denkmodus',
+        'überlegen', 'uberlegen',
+        'überlegung', 'uberlegung',
+
+        // Italian
+        'pensare', 'pensa', 'pensando',
+        'pensiero', 'ragionare',
+        'ragiona', 'ragionamento',
+
+        // Dutch
+        'nadenken', 'denken',
+        'redeneren', 'redenering',
+
+        // Nordic languages
+        'tänk', 'tänka', 'tänker', 'tänkande',
+        'tenk', 'tenke', 'tenker', 'resonnering',
+        'tænk', 'tænke', 'tænker', 'tænkning',
+        'ajattele', 'ajattelu', 'päättely',
+
+        // Slavic languages
+        'думать', 'думаю', 'мышление',
+        'рассуждение', 'подумать',
+        'думати', 'мислення', 'міркування',
+        'myśl', 'myślenie', 'rozumowanie',
+        'mysl', 'myslenie', 'myslieť',
+        'premýšľanie', 'razmišljaj',
+        'razmišljanje', 'размишљај',
+        'размишљање', 'мисли', 'разсъждение',
+
+        // Turkish, Indonesian, Vietnamese, Thai, Hindi
+        'düşün', 'düşünüyor', 'düşünme',
+        'akıl yürütme',
+        'berpikir', 'pemikiran', 'penalaran',
+        'suy nghĩ', 'tư duy', 'lý luận',
+        'คิด', 'การคิด', 'सोचना', 'सोचें', 'विचार',
+
+        // East Asian
+        '考える', '思考', '深度思考',
+        '推論', '推理', '思考模式',
+        '생각', '생각하기', '추론', '사고',
+
+        // Arabic, Hebrew, Greek and others
+        'تفكير', 'التفكير', 'فكر',
+        'חשיבה', 'לחשוב',
+        'σκέψη', 'σκέψου', 'συλλογισμός',
+        'gândire', 'gândește', 'raționament',
+        'gondolkodás', 'gondolkodj',
+        'přemýšlet', 'přemýšlení', 'uvažování'
+    ].map(normalizeThinkLabel));
+
+    const THINK_PREFIXES = [
+        'use ', 'select ', 'choose ', 'enable ',
+        'activate ', 'start ',
+        'usar ', 'selecionar ', 'ativar ',
+        'ative ', 'iniciar ',
+        'seleccionar ', 'activar ', 'elegir ',
+        'utiliser ', 'activer ', 'choisir ',
+        'verwenden ', 'aktivieren ', 'auswählen ',
+        'usa ', 'attiva ', 'seleziona ',
+        'gebruiken ', 'inschakelen ',
+        'использовать ', 'включить ',
+        '使用 ', '启用 ', '啟用 ', '選擇 ',
+        '선택 ', '사용 '
+    ].map(normalizeThinkLabel);
+
+    function thinkLabelMatches(value) {
+        const label = normalizeThinkLabel(value);
+
+        if (!label) return false;
+
+        if (THINK_LABELS.has(label)) {
+            return true;
+        }
+
+        if (
+            THINK_PREFIXES.some(prefix =>
+                label.startsWith(prefix) &&
+                THINK_LABELS.has(label.slice(prefix.length))
+            )
+        ) {
+            return true;
+        }
+
+        const paddedLabel = ` ${label} `;
+
+        for (const alias of THINK_LABELS) {
+            if (
+                alias.length >= 4 &&
+                paddedLabel.includes(` ${alias} `)
+            ) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    function thinkMenuItemLabel(button) {
+        const primary = button.querySelector(
+            '.min-w-0.truncate.shrink-0'
+        );
+
+        if (primary) {
+            return primary.textContent.trim();
+        }
+
+        const text = (
+            button.innerText ||
+            button.textContent ||
+            ''
+        ).trim();
+
+        return text.split(/\r?\n/)[0].trim();
+    }
+
+    function findChatGPTThinkButton() {
+        const seen = new Set();
+
+        // Preferred: exact menu structure observed in the live DOM.
+        const preferred = document.querySelectorAll(
+            '[data-composer-overlay-floating-ui="true"] ' +
+            '[data-mention-section-items="true"] ' +
+            'button[data-list-navigation-item="true"]'
+        );
+
+        for (const button of preferred) {
+            seen.add(button);
+
+            if (!isUsable(button)) continue;
+
+            if (
+                thinkLabelMatches(
+                    thinkMenuItemLabel(button)
+                )
+            ) {
+                return button;
+            }
+        }
+
+        // Fallback: same verified button attribute, in case
+        // ChatGPT changes the menu container hierarchy.
+        const candidates = document.querySelectorAll(
+            'button[data-list-navigation-item="true"]'
+        );
+
+        for (const button of candidates) {
+            if (seen.has(button)) continue;
+            if (!isUsable(button)) continue;
+
+            const label = thinkMenuItemLabel(button);
+
+            const accessibleLabels = [
+                button.getAttribute('aria-label'),
+                button.getAttribute('title')
+            ].filter(Boolean);
+
+            if (
+                thinkLabelMatches(label) ||
+                accessibleLabels.some(thinkLabelMatches)
+            ) {
+                return button;
+            }
+        }
+
+        return null;
+    }
+
+    function getChatGPTAddContextButton() {
+        const buttons = document.querySelectorAll(
+            'button[aria-label="Add files and more"]' +
+            '[data-composer-navigation-target="add-context"]'
+        );
+
+        for (const button of buttons) {
+            if (isVisible(button)) return button;
+        }
+
+        // Less restrictive fallback for future label changes.
+        const fallback = document.querySelectorAll(
+            'button[data-composer-navigation-target="add-context"]'
+        );
+
+        for (const button of fallback) {
+            if (isVisible(button)) return button;
+        }
+
+        return null;
+    }
+
+    function isChatGPTAddMenuOpen(button) {
+        if (!button) return false;
+
+        return (
+            button.getAttribute('aria-expanded') === 'true' ||
+            button.getAttribute('data-state') === 'open'
+        );
+    }
+
+    let thinkButtonSeen = null;
+    let thinkButtonSeenAt = 0;
+
+    let thinkMenuOpenAttempted = false;
+    let thinkMenuOpenedAt = 0;
+
+    let thinkClickAttempted = false;
+    let thinkClickAt = 0;
+    let thinkActivationComplete = false;
+
+    function ensureChatGPTThink() {
+        if (!wantsThink) return true;
+
+        if (thinkActivationComplete) {
+            return true;
+        }
+
+        // The menu item has been clicked.
+        // Allow ChatGPT time to process the selection.
+        if (thinkClickAttempted) {
+            if (
+                Date.now() - thinkClickAt <
+                CONFIG.THINK_SETTLE_MS
+            ) {
+                return false;
+            }
+
+            thinkActivationComplete = true;
+
+            console.log(
+                TAG,
+                'Thinking menu item clicked; activation settled.'
+            );
+
+            return true;
+        }
+
+        // Look for the actual Thinking item.
+        const button = findChatGPTThinkButton();
+
+        if (button) {
+            if (!isUsable(button)) {
+                stop(
+                    'Thinking menu item unavailable; prompt was not sent'
+                );
+
+                return false;
+            }
+
+            if (button !== thinkButtonSeen) {
+                thinkButtonSeen = button;
+                thinkButtonSeenAt = Date.now();
+                return false;
+            }
+
+            if (
+                Date.now() - thinkButtonSeenAt <
+                CONFIG.THINK_BUTTON_STABLE_MS
+            ) {
+                return false;
+            }
+
+            // Use the exact click mechanism verified manually.
+            thinkClickAttempted = true;
+            thinkClickAt = Date.now();
+
+            console.log(
+                TAG,
+                'Activating Thinking through the composer + menu.',
+                button
+            );
+
+            button.click();
+
+            return false;
+        }
+
+        // Thinking item is absent: open the + menu.
+        const addButton = getChatGPTAddContextButton();
+
+        if (!addButton) {
+            if (thinkMenuOpenAttempted) {
+                if (
+                    Date.now() - thinkMenuOpenedAt >
+                    CONFIG.THINK_VERIFY_MS
+                ) {
+                    stop(
+                        'Thinking menu item did not appear; prompt was not sent'
+                    );
+                }
+
+                return false;
+            }
+
+            timedOut('ChatGPT composer + button did not appear');
+            return false;
+        }
+
+        if (!thinkMenuOpenAttempted) {
+            thinkMenuOpenAttempted = true;
+            thinkMenuOpenedAt = Date.now();
+
+            if (!isChatGPTAddMenuOpen(addButton)) {
+                if (!isUsable(addButton)) {
+                    stop(
+                        'Cannot open composer + menu; prompt was not sent'
+                    );
+
+                    return false;
+                }
+
+                console.log(
+                    TAG,
+                    'Opening composer + menu to locate Thinking.'
+                );
+
+                addButton.click();
+
+            } else {
+                console.log(
+                    TAG,
+                    'Composer + menu already open; locating Thinking.'
+                );
+            }
+
+            return false;
+        }
+
+        // Do not silently send without Thinking.
+        if (
+            Date.now() - thinkMenuOpenedAt >
+            CONFIG.THINK_VERIFY_MS
+        ) {
+            stop(
+                'Thinking menu item did not appear; prompt was not sent'
+            );
+        }
+
+        return false;
+    }
+
+    // -------------------------------------------------------------------------
+    // ChatGPT composer selectors
+    // -------------------------------------------------------------------------
+
+    function firstVisible(selectors, root = document) {
+        for (const selector of selectors) {
+            let matches = [];
+
+            try {
+                matches = root.querySelectorAll(selector);
+            } catch (_) {}
+
+            for (const element of matches) {
+                if (isVisible(element)) return element;
+            }
+        }
+
+        return null;
+    }
+
+    function getChatGPTEditor() {
+        return firstVisible([
+            'textarea#prompt-textarea',
+            '#prompt-textarea',
+            'form[data-chatgpt-composer] [contenteditable="true"]',
+            '[data-testid*="composer"] [contenteditable="true"]',
+            'form [contenteditable="true"][role="textbox"]',
+            'div.ProseMirror[contenteditable="true"]',
+            '[contenteditable="true"][role="textbox"]'
+        ]);
+    }
+
+    function getChatGPTComposerRoot(editor) {
+        if (!editor) return document;
+
+        return (
+            editor.closest('form') ||
+            editor.closest('[data-testid*="composer"]') ||
+            editor.closest('[class*="composer"]') ||
+            document
+        );
+    }
+
+    function buttonLabel(button) {
+        return [
+            button.getAttribute('aria-label'),
+            button.getAttribute('title'),
+            button.getAttribute('data-testid')
+        ].filter(Boolean).join(' ').trim();
+    }
+
+    function findChatGPTSendButton(editor) {
+        const root = getChatGPTComposerRoot(editor);
+
+        const explicitSelectors = [
+            '#composer-submit-button',
+            'button[data-testid="send-button"]',
+            'button[data-testid="composer-send-button"]',
+            'button[data-testid*="send"]',
+            'button[id*="send"]'
+        ];
+
+        const scopes =
+            root === document ? [document] : [root, document];
+
+        for (const scope of scopes) {
+            for (const selector of explicitSelectors) {
+                let matches = [];
+
+                try {
+                    matches = scope.querySelectorAll(selector);
+                } catch (_) {}
+
+                for (const candidate of matches) {
+                    if (isUsable(candidate)) return candidate;
+                }
+            }
+        }
+
+        const candidates = root.querySelectorAll('button');
+
+        for (const candidate of candidates) {
+            const label = buttonLabel(candidate);
+
+            if (
+                SEND_LABEL_RE.test(label) &&
+                !NON_SEND_LABEL_RE.test(label) &&
+                isUsable(candidate)
+            ) {
+                return candidate;
+            }
+        }
+
+        const submitButton = firstVisible(
+            ['button[type="submit"]'],
+            root
+        );
+
+        if (
+            isUsable(submitButton) &&
+            !NON_SEND_LABEL_RE.test(buttonLabel(submitButton))
+        ) {
+            return submitButton;
+        }
+
+        return null;
+    }
+
+    let chatGPTTextSeenAt = 0;
+    let chatGPTButtonSeen = null;
+    let chatGPTButtonSeenAt = 0;
+
+    function tickChatGPT() {
+        if (!pageIsReady()) {
+            timedOut('page load did not complete');
+            return;
+        }
+
+        const editor = getChatGPTEditor();
+
+        if (!editor) {
+            timedOut('ChatGPT composer did not appear');
+            return;
+        }
+
+        if (!editorHasSettled(editor)) return;
+
+        // Never submit unrelated text.
+        if (!editorMatchesPrompt(editor)) {
+            timedOut(
+                'waiting for ChatGPT to prefill the requested prompt'
+            );
+
+            return;
+        }
+
+        if (!chatGPTTextSeenAt) {
+            chatGPTTextSeenAt = Date.now();
+        }
+
+        // Thinking must be activated before Send is touched.
+        if (wantsThink && !ensureChatGPTThink()) {
+            return;
+        }
+
+        const button = findChatGPTSendButton(editor);
+
+        if (button) {
+            if (button !== chatGPTButtonSeen) {
+                chatGPTButtonSeen = button;
+                chatGPTButtonSeenAt = Date.now();
+                return;
+            }
+
+            if (
+                Date.now() - chatGPTButtonSeenAt <
+                CONFIG.BUTTON_STABLE_MS
+            ) {
+                return;
+            }
+
+            console.log(
+                TAG,
+                'ChatGPT composer is stable; clicking send.',
+                button
+            );
+
+            button.click();
+
+            finish('ChatGPT submit clicked');
+            return;
+        }
+
+        // Enter fallback is deliberately delayed.
+        if (
+            Date.now() - chatGPTTextSeenAt >=
+            CONFIG.ENTER_FALLBACK_AFTER_MS
+        ) {
+            console.log(
+                TAG,
+                'ChatGPT send button unavailable; using Enter fallback.'
+            );
+
+            pressEnter(editor);
+
+            finish('ChatGPT Enter fallback submitted');
+        }
+    }
+
+    // -------------------------------------------------------------------------
+    // Gemini
+    // -------------------------------------------------------------------------
+
+    function onGeminiHome() {
+        return location.pathname.replace(/\/+$/, '') === '/app';
+    }
+
+    function getGeminiEditor() {
+        return firstVisible([
+            'rich-textarea div.ql-editor[contenteditable="true"]',
+            'div.ql-editor[contenteditable="true"]',
+            'rich-textarea [contenteditable="true"]',
+            '[contenteditable="true"][role="textbox"]'
+        ]);
+    }
+
+    function findGeminiSendButton(editor) {
+        const root =
+            editor?.closest('.input-area') ||
+            editor?.closest('form') ||
+            editor?.parentElement?.parentElement ||
+            document;
+
+        const explicit = firstVisible([
+            'button[data-testid*="send"]',
+            'button[aria-label*="Send" i]',
+            'button[aria-label*="Enviar" i]',
+            'button[type="submit"]'
+        ], root);
+
+        if (
+            isUsable(explicit) &&
+            !NON_SEND_LABEL_RE.test(buttonLabel(explicit))
+        ) {
+            return explicit;
+        }
+
+        for (const button of root.querySelectorAll(
+            'button[aria-label], button[title]'
+        )) {
+            const label = buttonLabel(button);
+
+            if (
+                SEND_LABEL_RE.test(label) &&
+                !NON_SEND_LABEL_RE.test(label) &&
+                isUsable(button)
+            ) {
+                return button;
+            }
+        }
+
+        return null;
+    }
+
+    function fillGeminiEditor(editor, text) {
+        if (editorText(editor)) {
+            return editorMatchesPrompt(editor);
+        }
+
+        try {
+            editor.focus();
+            document.execCommand('insertText', false, text);
+        } catch (_) {}
+
+        if (editorMatchesPrompt(editor)) {
+            return true;
+        }
+
+        if (editorText(editor)) {
+            return false;
+        }
+
+        const fragment = document.createDocumentFragment();
+
+        for (const line of text.split('\n')) {
+            const paragraph = document.createElement('p');
+
+            if (line) {
+                paragraph.textContent = line;
+            } else {
+                paragraph.appendChild(
+                    document.createElement('br')
+                );
+            }
+
+            fragment.appendChild(paragraph);
+        }
+
+        editor.replaceChildren(fragment);
+
+        editor.dispatchEvent(new InputEvent('input', {
+            bubbles: true,
+            inputType: 'insertText',
+            data: text,
+            composed: true
+        }));
+
+        return editorMatchesPrompt(editor);
+    }
+
+    function geminiUserMessageExists() {
+        const expected = comparableText(promptText);
+
+        if (!expected) return false;
+
+        const nodes = document.querySelectorAll(
+            'user-query, [data-message-author-role="user"]'
+        );
+
+        for (const node of nodes) {
+            const actual = comparableText(
+                node.innerText || node.textContent || ''
+            );
+
+            if (actual === expected) return true;
+
+            if (
+                expected.length >= 24 &&
+                actual.includes(expected)
+            ) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    function geminiSendStarted(editor) {
+        if (editor && !editorText(editor)) {
+            return true;
+        }
+
+        const root =
+            editor?.closest('.input-area') || document;
+
+        for (const button of root.querySelectorAll(
+            'button[aria-label], button[title]'
+        )) {
+            if (
+                STOP_LABEL_RE.test(buttonLabel(button)) &&
+                isUsable(button)
+            ) {
+                return true;
+            }
+        }
+
+        return geminiUserMessageExists();
+    }
+
+    let geminiFilled = false;
+    let geminiEditorRef = null;
+    let geminiTextSeenAt = 0;
+    let geminiButtonSeen = null;
+    let geminiButtonSeenAt = 0;
+    let geminiSendAttempts = 0;
+    let geminiLastSendAttemptAt = 0;
+
+    function attemptGeminiSend(editor, button) {
+        geminiSendAttempts++;
+        geminiLastSendAttemptAt = Date.now();
+
+        if (button) {
+            console.log(
+                TAG,
+                'Gemini send attempt',
+                geminiSendAttempts,
+                button
+            );
+
+            button.click();
+
+        } else {
+            console.log(
+                TAG,
+                'Gemini send button unavailable; Enter attempt',
+                geminiSendAttempts
+            );
+
+            pressEnter(editor);
+        }
+    }
+
+    function tickGemini() {
+        if (!onGeminiHome()) {
+            if (
+                geminiSendAttempts > 0 &&
+                location.pathname.startsWith('/app/')
+            ) {
+                finish(
+                    'Gemini navigated to the new conversation'
+                );
+            } else {
+                timedOut(
+                    'Gemini left the new-chat page before submission'
+                );
+            }
+
+            return;
+        }
+
+        if (!pageIsReady()) {
+            timedOut('page load did not complete');
+            return;
+        }
+
+        const editor = getGeminiEditor();
+
+        if (!editor) {
+            timedOut('Gemini composer did not appear');
+            return;
+        }
+
+        if (
+            geminiSendAttempts > 0 &&
+            geminiSendStarted(editor)
+        ) {
+            finish('Gemini submission detected');
+            return;
+        }
+
+        if (!editorHasSettled(editor, 350)) return;
+
+        if (
+            !geminiFilled ||
+            editor !== geminiEditorRef
+        ) {
+            const existingText = editorText(editor);
+
+            if (
+                existingText &&
+                !editorMatchesPrompt(editor)
+            ) {
+                stop(
+                    'Gemini composer already contains different text; skipped'
+                );
+
+                return;
+            }
+
+            if (
+                !existingText &&
+                !fillGeminiEditor(editor, promptText)
+            ) {
+                timedOut('could not fill Gemini composer');
+                return;
+            }
+
+            if (!editorMatchesPrompt(editor)) {
+                timedOut(
+                    'Gemini did not retain the inserted prompt'
+                );
+
+                return;
+            }
+
+            geminiFilled = true;
+            geminiEditorRef = editor;
+            geminiTextSeenAt = Date.now();
+            geminiButtonSeen = null;
+            geminiButtonSeenAt = 0;
+
+            return;
+        }
+
+        if (!editorText(editor)) {
+            if (!fillGeminiEditor(editor, promptText)) {
+                timedOut(
+                    'could not restore prompt after composer re-render'
+                );
+
+                return;
+            }
+
+            geminiEditorRef = editor;
+            geminiTextSeenAt = Date.now();
+
+            return;
+        }
+
+        if (!editorMatchesPrompt(editor)) {
+            stop(
+                'Gemini composer changed after prefill; skipped'
+            );
+
+            return;
+        }
+
+        const button = findGeminiSendButton(editor);
+
+        if (!button) {
+            if (
+                Date.now() - geminiTextSeenAt <
+                CONFIG.ENTER_FALLBACK_AFTER_MS
+            ) {
+                return;
+            }
+
+            if (geminiSendAttempts === 0) {
+                attemptGeminiSend(editor, null);
+                return;
+            }
+
+            if (
+                Date.now() - geminiLastSendAttemptAt >=
+                CONFIG.GEMINI_RETRY_AFTER_MS
+            ) {
+                if (
+                    geminiSendAttempts >=
+                    CONFIG.MAX_GEMINI_SEND_ATTEMPTS
+                ) {
+                    timedOut(
+                        'Gemini Enter submission had no visible effect'
+                    );
+                } else {
+                    attemptGeminiSend(editor, null);
+                }
+            }
+
+            return;
+        }
+
+        if (button !== geminiButtonSeen) {
+            geminiButtonSeen = button;
+            geminiButtonSeenAt = Date.now();
+            return;
+        }
+
+        if (
+            Date.now() - geminiButtonSeenAt <
+            CONFIG.BUTTON_STABLE_MS
+        ) {
+            return;
+        }
+
+        if (geminiSendAttempts === 0) {
+            attemptGeminiSend(editor, button);
+            return;
+        }
+
+        if (
+            Date.now() - geminiLastSendAttemptAt >=
+            CONFIG.GEMINI_RETRY_AFTER_MS
+        ) {
+            if (
+                geminiSendAttempts >=
+                CONFIG.MAX_GEMINI_SEND_ATTEMPTS
+            ) {
+                timedOut(
+                    'Gemini send click had no visible effect'
+                );
+            } else {
+                attemptGeminiSend(editor, button);
+            }
+        }
+    }
+
+    // -------------------------------------------------------------------------
+    // Main loop + MutationObserver
+    // -------------------------------------------------------------------------
+
+    function tick() {
+        if (submitted || stopped || tickRunning) return;
+
+        tickRunning = true;
+
+        try {
+            if (IS_GEMINI) {
+                tickGemini();
+            } else {
+                tickChatGPT();
+            }
+
+        } catch (error) {
+            console.warn(
+                TAG,
+                'Temporary error while checking the composer:',
+                error
+            );
+
+        } finally {
+            tickRunning = false;
+        }
+    }
+
+    function scheduleObserverTick() {
+        if (
+            observerTickQueued ||
+            submitted ||
+            stopped
+        ) {
+            return;
+        }
+
+        observerTickQueued = true;
+
+        setTimeout(() => {
+            observerTickQueued = false;
+            tick();
+        }, 100);
+    }
+
+    // Gemini SPA navigation support.
+    if (IS_GEMINI) {
+        for (const method of [
+            'pushState',
+            'replaceState'
+        ]) {
+            const original = history[method];
+
+            if (typeof original !== 'function') continue;
+
+            history[method] = function (...args) {
+                const result = original.apply(this, args);
+
+                if (submitted) {
+                    stripPromptParams();
+                }
+
+                scheduleObserverTick();
+
+                return result;
+            };
+        }
+    }
+
+    observer = new MutationObserver(scheduleObserverTick);
+
+    try {
+        observer.observe(document, {
+            childList: true,
+            subtree: true,
+            attributes: true,
+            characterData: true
+        });
+
+    } catch (error) {
+        console.warn(
+            TAG,
+            'MutationObserver unavailable; polling will continue',
+            error
+        );
+    }
+
+    timer = setInterval(
+        tick,
+        CONFIG.POLL_INTERVAL_MS
+    );
+
+    tick();
+
+    console.log(
+        TAG,
+        'Initialized.',
+        {
+            think: wantsThink,
+            gemini: IS_GEMINI,
+            extraWaitMs
+        }
+    );
+
+})();
+
+
+
+
+
+// ==UserScript==
+// @name         ⚡ ChatGPT Button Option
+// @namespace    tweeks.io
+// @author       Tweeks
+// @version      1.2.0
+// @description  Hides the selection popup and makes New chat and the sidebar ChatGPT logo links to a new chat.
+// @match        https://chatgpt.com/*
+// @run-at       document-start
+// @grant        none
+// ==/UserScript==
+
+(() => {
+  'use strict';
+
+  const marker = 'data-hide-selection-ask-chatgpt';
+  const controls = 'button, [role="button"], [role="menuitem"]';
+  const containers = '[data-radix-popper-content-wrapper], [role="tooltip"], [role="menu"]';
+  const hidden = new Map();
+  let timers = [];
+
+  // Match the selection popup's observed structure directly, so the browser
+  // hides it during rendering rather than waiting for a timer or DOM scan.
+  // Do not hide the frame if it contains additional actions.
+  const style = document.createElement('style');
+  style.textContent = `
+    body > div.contents > div.pointer-events-none.w-max.fixed.z-50 >
+    div[role="presentation"].pointer-events-auto.w-fit.overflow-hidden.rounded-lg:has(> button.h-token-button-composer-sm.rounded-none):not(:has(> button:nth-of-type(2), > a, > input, > textarea, > [contenteditable="true"])),
+    [${marker}] { display: none !important; }
+  `;
+  // document-start can run before a root element exists.
+  function installStyle() {
+    const root = document.head || document.documentElement;
+    if (!root) return false;
+    root.appendChild(style);
+    return true;
+  }
+  if (!installStyle()) {
+    const observer = new MutationObserver(() => {
+      if (installStyle()) observer.disconnect();
+    });
+    observer.observe(document, { childList: true });
+  }
+
+  const normalize = value => (value || '').replace(/\s+/g, ' ').trim().toLowerCase();
+  const isAskControl = el => [el.textContent, el.getAttribute('aria-label'), el.getAttribute('title')]
+    .some(value => normalize(value) === 'ask chatgpt');
+
+  function scan() {
+    // React may reuse a hidden node for a different control; restore it if so.
+    for (const [target, control] of hidden) {
+      if (!target.isConnected || !control.isConnected || !target.contains(control) || !isAskControl(control)) {
+        target.removeAttribute(marker);
+        hidden.delete(target);
+      }
+    }
+
+    const selection = window.getSelection();
+    if (!selection || selection.isCollapsed || !selection.toString().trim()) return;
+
+    for (const control of document.querySelectorAll(controls)) {
+      if (!isAskControl(control)) continue;
+      let target = control;
+      // Hide the empty popup frame too, but never hide unrelated popup actions.
+      const popup = control.closest(containers);
+      if (popup && normalize(popup.textContent) === 'ask chatgpt' &&
+          popup.querySelectorAll(controls).length === 1 &&
+          !popup.querySelector('a, input, textarea, [contenteditable="true"]')) {
+        target = popup;
+      }
+      target.setAttribute(marker, '');
+      hidden.set(target, control);
+    }
+  }
+
+  function scheduleScan() {
+    for (const timer of timers) clearTimeout(timer);
+    // The selection toolbar may be mounted asynchronously after selection ends.
+    timers = [0, 100, 300, 800, 1600].map(delay => setTimeout(scan, delay));
+  }
+
+  document.addEventListener('selectionchange', scheduleScan, { passive: true });
+  document.addEventListener('pointerup', scheduleScan, { passive: true });
+  document.addEventListener('keyup', scheduleScan, { passive: true });
+  document.addEventListener('touchend', scheduleScan, { passive: true });
+
+  // Overlay real links rather than replacing React-owned buttons. The root URL
+  // opens a blank chat, including when opened in a new tab or window.
+  style.textContent += `
+    .tw-new-chat-link-host { position: relative !important; }
+    .tw-new-chat-link {
+      position: absolute; inset: 0; display: block; cursor: pointer;
+      color: inherit; border-radius: inherit;
+    }
+    .tw-new-chat-link:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+  `;
+
+  function addNewChatLink(host, label) {
+    if (!host || host.querySelector(':scope > a.tw-new-chat-link')) return;
+    host.classList.add('tw-new-chat-link-host');
+    const link = document.createElement('a');
+    link.className = 'tw-new-chat-link';
+    link.href = '/';
+    link.setAttribute('aria-label', label);
+    // Do not let the underlying React button also process link activation.
+    for (const type of ['click', 'auxclick', 'pointerdown', 'mousedown', 'keydown']) {
+      link.addEventListener(type, event => event.stopPropagation());
+    }
+    host.appendChild(link);
+  }
+
+  function patchNewChatControls(scope) {
+    const buttons = scope.querySelectorAll('button[aria-label="New chat"], #app-shell-sidebar nav[aria-label="Chat history"] button');
+    for (const button of buttons) {
+      if (button.getAttribute('aria-label') === 'New chat' || normalize(button.textContent) === 'new chat') {
+        addNewChatLink(button, 'New chat');
+      }
+    }
+    for (const label of scope.querySelectorAll('[data-sidebar-navigation-root] .sr-only')) {
+      if (normalize(label.textContent) === 'chatgpt') {
+        addNewChatLink(label.closest('div'), 'ChatGPT - new chat');
+      }
+    }
+  }
+
+  function initNewChatLinks() { patchNewChatControls(document); }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initNewChatLinks, { once: true });
+  } else {
+    initNewChatLinks();
+  }
+
+  // SPA navigation can replace the sidebar. Patch a newly rendered control
+  // when it is first hovered or focused without observing the whole page.
+  function patchHoveredControl(event) {
+    const target = event.target instanceof Element ? event.target : null;
+    if (!target) return;
+    const button = target.closest('button');
+    if (button && (button.getAttribute('aria-label') === 'New chat' ||
+        (button.closest('#app-shell-sidebar nav[aria-label="Chat history"]') && normalize(button.textContent) === 'new chat'))) {
+      addNewChatLink(button, 'New chat');
+    }
+    const sidebar = target.closest('[data-sidebar-navigation-root]');
+    if (sidebar && !target.closest('button, a')) {
+      const label = sidebar.querySelector('.sr-only');
+      const logo = label && normalize(label.textContent) === 'chatgpt' ? label.closest('div') : null;
+      if (logo && logo.contains(target)) addNewChatLink(logo, 'ChatGPT - new chat');
+    }
+  }
+  document.addEventListener('pointerover', patchHoveredControl, true);
+  document.addEventListener('focusin', patchHoveredControl, true);
+})();
+
+
+
+
+// ==UserScript==
+// @name         ⚡ChatGPT Middle Click Remapper
+// @namespace    local
+// @version      1.0
+// @description  Convert middle-click into left-click on ChatGPT popover results
+// @match        https://chatgpt.com/*
+// @match        https://chat.openai.com/*
+// @run-at       document-start
+// @grant        none
+// ==/UserScript==
+
+(() => {
+    'use strict';
+
+    const SELECTOR = '[role="dialog"] button[aria-label^="Open "]';
+
+    // Convert middle mouse release into left-click.
+    document.addEventListener('mouseup', e => {
+        if (e.button !== 1) return;
+
+        const target = document.elementFromPoint(e.clientX, e.clientY);
+        const button = target?.closest(SELECTOR);
+
+        if (!button) return;
+
+        e.preventDefault();
+        e.stopImmediatePropagation();
+
+        button.click();
+    }, true);
+
+    // Suppress the original middle-click behavior.
+    document.addEventListener('auxclick', e => {
+        if (e.button !== 1) return;
+
+        e.preventDefault();
+        e.stopImmediatePropagation();
+    }, true);
+})();
