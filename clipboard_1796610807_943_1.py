@@ -15,6 +15,7 @@ Examples:
     python3 youtubesearch.py --search-page 'lost television'  # default: search page only
     python3 youtubesearch.py --full --pt-br --scroll 500 'lost television'  # visit each video
     python3 youtubesearch.py --original-titles --scroll 500 'lost television'  # title-only watch-page recovery
+    python3 youtubesearch.py --search-language en 'lost television'  # override the default Lao locale
     python3 youtubesearch.py --json 'old Brazilian commercials' > results.json
     python3 youtubesearch.py https://www.youtube.com/@channelhandle
     python3 youtubesearch.py --batch-file urls.txt --output videos.tsv
@@ -57,7 +58,7 @@ from pathlib import Path
 from typing import Any, Iterable, Iterator
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
-VERSION = "2.5.2"
+VERSION = "2.5.3"
 
 # ---------------------------------------------------------------------------
 # Generic value helpers
@@ -136,10 +137,40 @@ DATE_PATTERN = re.compile(
 )
 
 
+# yt-dlp's YouTube language preference also localizes relative publication text.
+# The default anti-translation locale is Lao, so preserve approximate-date support
+# for values such as "3 ປີກ່ອນ" and "໓ ປີກ່ອນ".
+LAO_DIGIT_TRANSLATION = str.maketrans("໐໑໒໓໔໕໖໗໘໙", "0123456789")
+LAO_RELATIVE_DATE_PATTERN = re.compile(
+    r"(?P<number>\d+(?:[.,]\d+)?)\s*"
+    r"(?P<unit>ວິນາທີ|ວິ\.?|ນາທີ|ນທ\.?|ຊົ່ວໂມງ|ຊມ\.?|"
+    r"ມື້|ອາທິດ|ອທ\.?|ເດືອນ|ດ\.?|ໄຕຣມາດ|ຕມ\.?|ປີ)"
+    r"\s*ກ່ອນ"
+)
+LAO_RELATIVE_UNIT_SECONDS = {
+    "ວິນາທີ": 1,
+    "ວິ": 1,
+    "ນາທີ": 60,
+    "ນທ": 60,
+    "ຊົ່ວໂມງ": 3600,
+    "ຊມ": 3600,
+    "ມື້": 86400,
+    "ອາທິດ": 7 * 86400,
+    "ອທ": 7 * 86400,
+    "ເດືອນ": 30.436875 * 86400,
+    "ດ": 30.436875 * 86400,
+    "ໄຕຣມາດ": 3 * 30.436875 * 86400,
+    "ຕມ": 3 * 30.436875 * 86400,
+    "ປີ": 365.2425 * 86400,
+}
+
+
 def is_estimated_date_text(text: Any) -> bool:
     if not text:
         return False
-    value = normalize_text(text)
+    value = normalize_text(text).translate(LAO_DIGIT_TRANSLATION)
+    if re.search(r"(?:ມື້ນີ້|ມື້ວານ|ຕອນນີ້)", value):
+        return True
     if re.search(r"(?<!\d)\d{4}-\d{1,2}-\d{1,2}(?!\d)", value):
         return False
     if re.search(r"(?<!\d)\d{1,2}/\d{1,2}/(?:19\d{2}|20\d{2})(?!\d)", value):
@@ -148,23 +179,26 @@ def is_estimated_date_text(text: Any) -> bool:
         return True
     if re.search(r"\b(today|now|hoje|agora|yesterday|ontem)\b", value):
         return True
-    return DATE_PATTERN.search(value) is not None
+    return (
+        DATE_PATTERN.search(value) is not None
+        or LAO_RELATIVE_DATE_PATTERN.search(value) is not None
+    )
 
 
 def parse_relative_timestamp(text: Any, *, now: dt.datetime | None = None) -> int | None:
     """Parse text used by YouTube for approximate publication dates."""
     if not text:
         return None
-    value = normalize_text(text)
+    value = normalize_text(text).translate(LAO_DIGIT_TRANSLATION)
     current = now or dt.datetime.now(dt.timezone.utc)
     if current.tzinfo is None:
         current = current.replace(tzinfo=dt.timezone.utc)
     else:
         current = current.astimezone(dt.timezone.utc)
 
-    if re.search(r"\b(today|now|hoje|agora)\b", value):
+    if re.search(r"\b(today|now|hoje|agora)\b", value) or re.search(r"(?:ມື້ນີ້|ຕອນນີ້)", value):
         return int(current.timestamp())
-    if re.search(r"\b(yesterday|ontem)\b", value):
+    if re.search(r"\b(yesterday|ontem)\b", value) or "ມື້ວານ" in value:
         return int((current - dt.timedelta(days=1)).timestamp())
 
     year_match = re.fullmatch(r"((?:19|20)\d{2})", value)
@@ -186,6 +220,19 @@ def parse_relative_timestamp(text: Any, *, now: dt.datetime | None = None) -> in
             day, month, year = (int(part) for part in match.groups())
             return int(dt.datetime(year, month, day, tzinfo=dt.timezone.utc).timestamp())
         except ValueError:
+            return None
+
+    lao_match = LAO_RELATIVE_DATE_PATTERN.search(value)
+    if lao_match:
+        try:
+            amount = float(lao_match.group("number").replace(",", "."))
+        except ValueError:
+            return None
+        unit = lao_match.group("unit").rstrip(".")
+        seconds = amount * LAO_RELATIVE_UNIT_SECONDS[unit]
+        try:
+            return int((current - dt.timedelta(seconds=seconds)).timestamp())
+        except (ValueError, OverflowError, OSError):
             return None
 
     match = DATE_PATTERN.search(value)
@@ -688,8 +735,13 @@ def make_ytdlp_options(args: argparse.Namespace, *, full: bool) -> dict[str, Any
     extractor_args: dict[str, dict[str, list[str]]] = {
         "youtubetab": {"approximate_date": [""]},
     }
-    if args.pt_br:
-        extractor_args["youtube"] = {"lang": ["pt"]}
+    # Lao (lo) is the anti-translation locale: YouTube is much less likely to
+    # have translated title/description fields in Lao, so InnerTube tends to
+    # return source-language text. --pt-br preserves its explicit Portuguese
+    # preference; --search-language can override either default.
+    requested_language = getattr(args, "search_language", None)
+    search_language = requested_language or ("pt" if args.pt_br else "lo")
+    extractor_args["youtube"] = {"lang": [search_language]}
     options: dict[str, Any] = {
         "skip_download": True,
         "quiet": True,
@@ -1518,21 +1570,19 @@ def enrich_missing_metadata(records: list[dict[str, Any]], args: argparse.Namesp
 
 
 def make_original_title_options(args: argparse.Namespace) -> dict[str, Any]:
-    """Build full watch-page options for title recovery only.
+    """Build watch-page options for title recovery only.
 
-    Do not propagate --pt-br's youtube:lang=pt preference here: that setting
-    requests translated Portuguese metadata, while this pass is specifically
-    intended to recover the title shown on the individual watch page. An
-    optional --title-language can still be used for deliberate experiments.
+    Use the Lao anti-translation locale by default, independently of --pt-br
+    and --search-language. An explicit --title-language still allows language
+    preference experiments that intentionally request translated metadata.
     """
     options = make_ytdlp_options(args, full=True)
     options.pop("playlist_items", None)
     extractor_args = options.setdefault("extractor_args", {})
     youtube_args = dict(extractor_args.get("youtube", {}))
     youtube_args.pop("lang", None)
-    requested_language = getattr(args, "title_language", None)
-    if requested_language:
-        youtube_args["lang"] = [requested_language]
+    requested_language = getattr(args, "title_language", None) or "lo"
+    youtube_args["lang"] = [requested_language]
     if youtube_args:
         extractor_args["youtube"] = youtube_args
     else:
@@ -1745,6 +1795,7 @@ def build_parser() -> argparse.ArgumentParser:
             "  python3 youtubesearch.py --full 'retro television'  # visit videos for richer/precise metadata\n"
             "  python3 youtubesearch.py --original-titles 'retro television'  # visit watch pages only to correct translated titles\n"
             "  python3 youtubesearch.py --original-titles --title-language hu 'retro television'  # experimental language preference\n"
+            "  python3 youtubesearch.py --search-language en 'retro television'  # override the default Lao locale\n"
             "  python3 youtubesearch.py 'intitle:\"Fantástico\" --extractyear:90-99'\n"
             "  python3 youtubesearch.py 'intitle:\"Hebe\" --extractyear:\"90-99\"'\n"
             "  python3 youtubesearch.py --metadata-fallback 'retro television'  # opt into selective watch-page recovery\n"
@@ -1782,7 +1833,13 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--max-views", help="Maximum views (supports K, M, B)")
     parser.add_argument("--after", help="Only results on/after YYYY-MM-DD, YYYYMMDD, 7d, 2w, 3mo, 1y")
     parser.add_argument("--order", "--sort", choices=("relevance", "date", "newest", "oldest", "views", "title"), default="relevance", help="Sort order (default: relevance)")
-    parser.add_argument("--pt", "--pt-br", dest="pt_br", action="store_true", help="Prefer Brazilian Portuguese metadata and localized dates")
+    parser.add_argument("--pt", "--pt-br", dest="pt_br", action="store_true", help="Prefer Brazilian Portuguese metadata and localized dates (overrides the default Lao locale)")
+    parser.add_argument(
+        "--search-language",
+        metavar="LANG",
+        default=None,
+        help="YouTube/InnerTube language code for search metadata (default: lo; --pt-br selects pt unless overridden)",
+    )
     parser.add_argument("--metadata-fallback", action="store_true", help="Opt in to selective per-video recovery when BOTH author and synopsis are missing")
     parser.add_argument("--complete-metadata", action="store_true", help="Opt in to per-video recovery when EITHER author or synopsis is missing (slower)")
     parser.add_argument("--original-titles", "--original-title-fallback", action="store_true", help="Fetch each result's watch page only to replace YouTube's auto-translated flat-search title")
@@ -1824,6 +1881,8 @@ def validate_args(args: argparse.Namespace, parser: argparse.ArgumentParser) -> 
         parser.error(f"invalid --after date: {args.after}")
     if args.title_language and not args.original_titles:
         parser.error("--title-language requires --original-titles")
+    if args.search_language is not None and not args.search_language.strip():
+        parser.error("--search-language cannot be empty")
     for specification in args.js_runtime or []:
         runtime, separator, runtime_path = specification.partition(":")
         if runtime.strip().lower() not in {"deno", "node", "quickjs", "bun"}:
@@ -1994,7 +2053,10 @@ def run_self_tests() -> int:
 
         def test_relative_date_languages(self) -> None:
             fixed_now = dt.datetime(2026, 12, 6, tzinfo=dt.timezone.utc)
-            for localized in ("3 years ago", "hace 3 años", "há 3 anos", "há mais de 3 anos"):
+            for localized in (
+                "3 years ago", "hace 3 años", "há 3 anos", "há mais de 3 anos",
+                "3 ປີກ່ອນ", "໓ ປີກ່ອນ", "2 ເດືອນກ່ອນ",
+            ):
                 self.assertIsNotNone(parse_relative_timestamp(localized, now=fixed_now), localized)
 
         def test_localized_relative_dates(self) -> None:
@@ -2004,6 +2066,12 @@ def run_self_tests() -> int:
             self.assertIsNotNone(timestamp)
             self.assertAlmostEqual(timestamp, expected, delta=1)
             self.assertTrue(is_estimated_date_text("há 3 anos"))
+            lao_timestamp = parse_relative_timestamp("໓ ປີກ່ອນ", now=fixed_now)
+            lao_expected = int((fixed_now - dt.timedelta(days=3 * 365.2425)).timestamp())
+            self.assertIsNotNone(lao_timestamp)
+            self.assertAlmostEqual(lao_timestamp, lao_expected, delta=1)
+            self.assertTrue(is_estimated_date_text("໓ ປີກ່ອນ"))
+            self.assertTrue(is_estimated_date_text("ມື້ນີ້"))
             self.assertFalse(is_estimated_date_text("2024-01-31"))
 
         def test_exact_and_estimated_date_fields(self) -> None:
@@ -2644,11 +2712,28 @@ def run_self_tests() -> int:
             self.assertEqual(hu_args.title_language, "hu")
             self.assertFalse(build_parser().parse_args(["query"]).original_titles)
 
-        def test_original_title_options_ignore_pt_translation_and_keep_explicit_hu(self) -> None:
+        def test_search_options_default_to_lao_and_allow_language_override(self) -> None:
+            default_args = build_parser().parse_args(["query"])
+            default_options = make_ytdlp_options(default_args, full=False)
+            self.assertEqual(default_options["extractor_args"]["youtube"]["lang"], ["lo"])
+
+            pt_args = build_parser().parse_args(["--pt-br", "query"])
+            pt_options = make_ytdlp_options(pt_args, full=False)
+            self.assertEqual(pt_options["extractor_args"]["youtube"]["lang"], ["pt"])
+
+            explicit_args = build_parser().parse_args(["--pt-br", "--search-language", "lo", "query"])
+            explicit_options = make_ytdlp_options(explicit_args, full=False)
+            self.assertEqual(explicit_options["extractor_args"]["youtube"]["lang"], ["lo"])
+
+            en_args = build_parser().parse_args(["--search-language", "en", "query"])
+            en_options = make_ytdlp_options(en_args, full=False)
+            self.assertEqual(en_options["extractor_args"]["youtube"]["lang"], ["en"])
+
+        def test_original_title_options_use_lao_unless_explicit_language_is_requested(self) -> None:
             pt_args = build_parser().parse_args(["--pt-br", "--original-titles", "query"])
             options = make_original_title_options(pt_args)
             self.assertIs(options["extract_flat"], False)
-            self.assertNotIn("youtube", options["extractor_args"])
+            self.assertEqual(options["extractor_args"]["youtube"]["lang"], ["lo"])
             self.assertIn("youtubetab", options["extractor_args"])
             self.assertNotIn("playlist_items", options)
 
