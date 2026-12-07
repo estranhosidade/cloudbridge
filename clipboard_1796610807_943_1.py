@@ -2979,6 +2979,7 @@ def run_self_tests() -> int:
             self.assertIn("    python3 youtubesearch.py 'intitle:\"Fantástico\" --extractyear:90-99'", STARTUP_EXAMPLES)
             self.assertIn("    python3 youtubesearch.py --full --pt-br --scroll 500 'lost television'", STARTUP_EXAMPLES)
             self.assertIn("    python3 youtubesearch.py --original-titles --scroll 500 'lost television'", STARTUP_EXAMPLES)
+            self.assertIn("    python3 youtubesearch.py --search-language en 'lost television'", STARTUP_EXAMPLES)
             self.assertIn("    python3 youtubesearch.py --json 'old Brazilian commercials' > results.json", STARTUP_EXAMPLES)
             self.assertTrue(any("--search-page" in line for line in STARTUP_EXAMPLES))
             self.assertTrue(any("--metadata-fallback" in line for line in STARTUP_EXAMPLES))
@@ -3014,6 +3015,8 @@ STARTUP_EXAMPLES = (
     "  Searches YouTube's search/listing pages only. It does NOT open every video.",
     "  This is faster and avoids unnecessary watch-page requests. Some fields,",
     "  especially exact publication dates and original-language titles, may be limited.",
+    "  Search metadata uses Lao (lo) by default to discourage YouTube's translated titles/descriptions.",
+    "  Use --pt-br for Portuguese metadata or --search-language LANG to choose another locale.",
     "  Use --full for complete per-video extraction or --original-titles to recover titles only.",
     "",
     "Examples:",
@@ -3022,6 +3025,7 @@ STARTUP_EXAMPLES = (
     "    python3 youtubesearch.py 'intitle:\"Hebe\" --extractyear:\"90-99\"'",
     "    python3 youtubesearch.py --full --pt-br --scroll 500 'lost television'",
     "    python3 youtubesearch.py --original-titles --scroll 500 'lost television'",
+    "    python3 youtubesearch.py --search-language en 'lost television'",
     "    python3 youtubesearch.py --json 'old Brazilian commercials' > results.json",
     "    python3 youtubesearch.py https://www.youtube.com/@channelhandle",
     "    python3 youtubesearch.py --batch-file urls.txt --output videos.tsv",
@@ -3036,7 +3040,8 @@ STARTUP_EXAMPLES = (
     "  --complete-metadata    Recover entries missing EITHER author or synopsis (slower).",
     "  --extractyear:90-99    Append after the search query; quotes around the range are optional.",
     "  --scroll N             Maximum number of results per search target.",
-    "  --pt-br                Prefer Brazilian Portuguese metadata/date text.",
+    "  --pt-br                Prefer Brazilian Portuguese metadata/date text instead of default Lao.",
+    "  --search-language LANG  Set the YouTube/InnerTube metadata locale (default: lo).",
     "  --json / --tsv         Select JSON array or TSV output (TSV is the default).",
     "  --output FILE, -o FILE Save to this filename; omitted output uses UNIXTIME.tsv/.json.",
     "  --output -             Write results to stdout instead of saving a file.",
