@@ -1999,15 +1999,7 @@ button[disabled] .NMm5M {
 		border-color: #4E95B1 !important;
 	}
 	
-	.m2 .freebirdFormviewerViewItemsGridScrollingData .freebirdFormviewerViewItemsGridUngraded .freebirdFormviewerViewItemsGridCell:last-of-type {
-		border-bottom-right-radius: 0px !important;
-		border-top-right-radius: 0px !important;
-	}
 	
-	.m2 .freebirdFormviewerViewItemsGridCell.freebirdFormviewerViewItemsGridRowHeader {
-		border-bottom-left-radius: 0px !important;
-		border-top-left-radius: 0px !important;
-	}
 	
 	.iph-dialog-title, .freebirdAnalyticsViewNoResponses, .spb5Rd, div:not(.KKjvXb) > .kx3Hed:hover, .T2Ybvb, .Y3n79 .UXjTPb .snByac, .Y3n79 .UXjTPb .PyrB4, .XMvcMc, .rHrBZe, .ubvxHc, .H1OdX, .s4mZWd, .uBjZkf, .KBfAxd, .LSk5vb, .lOSAJd, .barETd .X1clqd, .barETd .qRUolc, .barETd .pPQgvf, .meSK8, .RjsPE, .UQuaGc:hover, .Z5Tv0, .lrKTG, .lXB78e {
 		color: #FAFAFA !important;
@@ -3456,10 +3448,6 @@ button[disabled] .NMm5M {
 	border-bottom-color: #2C2C2C !important;
 }
 
-.Gek2He, .t70XDb {
-	border-bottom-right-radius: 0px !important;
-	border-top-right-radius: 0px !important;
-}
 
 .tsp-wi {
 	border-right-color: #CCC !important;
