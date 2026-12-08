@@ -1,0 +1,728 @@
+﻿// ==UserScript==
+// @name         ⚡ ChatGPT
+// @namespace    https://github.com/shiquda/shiquda_Userscript
+// @version      1.2.0
+// @description  ChatGPT URL auto-submit, Thinking mode, background New Chat shortcut, and native home hyperlinks.
+// @author       shiquda; ChatGPT-only adaptation
+// @match        https://chatgpt.com/*
+// @run-at       document-start
+// @grant        GM_openInTab
+// @license      MIT
+// ==/UserScript==
+
+(() => {
+    'use strict';
+
+    const TAG = '[ChatGPT]';
+    const HOME_URL = 'https://chatgpt.com/';
+
+    const CONFIG = {
+        POLL_INTERVAL_MS: 250,
+        GIVE_UP_MS: 60_000,
+
+        PAGE_LOAD_GRACE_MS: 700,
+        EDITOR_STABLE_MS: 600,
+        BUTTON_STABLE_MS: 600,
+
+        THINK_BUTTON_STABLE_MS: 350,
+        THINK_VERIFY_MS: 2_000,
+        THINK_SETTLE_MS: 650,
+
+        ENTER_FALLBACK_AFTER_MS: 10_000,
+        MAX_EXTRA_WAIT_MS: 30_000
+    };
+
+    // =========================================================================
+    // 1. CHATGPT HOME HYPERLINKS
+    // =========================================================================
+    //
+    // Both targets receive a real <a href="https://chatgpt.com/"> overlay.
+    //
+    // This provides:
+    //   - Native browser status-bar URL preview.
+    //   - Actual hyperlink semantics.
+    //   - Middle-click support.
+    //   - Ctrl-click / Cmd-click support.
+    //   - Shift-click support.
+    //   - React-rendering compatibility.
+    //
+    // No document-level click interception is needed.
+    // =========================================================================
+
+    const HOME_TARGET_SELECTOR = [
+        '.browser\\:pe-2.h-toolbar.flex',
+        '[data-initial-home-action="new-chat"]'
+    ].join(', ');
+
+    function addHomeLink(element) {
+        if (!(element instanceof HTMLElement)) return;
+
+        // If the target is already an anchor, simply correct its destination.
+        if (element instanceof HTMLAnchorElement) {
+            element.href = HOME_URL;
+            element.title = 'Open ChatGPT home';
+            return;
+        }
+
+        // Avoid creating duplicate overlays.
+        let link = element.querySelector(
+            ':scope > a[data-chatgpt-home-overlay]'
+        );
+
+        if (link) {
+            link.href = HOME_URL;
+            return;
+        }
+
+        // Establish a containing block for the overlay.
+        if (getComputedStyle(element).position === 'static') {
+            element.style.position = 'relative';
+        }
+
+        link = document.createElement('a');
+
+        link.href = HOME_URL;
+        link.dataset.chatgptHomeOverlay = 'true';
+
+        link.setAttribute('aria-label', 'Open ChatGPT home');
+        link.title = HOME_URL;
+
+        Object.assign(link.style, {
+            position: 'absolute',
+            inset: '0',
+            zIndex: '2147483647',
+            display: 'block',
+            background: 'transparent',
+            cursor: 'pointer',
+            textDecoration: 'none'
+        });
+
+        // Stop ChatGPT's original React click handlers from handling
+        // the click. Do NOT preventDefault: native link navigation is wanted.
+        link.addEventListener('click', event => {
+            event.stopPropagation();
+        }, true);
+
+        link.addEventListener('auxclick', event => {
+            event.stopPropagation();
+        }, true);
+
+        element.appendChild(link);
+    }
+
+    function processHomeLinkNode(root) {
+        if (!root || !root.querySelectorAll) return;
+
+        if (
+            root instanceof Element &&
+            root.matches(HOME_TARGET_SELECTOR)
+        ) {
+            addHomeLink(root);
+        }
+
+        root.querySelectorAll(HOME_TARGET_SELECTOR).forEach(addHomeLink);
+    }
+
+    // Initial scan.
+    processHomeLinkNode(document);
+
+    // Watch React-rendered elements, including elements whose classes
+    // or identifying attributes are assigned after insertion.
+    const homeLinkObserver = new MutationObserver(records => {
+        for (const record of records) {
+            if (record.type === 'attributes') {
+                processHomeLinkNode(record.target);
+                continue;
+            }
+
+            for (const node of record.addedNodes) {
+                if (node instanceof Element) {
+                    processHomeLinkNode(node);
+                }
+            }
+        }
+    });
+
+    homeLinkObserver.observe(document, {
+        childList: true,
+        subtree: true,
+        attributes: true,
+        attributeFilter: [
+            'class',
+            'data-initial-home-action'
+        ]
+    });
+
+    console.info(TAG, 'Home hyperlinks installed.');
+
+    // =========================================================================
+    // 2. SHIFT + T — OPEN NEW CHAT IN BACKGROUND
+    // =========================================================================
+
+    function isTypingTarget(target) {
+        if (!(target instanceof Element)) return false;
+
+        return Boolean(target.closest(
+            'input, textarea, select, ' +
+            '[contenteditable="true"], ' +
+            '[role="textbox"]'
+        ));
+    }
+
+    function openNewChatInBackground() {
+        if (typeof GM_openInTab === 'function') {
+            GM_openInTab(HOME_URL, {
+                active: false,
+                insert: true,
+                setParent: true
+            });
+
+            return;
+        }
+
+        window.open(HOME_URL, '_blank', 'noopener');
+    }
+
+    document.addEventListener('keydown', event => {
+        if (
+            event.key.toLowerCase() !== 't' ||
+            !event.shiftKey ||
+            event.ctrlKey ||
+            event.altKey ||
+            event.metaKey ||
+            event.repeat
+        ) {
+            return;
+        }
+
+        if (isTypingTarget(event.target)) return;
+
+        event.preventDefault();
+        event.stopPropagation();
+        event.stopImmediatePropagation();
+
+        openNewChatInBackground();
+
+    }, true);
+
+    // =========================================================================
+    // 3. URL PROMPT AUTO-SUBMIT
+    // =========================================================================
+    //
+    // Supported:
+    //
+    // https://chatgpt.com/?q=Your%20prompt
+    // https://chatgpt.com/?prompt=Your%20prompt
+    //
+    // Optional Thinking:
+    //
+    // https://chatgpt.com/?q=Your%20prompt&think
+    //
+    // Optional delay (milliseconds):
+    //
+    // https://chatgpt.com/?q=Your%20prompt&wait=5000
+    //
+    // Combined:
+    //
+    // https://chatgpt.com/?q=Your%20prompt&think&wait=5000
+    //
+    // ChatGPT handles the initial composer prefill. This script waits for
+    // the composer and sends the populated prompt.
+    // =========================================================================
+
+    const initialURL = new URL(window.location.href);
+    const params = initialURL.searchParams;
+
+    const promptText =
+        params.get('q') ||
+        params.get('prompt') ||
+        '';
+
+    const thinkValue = params.get('think');
+
+    const THINK_REQUESTED =
+        params.has('think') &&
+        !['0', 'false', 'no', 'off'].includes(
+            String(thinkValue).toLowerCase()
+        );
+
+    const waitValue = Number(params.get('wait') || 0);
+
+    const EXTRA_WAIT_MS = Number.isFinite(waitValue)
+        ? Math.min(
+            CONFIG.MAX_EXTRA_WAIT_MS,
+            Math.max(0, waitValue)
+        )
+        : 0;
+
+    // No prompt means no automatic submission.
+    // Home links and Shift+T remain active regardless.
+    if (!promptText.trim()) return;
+
+    // -------------------------------------------------------------------------
+    // EDITOR DETECTION
+    // -------------------------------------------------------------------------
+
+    function getEditor() {
+        return (
+            document.querySelector('textarea#prompt-textarea') ||
+
+            document.querySelector('#prompt-textarea') ||
+
+            document.querySelector(
+                'form[data-chatgpt-composer] ' +
+                'div.ProseMirror[contenteditable="true"]'
+            ) ||
+
+            document.querySelector(
+                'div.ProseMirror[contenteditable="true"]'
+            ) ||
+
+            document.querySelector(
+                '[contenteditable="true"][role="textbox"]'
+            )
+        );
+    }
+
+    function getEditorText(editor) {
+        if (!editor) return '';
+
+        const raw = typeof editor.value === 'string'
+            ? editor.value
+            : (editor.innerText || editor.textContent || '');
+
+        return raw
+            .replace(/[\u200b\u200c\u200d\ufeff]/g, '')
+            .trim();
+    }
+
+    function normalizeText(text) {
+        return String(text)
+            .replace(/[\u200b\u200c\u200d\ufeff]/g, '')
+            .replace(/\s+/g, ' ')
+            .trim();
+    }
+
+    // -------------------------------------------------------------------------
+    // BUTTON HELPERS
+    // -------------------------------------------------------------------------
+
+    const SEND_LABEL_RE =
+        /^(send|submit|发送|傳送|送信|보내기|enviar|envoyer|senden|invia|отправить)/i;
+
+    const NON_SEND_LABEL_RE =
+        /stop|voice|dictation|microphone|语音|語音|听写|聽寫|音声|マイク|음성|voz|voix|stimme|sprache|голос/i;
+
+    const THINK_LABEL_RE =
+        /\b(think|thinking|reason|reasoning)\b|pensar|raciocinar|raciocínio/i;
+
+    function isUsable(button) {
+        if (!button) return false;
+        if (button.disabled) return false;
+
+        if (button.getAttribute('aria-disabled') === 'true') {
+            return false;
+        }
+
+        return button.getClientRects().length > 0;
+    }
+
+    function getButtonLabel(button) {
+        return [
+            button.getAttribute('aria-label'),
+            button.getAttribute('title'),
+            button.innerText,
+            button.textContent
+        ].filter(Boolean).join(' ').trim();
+    }
+
+    // -------------------------------------------------------------------------
+    // FIND SEND BUTTON
+    // -------------------------------------------------------------------------
+
+    function getComposerRoot(editor) {
+        return (
+            editor?.closest('form') ||
+            editor?.closest('[data-chatgpt-composer]') ||
+            document
+        );
+    }
+
+    function findSendButton(editor) {
+        // Explicit selectors first.
+        const explicit =
+            document.querySelector('#composer-submit-button') ||
+            document.querySelector('button[data-testid="send-button"]') ||
+            document.querySelector('button[data-testid="composer-send-button"]');
+
+        if (isUsable(explicit)) return explicit;
+
+        const root = getComposerRoot(editor);
+
+        // Accessible send labels.
+        for (const button of root.querySelectorAll('button[aria-label]')) {
+            const label = getButtonLabel(button);
+
+            if (
+                SEND_LABEL_RE.test(label) &&
+                !NON_SEND_LABEL_RE.test(label) &&
+                isUsable(button)
+            ) {
+                return button;
+            }
+        }
+
+        // Current composer primary-action fallback.
+        for (const button of root.querySelectorAll('button')) {
+            const className = String(button.className);
+
+            if (
+                !/size-token-button-composer|bg-composer-primary/
+                    .test(className)
+            ) {
+                continue;
+            }
+
+            if (NON_SEND_LABEL_RE.test(getButtonLabel(button))) {
+                continue;
+            }
+
+            if (isUsable(button)) return button;
+        }
+
+        return null;
+    }
+
+    // -------------------------------------------------------------------------
+    // THINKING MODE
+    // -------------------------------------------------------------------------
+
+    function findThinkButton(editor) {
+        const root = getComposerRoot(editor);
+
+        for (const button of root.querySelectorAll('button')) {
+            if (!isUsable(button)) continue;
+
+            const label = getButtonLabel(button);
+
+            if (THINK_LABEL_RE.test(label)) {
+                return button;
+            }
+        }
+
+        return null;
+    }
+
+    function isThinkAlreadyActive(button) {
+        if (!button) return false;
+
+        if (button.getAttribute('aria-pressed') === 'true') {
+            return true;
+        }
+
+        if (button.getAttribute('aria-checked') === 'true') {
+            return true;
+        }
+
+        if (button.getAttribute('data-state') === 'on') {
+            return true;
+        }
+
+        return false;
+    }
+
+    // -------------------------------------------------------------------------
+    // ENTER FALLBACK
+    // -------------------------------------------------------------------------
+
+    function pressEnter(editor) {
+        if (!editor) return;
+
+        editor.focus();
+
+        const event = new KeyboardEvent('keydown', {
+            key: 'Enter',
+            code: 'Enter',
+            bubbles: true,
+            cancelable: true,
+            composed: true
+        });
+
+        // keyCode / which are not part of KeyboardEventInit.
+        Object.defineProperty(event, 'keyCode', {
+            get: () => 13
+        });
+
+        Object.defineProperty(event, 'which', {
+            get: () => 13
+        });
+
+        editor.dispatchEvent(event);
+    }
+
+    // -------------------------------------------------------------------------
+    // REMOVE PROMPT PARAMETERS AFTER SUBMISSION
+    // -------------------------------------------------------------------------
+
+    function stripPromptParams() {
+        try {
+            const url = new URL(window.location.href);
+
+            url.searchParams.delete('q');
+            url.searchParams.delete('prompt');
+            url.searchParams.delete('think');
+            url.searchParams.delete('wait');
+
+            history.replaceState(
+                history.state,
+                '',
+                url.toString()
+            );
+
+        } catch (error) {
+            console.warn(TAG, 'Could not clean URL:', error);
+        }
+    }
+
+    // =========================================================================
+    // 4. SUBMISSION STATE MACHINE
+    // =========================================================================
+
+    let submitted = false;
+    let timer = null;
+
+    const startedAt = Date.now();
+
+    const notBefore =
+        startedAt +
+        CONFIG.PAGE_LOAD_GRACE_MS +
+        EXTRA_WAIT_MS;
+
+    let lastEditorText = '';
+    let editorStableSince = 0;
+
+    let lastSendButton = null;
+    let sendButtonSeenAt = 0;
+
+    let thinkDone = !THINK_REQUESTED;
+    let thinkClickedAt = 0;
+
+    let lastThinkButton = null;
+    let thinkButtonSeenAt = 0;
+
+    function stop(reason) {
+        if (timer !== null) {
+            clearInterval(timer);
+            timer = null;
+        }
+
+        if (reason) {
+            console.log(TAG, reason);
+        }
+    }
+
+    function timedOut(reason) {
+        if (Date.now() - startedAt <= CONFIG.GIVE_UP_MS) {
+            return false;
+        }
+
+        stop('Timeout: ' + reason + '. Nothing submitted.');
+        return true;
+    }
+
+    // -------------------------------------------------------------------------
+    // SUBMIT
+    // -------------------------------------------------------------------------
+
+    function submit(editor, button) {
+        if (submitted) return;
+
+        submitted = true;
+
+        console.log(
+            TAG,
+            button ? 'Submitting through send button.' : 'Submitting through Enter.'
+        );
+
+        stripPromptParams();
+
+        if (button) {
+            button.click();
+        } else {
+            pressEnter(editor);
+        }
+
+        stop('Submission initiated.');
+    }
+
+    // -------------------------------------------------------------------------
+    // MAIN POLLING LOOP
+    // -------------------------------------------------------------------------
+
+    function tick() {
+        if (submitted || timer === null) return;
+
+        const now = Date.now();
+
+        if (timedOut('composer or send button unavailable')) {
+            return;
+        }
+
+        if (now < notBefore) return;
+
+        const editor = getEditor();
+
+        if (!editor) return;
+
+        const currentText = getEditorText(editor);
+
+        if (!currentText) {
+            lastEditorText = '';
+            editorStableSince = 0;
+            return;
+        }
+
+        // Avoid sending unrelated text already present in the composer.
+        if (
+            normalizeText(currentText) !==
+            normalizeText(promptText)
+        ) {
+            return;
+        }
+
+        // Wait for the editor contents to stabilize.
+        if (currentText !== lastEditorText) {
+            lastEditorText = currentText;
+            editorStableSince = now;
+            lastSendButton = null;
+            sendButtonSeenAt = 0;
+            return;
+        }
+
+        if (!editorStableSince) {
+            editorStableSince = now;
+            return;
+        }
+
+        if (
+            now - editorStableSince <
+            CONFIG.EDITOR_STABLE_MS
+        ) {
+            return;
+        }
+
+        // ---------------------------------------------------------------------
+        // THINKING MODE
+        // ---------------------------------------------------------------------
+
+        if (!thinkDone) {
+            const thinkButton = findThinkButton(editor);
+
+            if (!thinkButton) {
+                // Give the UI time to render the Thinking control.
+                if (
+                    now - editorStableSince <
+                    CONFIG.THINK_VERIFY_MS
+                ) {
+                    return;
+                }
+
+                console.warn(
+                    TAG,
+                    'Thinking button not found; continuing without it.'
+                );
+
+                thinkDone = true;
+
+            } else {
+                if (thinkButton !== lastThinkButton) {
+                    lastThinkButton = thinkButton;
+                    thinkButtonSeenAt = now;
+                    return;
+                }
+
+                if (
+                    now - thinkButtonSeenAt <
+                    CONFIG.THINK_BUTTON_STABLE_MS
+                ) {
+                    return;
+                }
+
+                if (!isThinkAlreadyActive(thinkButton)) {
+                    console.log(TAG, 'Activating Thinking mode.');
+                    thinkButton.click();
+                    thinkClickedAt = now;
+                }
+
+                thinkDone = true;
+                return;
+            }
+        }
+
+        // Allow the Thinking mode UI to settle before sending.
+        if (
+            thinkClickedAt &&
+            now - thinkClickedAt < CONFIG.THINK_SETTLE_MS
+        ) {
+            return;
+        }
+
+        // ---------------------------------------------------------------------
+        // SEND BUTTON
+        // ---------------------------------------------------------------------
+
+        const button = findSendButton(editor);
+
+        if (button) {
+            if (button !== lastSendButton) {
+                lastSendButton = button;
+                sendButtonSeenAt = now;
+                return;
+            }
+
+            if (
+                now - sendButtonSeenAt <
+                CONFIG.BUTTON_STABLE_MS
+            ) {
+                return;
+            }
+
+            submit(editor, button);
+            return;
+        }
+
+        // ---------------------------------------------------------------------
+        // ENTER FALLBACK
+        // ---------------------------------------------------------------------
+
+        if (
+            now - editorStableSince >=
+            CONFIG.ENTER_FALLBACK_AFTER_MS
+        ) {
+            console.warn(
+                TAG,
+                'No send button found. Falling back to Enter.'
+            );
+
+            submit(editor, null);
+        }
+    }
+
+    // =========================================================================
+    // 5. START
+    // =========================================================================
+
+    timer = window.setInterval(
+        tick,
+        CONFIG.POLL_INTERVAL_MS
+    );
+
+    tick();
+
+    console.info(TAG, 'URL auto-submit initialized.', {
+        promptLength: promptText.length,
+        thinking: THINK_REQUESTED,
+        extraWait: EXTRA_WAIT_MS
+    });
+
+})();
