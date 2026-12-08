@@ -29,8 +29,8 @@
 ==/UserStyle== */
 @-moz-document regexp("https:\\/\\/(?:www\\.)?(?!(?:mail|script|voice)\\b)\\w+\\.google\\.(?:com|(?:[a-z]{2})(?:\\.[a-z]{2})?)\\/.*") {
 	/*other iframes, business, workspace */
-	.pGxpHc > header > [role="navigation"], .lP1Oxd, .eVtbOe, #T2Ybvb6, .DBGuVe, .jmG9nb, .zoa7Ve {
-		background-color: #161616 !important;
+	.pGxpHc > header > [role="navigation"]:not(#gp-gbar-inner *), .lP1Oxd:not(#gp-gbar-inner *), .eVtbOe:not(#gp-gbar-inner *), #T2Ybvb6:not(#gp-gbar-inner *), .DBGuVe:not(#gp-gbar-inner *), .jmG9nb:not(#gp-gbar-inner *), .zoa7Ve:not(#gp-gbar-inner *) {
+		background-color: #1C1C1C !important;
 	}
 
 	body > .trouble-page, .tX9u1b:hover, .tX9u1b:hover .Rq5Gcb, .tX9u1b:active, .tX9u1b:active:focus, .tX9u1b:active:hover .Rq5Gcb, .Re-mk-Od, .B69b2b, .eIDnFf, .Kk7lMc-ae3xF-tJHJj, .Q0hgme-Q7GJAc-NkyfNe-RFnRab-LYNcwc, .Q0hgme-Q7GJAc-NkyfNe-RFnRab-LYNcwc .Q0hgme-Q7GJAc-h1U9Be-xhiy4, .Sx9Kwc-haAclf, .KL4X6e, .baszH, .TLqcme, .iZJb2e, iframe.picker + .modal-dialog-bg {
@@ -147,8 +147,8 @@
 
 @-moz-document regexp("https:\\/\\/(www\\.)?(shopping\\.)?google\\.(com|([a-z]{2}))(\\.[a-z]{2})?\\/(advanced_search|advanced_image_search|advanced_video_search|safesearch|shopping|(.*?(\\btbm=shop\\b)[^$]*)).*"), regexp("https:\\/\\/(www\\.)?(adssettings|shopping)\\.google\\.(com|([a-z]{2}))(\\.[a-z]{2})?\\/.*"), regexp("https:\\/\\/(www\\.)?google\\.(com|([a-z]{2}))(.[a-z]{2})?\\/shopping\\/.*"), regexp("https:\\/\\/(www\\.)?google\\.(com|([a-z]{2}))(.[a-z]{2})?\\/storepages.*"), regexp("https:\\/\\/(www\\.)?google\\.(com|([a-z]{2}))(.[a-z]{2})?\\/search\\?psb.*") {
 	/*Advanced search, shopping, adsettings*/
-	#fbar, .gb_Sf, .gb_If, .ExmP5d, .sh-h__header, .rdRPF, .dxkDCb[disabled], header#gb {
-		background-color: #161616 !important;
+	#fbar:not(#gp-gbar-inner *), .gb_Sf:not(#gp-gbar-inner *), .gb_If:not(#gp-gbar-inner *), .ExmP5d:not(#gp-gbar-inner *), .sh-h__header:not(#gp-gbar-inner *), .rdRPF:not(#gp-gbar-inner *), .dxkDCb[disabled]:not(#gp-gbar-inner *), header#gb:not(#gp-gbar-inner *) {
+		background-color: #1C1C1C !important;
 	}
 
 	.goog-flat-menu-button {
@@ -245,8 +245,8 @@
 
 @-moz-document regexp("https:\\/\\/(?:www\\.)?google\\.(?:com|(?:[a-z]{2})(?:\\.[a-z]{2})?)\\/alerts.*"), regexp("https:\\/\\/(?:www\\.)?shopping\\.google\\.(?:com|(?:[a-z]{2})(?:\\.[a-z]{2})?)\\/.*") {
 	/*Shopping*/
-	.footer {
-		background-color: #161616 !important;
+	.footer:not(#gp-gbar-inner *) {
+		background-color: #1C1C1C !important;
 	}
 
 	.card.created {
@@ -284,12 +284,12 @@
 
 @-moz-document regexp("https:\\/\\/(www\\.)?(myaccount|accounts|adssettings)\\.google\\.(com|([a-z]{2}))(\\.[a-z]{2})?\\/.*"), regexp("https:\\/\\/(www\\.)?google\\.(com|([a-z]{2}))(\\.[a-z]{2})?\\/((intl\\/)?([a-z]{2}\\/)?)landing\\/2step\\/.*"), regexp("https:\\/\\/(www\\.)?google\\.(com|([a-z]{2}))(\\.[a-z]{2})?\\/(about|sorry|android\\/find)\\/.*"), regexp("https:\\/\\/(www\\.)?aboutme\\.google\\.(com|([a-z]{2}))(\\.[a-z]{2})?\\/.*"), regexp("https:\\/\\/(www\\.)?gds\\.google\\.(com|([a-z]{2}))(\\.[a-z]{2})?\\/web\\/.*"), regexp("https:\\/\\/(www\\.)?admin\\.google\\.(com|([a-z]{2}))(\\.[a-z]{2})?\\/.*") {
 	/*My Account, Accounts, Aboutme*/
-	.google-js.mmfb > body > #maia-header.maia-header, .h-c-header__bar, .fUAIGf, .vOPZCd, .SYDc7 {
-		background: #161616 !important;
+	.google-js.mmfb > body > #maia-header.maia-header:not(#gp-gbar-inner *), .h-c-header__bar:not(#gp-gbar-inner *), .fUAIGf:not(#gp-gbar-inner *), .vOPZCd:not(#gp-gbar-inner *), .SYDc7:not(#gp-gbar-inner *) {
+		background: #1C1C1C !important;
 	}
 	
-	#initialView > [role=presentation], .uIZQNc .snByac, .jQ9OEf .snByac, .GDWqpb, .MocG8c.KKjvXb, #maia-footer, .maia-header, #maia-footer-local, .CDELXb .snByac.snByac, .A3sRAb.CDELXb .snByac.snByac, .gb_xc, .LOINYe, .Q2tXpd, .Tf22B, .Q2tXpd, .tXgqoe, .RAYh1e, #yDmH0d, .ikIPKb, .N3Hzgf .AxOyFc.snByac, .cGfoab, .TtcoFc, .kPY6ve, .nyGuVb {
-		background-color: #161616 !important;
+	#initialView > [role=presentation]:not(#gp-gbar-inner *), .uIZQNc .snByac:not(#gp-gbar-inner *), .jQ9OEf .snByac:not(#gp-gbar-inner *), .GDWqpb:not(#gp-gbar-inner *), .MocG8c.KKjvXb:not(#gp-gbar-inner *), #maia-footer:not(#gp-gbar-inner *), .maia-header:not(#gp-gbar-inner *), #maia-footer-local:not(#gp-gbar-inner *), .CDELXb .snByac.snByac:not(#gp-gbar-inner *), .A3sRAb.CDELXb .snByac.snByac:not(#gp-gbar-inner *), .gb_xc:not(#gp-gbar-inner *), .LOINYe:not(#gp-gbar-inner *), .Q2tXpd:not(#gp-gbar-inner *), .Tf22B:not(#gp-gbar-inner *), .Q2tXpd:not(#gp-gbar-inner *), .tXgqoe:not(#gp-gbar-inner *), .RAYh1e:not(#gp-gbar-inner *), #yDmH0d:not(#gp-gbar-inner *), .ikIPKb:not(#gp-gbar-inner *), .N3Hzgf .AxOyFc.snByac:not(#gp-gbar-inner *), .cGfoab:not(#gp-gbar-inner *), .TtcoFc:not(#gp-gbar-inner *), .kPY6ve:not(#gp-gbar-inner *), .nyGuVb:not(#gp-gbar-inner *) {
+		background-color: #1C1C1C !important;
 	}
 	
 	.fFW7wc.XKSfm-Sx9Kwc-xJ5Hnf, .jfk-bubble, .u3bW4e .snByac.snByac, .ANuIbb, .zTjdmb .cF3Bkb:focus, .zTjdmb:hover, .aAtf2e, header[id="banner"], .r6B9Fd li[aria-selected="true"] {
@@ -399,8 +399,8 @@ background-image: linear-gradient(270deg,rgba(0, 0, 0, 0) 0, #2C2C2C 50%) !impor
 
 @-moz-document regexp("https:\\/\\/(?:www\\.)?books\\.google\\.(?:com|(?:[a-z]{2})(?:\\.[a-z]{2})?)\\/.*"), regexp("https:\\/\\/(?:www\\.)?google\\.(?:com|(?:[a-z]{2})(?:\\.[a-z]{2})?)\\/(?:books|search\\?tbm).*") {
 	/*Books*/
-	body > #gb > div:nth-child(1), .footerInner, .kd-appbar, .gb_Fg, .gb_Lg .gb_8f, .xQ8Iyb, .modal-dialog-title, #about, .GOfDwe {
-		background-color: #161616 !important;
+	body > #gb > div:nth-child(1):not(#gp-gbar-inner *), .footerInner:not(#gp-gbar-inner *), .kd-appbar:not(#gp-gbar-inner *), .gb_Fg:not(#gp-gbar-inner *), .gb_Lg .gb_8f:not(#gp-gbar-inner *), .xQ8Iyb:not(#gp-gbar-inner *), .modal-dialog-title:not(#gp-gbar-inner *), #about:not(#gp-gbar-inner *), .GOfDwe:not(#gp-gbar-inner *) {
+		background-color: #1C1C1C !important;
 	}
 	
 	#viewport, .modal-dialog, .modal-dialog-buttons, .modal-dialog-content, .DvJlkf {
@@ -485,8 +485,8 @@ background-image: linear-gradient(270deg,rgba(0, 0, 0, 0) 0, #2C2C2C 50%) !impor
 
 @-moz-document regexp("https:\\/\\/(?:www\\.)?books\\.googleusercontent\\.(?:com|(?:[a-z]{2})(?:\\.[a-z]{2})?)\\/(books)?.*") {
 	/*Books old*/
-	.gb-topbar, .gb-statusbar {
-		background-color: #161616 !important;
+	.gb-topbar:not(#gp-gbar-inner *), .gb-statusbar:not(#gp-gbar-inner *) {
+		background-color: #1C1C1C !important;
 	}
 
 	.gb-reader-container, .gb-slider-segmen {
@@ -538,8 +538,8 @@ background-image: linear-gradient(270deg,rgba(0, 0, 0, 0) 0, #2C2C2C 50%) !impor
 
 @-moz-document regexp("https:\\/\\/(?:www\\.)?chromewebstore\\.google\\.(?:com|(?:[a-z]{2})(?:\\.[a-z]{2})?)\\/.*") {
 	/*Chrome Web Store*/
-	.DECryd {
-		background-color: #161616 !important;
+	.DECryd:not(#gp-gbar-inner *) {
+		background-color: #1C1C1C !important;
 	}
 	
 	.vHhHPc, .gdqx4d > div[style^="height:"] {
@@ -593,8 +593,8 @@ background-image: linear-gradient(270deg,rgba(0, 0, 0, 0) 0, #2C2C2C 50%) !impor
 
 @-moz-document regexp("https:\\/\\/(?:www\\.)?((console\\.)?developers|explorer\\.apis)\\.google\\.(?:com|(?:[a-z]{2})(?:\\.[a-z]{2})?)\\/.*") {
 	/*Console Developers*/
-	.devsite-top-logo-row-wrapper, .cfc-ng2-region .cfc-background-contrast, md-toolbar.md-default-theme.md-menu-toolbar, md-toolbar.md-menu-toolbar, .devsite-header-background, .devsite-header-billboard, body[theme="white"] devsite-header .devsite-top-logo-row, body[theme="white"] devsite-header devsite-tabs.upper-tabs .devsite-tabs-wrapper, body[theme="white"] devsite-header cloudx-tabs-nav.upper-tabs .devsite-tabs-wrapper, .devsite-top-logo-row, devsite-header cloudx-tabs-nav.upper-tabs .devsite-tabs-wrapper, devsite-header devsite-tabs.upper-tabs .devsite-tabs-wrapper, .devsite-concierge-menu, devsite-footer-linkboxes, devsite-footer-utility {
-		background-color: #161616 !important;
+	.devsite-top-logo-row-wrapper:not(#gp-gbar-inner *), .cfc-ng2-region .cfc-background-contrast:not(#gp-gbar-inner *), md-toolbar.md-default-theme.md-menu-toolbar:not(#gp-gbar-inner *), md-toolbar.md-menu-toolbar:not(#gp-gbar-inner *), .devsite-header-background:not(#gp-gbar-inner *), .devsite-header-billboard:not(#gp-gbar-inner *), body[theme="white"] devsite-header .devsite-top-logo-row:not(#gp-gbar-inner *), body[theme="white"] devsite-header devsite-tabs.upper-tabs .devsite-tabs-wrapper:not(#gp-gbar-inner *), body[theme="white"] devsite-header cloudx-tabs-nav.upper-tabs .devsite-tabs-wrapper:not(#gp-gbar-inner *), .devsite-top-logo-row:not(#gp-gbar-inner *), devsite-header cloudx-tabs-nav.upper-tabs .devsite-tabs-wrapper:not(#gp-gbar-inner *), devsite-header devsite-tabs.upper-tabs .devsite-tabs-wrapper:not(#gp-gbar-inner *), .devsite-concierge-menu:not(#gp-gbar-inner *), devsite-footer-linkboxes:not(#gp-gbar-inner *), devsite-footer-utility:not(#gp-gbar-inner *) {
+		background-color: #1C1C1C !important;
 	}
 
 	.devsite-top-section, .devsite-background-grey, .devsite-footer-promos, .cfc-platform-bar-white[_ngcontent-c2], devsite-book-nav ~ .devsite-book-nav-blur, [background], .devsite-article, devsite-book-nav .devsite-nav-item:not(.devsite-nav-accordion):not(.devsite-nav-heading) > .devsite-nav-title:not(.devsite-nav-active):focus, devsite-book-nav .devsite-nav-item:not(.devsite-nav-accordion):not(.devsite-nav-heading) > .devsite-nav-title:not(.devsite-nav-active):hover, devsite-book-nav .devsite-nav-item:not(.devsite-nav-accordion) > .devsite-expandable-nav > .devsite-nav-title-no-path:focus, devsite-book-nav .devsite-nav-item:not(.devsite-nav-accordion) > .devsite-expandable-nav > .devsite-nav-title-no-path:hover, devsite-book-nav input[type="text"] {
@@ -736,7 +736,7 @@ background-image: linear-gradient(270deg,rgba(0, 0, 0, 0) 0, #2C2C2C 50%) !impor
 	}
 
 	.cfc-platform-bar-white, .devsite-top-logo-row, devsite-header cloudx-tabs-nav.upper-tabs .devsite-tabs-wrapper, devsite-header devsite-tabs.upper-tabs .devsite-tabs-wrapper, devsite-header devsite-tabs.upper-tabs tab[overflow-tab]::after {
-		background-color: #161616 !important;
+		background-color: #1C1C1C !important;
 	}
 
 	.content-wrapper > .card, #bootanim, .implementation-path tr:nth-child(2n) td, .c5e-input-container input[type="text"], .c5e-input-container input[type="password"], .c5e-input-container input[type="url"], .c5e-input-container input[type="number"], .c5e-input-container input[type="email"], .c5e-input-container input[type="search"], .c5e-input-container input[type="time"], .c5e-input-container input[type="tel"], .c5e-input-container md-select, .c5e-input-container mat-select, .layout-column.flex, .c5e-input-container md-datepicker[disabled] .md-datepicker-input-container, .c5e-input-container mat-datepicker[disabled] .mat-datepicker-input-container, fb-settings-cameo .c5e-settings-cameo-container, .canvas-theme-container, devsite-user .devsite-devprofile-wrapper .devsite-devprofile-popout {
@@ -875,8 +875,8 @@ background-image: linear-gradient(270deg,rgba(0, 0, 0, 0) 0, #2C2C2C 50%) !impor
 
 @-moz-document regexp("https:\\/\\/(?:www\\.)?contacts\\.google\\.(?:com|(?:[a-z]{2})(?:\\.[a-z]{2})?).*") {
 	/*Contacts*/
-	.k831u, .tuQOVc, .ANsHhf, .w0Wlvf, #gb[role="banner"], .xn36Yc, .MCcOAc {
-		background: #161616 !important;
+	.k831u:not(#gp-gbar-inner *), .tuQOVc:not(#gp-gbar-inner *), .ANsHhf:not(#gp-gbar-inner *), .w0Wlvf:not(#gp-gbar-inner *), #gb[role="banner"]:not(#gp-gbar-inner *), .xn36Yc:not(#gp-gbar-inner *), .MCcOAc:not(#gp-gbar-inner *) {
+		background: #1C1C1C !important;
 	}
 
 	.x5zFxb button[disabled] {
@@ -1010,8 +1010,8 @@ button[disabled] .NMm5M {
 }
 @-moz-document regexp("https:\\/\\/(?:www\\.)?docs\\.google\\.(?:com|(?:[a-z]{2})(?:\\.[a-z]{2})?).*"), regexp("https:\\/\\/(?:www\\.)?google\\.(?:com|(?:[a-z]{2})(?:\\.[a-z]{2})?)\\/intl\\/[a-z]{2}\\/(?:docs|sheets|slides|forms)\\/about.*"), regexp("https:\\/\\/(?:www\\.)?drive\\.google\\.(?:com|(?:[a-z]{2})(?:\\.[a-z]{2})?)\\/[^\\/]+\\/embed\\?.*") {
 	/*Docs*/
-	#docs-chrome, .docs-material #docs-header .docs-titlebar-buttons, .companion-app-switcher-container, .docs-explore-sidebar, .docs-explore-nuggetscardview-container, .docs-explore-searchbar-labelinput, .docs-explore-serp-webresultsview-card-container, .docs-explore-serp-webresultscard, .docs-material #docs-equationtoolbar, .docs-material .docs-printpreview-toolbar, .Mf-ol-Md, .Mf-ll-xg .Mf-ml-Zb-Cf-Yb-wj, .docos-streampane-header, .gb_6d, a[href*="edit?authuser"]:hover, .Mf-nl-Md, nav[data-nav-name], ul.nav-tertiary, ul.nav-tertiary li, .docs-homescreen-templates-bar, .docs-revisions-chromecover-content-color-default, .docs-revisions-sidebar-header, .grid-bottom-bar, .Nf-nl-Md, #maia-footer-local, #speakernotes-dragger, .Re-fl .Re-ll-Qc-qb, .picker-urlview-inner-input, .waffle-db-filter-by-value-container, .waffle-formula-preview-decorator, .le-Bi-hc, .app-switcher-button-hover .app-switcher-button-icon-background, .docs-docos-activity-sidebar-header, .docs-homescreen-gb-container > header#gb, #docs-chrome {
-		background-color: #161616 !important;
+	#docs-chrome:not(#gp-gbar-inner *), .docs-material #docs-header .docs-titlebar-buttons:not(#gp-gbar-inner *), .companion-app-switcher-container:not(#gp-gbar-inner *), .docs-explore-sidebar:not(#gp-gbar-inner *), .docs-explore-nuggetscardview-container:not(#gp-gbar-inner *), .docs-explore-searchbar-labelinput:not(#gp-gbar-inner *), .docs-explore-serp-webresultsview-card-container:not(#gp-gbar-inner *), .docs-explore-serp-webresultscard:not(#gp-gbar-inner *), .docs-material #docs-equationtoolbar:not(#gp-gbar-inner *), .docs-material .docs-printpreview-toolbar:not(#gp-gbar-inner *), .Mf-ol-Md:not(#gp-gbar-inner *), .Mf-ll-xg .Mf-ml-Zb-Cf-Yb-wj:not(#gp-gbar-inner *), .docos-streampane-header:not(#gp-gbar-inner *), .gb_6d:not(#gp-gbar-inner *), a[href*="edit?authuser"]:hover:not(#gp-gbar-inner *), .Mf-nl-Md:not(#gp-gbar-inner *), nav[data-nav-name]:not(#gp-gbar-inner *), ul.nav-tertiary:not(#gp-gbar-inner *), ul.nav-tertiary li:not(#gp-gbar-inner *), .docs-homescreen-templates-bar:not(#gp-gbar-inner *), .docs-revisions-chromecover-content-color-default:not(#gp-gbar-inner *), .docs-revisions-sidebar-header:not(#gp-gbar-inner *), .grid-bottom-bar:not(#gp-gbar-inner *), .Nf-nl-Md:not(#gp-gbar-inner *), #maia-footer-local:not(#gp-gbar-inner *), #speakernotes-dragger:not(#gp-gbar-inner *), .Re-fl .Re-ll-Qc-qb:not(#gp-gbar-inner *), .picker-urlview-inner-input:not(#gp-gbar-inner *), .waffle-db-filter-by-value-container:not(#gp-gbar-inner *), .waffle-formula-preview-decorator:not(#gp-gbar-inner *), .le-Bi-hc:not(#gp-gbar-inner *), .app-switcher-button-hover .app-switcher-button-icon-background:not(#gp-gbar-inner *), .docs-docos-activity-sidebar-header:not(#gp-gbar-inner *), .docs-homescreen-gb-container > header#gb:not(#gp-gbar-inner *), #docs-chrome:not(#gp-gbar-inner *) {
+		background-color: #1C1C1C !important;
 	}
 	
 	.modal-dialog-buttons button[disabled], .docs-revisions-sidebar, .Mf-nl-hc.Mf-Fg-cb-Md, .docs-explore-card, .pGOlGd, .LEiJIb, .Mf-xg-Gd-Xg, .Mf-ll-xg .Mf-Gd-Wn-Xn, .docs-docos-activitybox, .docos-streamdocoview, .docs-homescreen-homescreenmain, .docs-omnibox-input.jfk-textinput, .docs-gm-dialogs .modal-dialog .jfk-textinput[disabled], .docos-input > textarea, .docs-homescreen-google-material-update .docs-homescreen-grid-header, .docs-homescreen-google-material-update .docs-homescreen-list-header, .docs-homescreen-list-item, .docs-sheet-tab, .waffle-range-selection-container, .waffle-conditionalformat-add-another-rule-button, .waffle-conditionalformat-add-rule-button, .Gd-Sg-Kc, .Nf-yg-Gd-Yg, .Nf-kl-yg .Nf-Gd-Vn-Wn, .gb_wc, .gb_zc, .docs-homescreen-grid-header, .docs-homescreen-list-header, .waffle-revisions-container, .docs-explore-sidebar-title, #gb > .gb_de > div, .gb_Hc, .freebirdCommonSidebarSidebar, .freebirdFormeditorViewColorpickerEl, #maia-footer, .header, .docs-gm #workspace-container, .docs-gm .filmstrip, .docs-gm .grid-view .punch-filmstrip-scroll, .Re-pk-Md, .docs-homescreen-floater-header, .fjSJOb, .yawtRb, .docs-userdictionarydialog-list-container, .kix-appview-editor, .Y7Vyje, .GmCard, .waffle-chip-promo-content, #formula-bar #t-formula-bar-input, .goog-menu, input[aria-controls="smartinsertlink-suggestions-holder"], .docs-gm .docs-smart-link-searchinput-search-container, .docs-gm .docs-link-smartinsertlinkbubble-text-label, .goog-menu-filter > input, .docos-streampane-zero-state, .waffle-filterbox-boolean-condition-picker, .waffle-filtermenu, .waffle-conditionalformat-custom-toolbar, .IzuY1c, [class*="Dialog-dialog__surface"], [class*="Datatable-data-table__row"], [class*="levation-elevation__overlay"], .waffle-assistant-overlay-recommendation-card-error-with-description, .waffle-unified-formula-help-title-container, .waffle-function-autocomplete-row-computed-value, .peoplekitComponentsChipChip, .docs-tiled-sidebar-header, .waffle-data-validation-auto-complete-row-active, #speakernotes-dragger:hover, .ftJYz[disabled], .building-block-card-content-container.docs-gm3-button-hover, .docs-alt-text-tile-title-input, .docs-alt-text-tile-advanced-options-container-expanded, .waffle-function-category-row {
@@ -1094,7 +1094,6 @@ button[disabled] .NMm5M {
 	
 	.docs-sidebar-palette .docs-sidebar-palette-button-container.goog-control-selected .docs-sidebar-palette-button {
 		border: 2px solid #4285F4 !important;
-		border-radius: 10px !important;
 	}
 	
 	.goog-menuitem-highlight, .docs-gm-sidebars .waffle-gm-sidebar .jfk-button-standard, .docs-gm-sidebars .waffle-gm-sidebar .jfk-button-standard:hover {
@@ -1310,8 +1309,8 @@ button[disabled] .NMm5M {
 		background: #0A0A0A !important;
 	}
 
-	div[role="dialog"]:not([aria-label]):not(.a-b-cg-k):not(.iWO5td):not([class*="ShareDialog"]):not([class*="Drivesharedialog"]):not([guidedhelpid="drive_share_dialog"]):not(.yHaF5b), .e-F-V-Ta.e-Qf-Qd, .y-E-gh-D .y-C-Ed-V, .le-Ba, .y-E, .a-t-D-V-j, .a-nEbBXb .a-t-D, .a-nEbBXb .l-u-xb, .Ccie2c > .yIgcPc > .L202Xe > .Wweoae > .a-HZnjzd-xb-x > .a-HZnjzd-xb-dc > .a-HZnjzd-xb-dc-x, div[role="group"][aria-label] > div:not(.a-s-T-c-j), div[role="group"][aria-label]:not(.a-s-T-j):hover, .simple-sharing-link-heading, .simple-sharing-people-heading, .simple-sharing-contents, .a-X-k-V, .a-X-k-x, .e-dl-k-V, .y-C-Ed-V, .a-ub-Gd, .a-t-D, div[target="sidebar"], div[target="sidebar"] > *, a[href="https://g.co/getdrive"], .nav-dark .header, .goog-menuitem-highlight, .goog-menuitem-hover, .y-C-ka, .a-ub-Gd, .glue-header__bar, .glue-footer.glue-footer, .glue-footer__link, .glue-header__cta, .OelKyd, .xjBc3b, .CeSLIf, .ZHllM, .ALpC8b, .YkfxEe, .Wp3BKe:hover::before, .Wp3BKe:active::before, .NFRm8d, .yYWAMb:not([jscontroller]), .h-w, .X5Gvkb, .ci5qqd, .EIlDfe.vhoiae.KkxPLb:not(.LcUz9d):not(:has([role="dialog"]):has([role="heading"])), .XKSfm-Sx9Kwc-r4nke:not(.XKSfm-Sx9Kwc-r4nke-GIHV) .XKSfm-Sx9Kwc-bN97Pc:not([id*="contentEl"]), .ba-t6O8cf-j, .vhoiae .lb-k-x:not([id$="contentEl"]):not([id*=".msg"]), .EIlDfe > div[style*="opacity: 0.5"], .vhoiae .lb-k-x:not([id=":am.contentEl"]):not(.lb-k-x), .a-b-Ia, .jLwBBf, .YMooxe, .fmXc2b, .lb-k-Qc, .uW2Fw-k-Qu-lc [role="dialog"] > div, .uW2Fw-oclYLd, .fVVp2c > div > div, .EIlDfe [role="dialog"]:has([role="heading"]) > div {
-		background: #161616 !important;
+	div[role="dialog"]:not([aria-label]):not(.a-b-cg-k):not(.iWO5td):not([class*="ShareDialog"]):not([class*="Drivesharedialog"]):not([guidedhelpid="drive_share_dialog"]):not(.yHaF5b):not(#gp-gbar-inner *), .e-F-V-Ta.e-Qf-Qd:not(#gp-gbar-inner *), .y-E-gh-D .y-C-Ed-V:not(#gp-gbar-inner *), .le-Ba:not(#gp-gbar-inner *), .y-E:not(#gp-gbar-inner *), .a-t-D-V-j:not(#gp-gbar-inner *), .a-nEbBXb .a-t-D:not(#gp-gbar-inner *), .a-nEbBXb .l-u-xb:not(#gp-gbar-inner *), .Ccie2c > .yIgcPc > .L202Xe > .Wweoae > .a-HZnjzd-xb-x > .a-HZnjzd-xb-dc > .a-HZnjzd-xb-dc-x:not(#gp-gbar-inner *), div[role="group"][aria-label] > div:not(.a-s-T-c-j):not(#gp-gbar-inner *), div[role="group"][aria-label]:not(.a-s-T-j):hover:not(#gp-gbar-inner *), .simple-sharing-link-heading:not(#gp-gbar-inner *), .simple-sharing-people-heading:not(#gp-gbar-inner *), .simple-sharing-contents:not(#gp-gbar-inner *), .a-X-k-V:not(#gp-gbar-inner *), .a-X-k-x:not(#gp-gbar-inner *), .e-dl-k-V:not(#gp-gbar-inner *), .y-C-Ed-V:not(#gp-gbar-inner *), .a-ub-Gd:not(#gp-gbar-inner *), .a-t-D:not(#gp-gbar-inner *), div[target="sidebar"]:not(#gp-gbar-inner *), div[target="sidebar"] > *:not(#gp-gbar-inner *), a[href="https://g.co/getdrive"]:not(#gp-gbar-inner *), .nav-dark .header:not(#gp-gbar-inner *), .goog-menuitem-highlight:not(#gp-gbar-inner *), .goog-menuitem-hover:not(#gp-gbar-inner *), .y-C-ka:not(#gp-gbar-inner *), .a-ub-Gd:not(#gp-gbar-inner *), .glue-header__bar:not(#gp-gbar-inner *), .glue-footer.glue-footer:not(#gp-gbar-inner *), .glue-footer__link:not(#gp-gbar-inner *), .glue-header__cta:not(#gp-gbar-inner *), .OelKyd:not(#gp-gbar-inner *), .xjBc3b:not(#gp-gbar-inner *), .CeSLIf:not(#gp-gbar-inner *), .ZHllM:not(#gp-gbar-inner *), .ALpC8b:not(#gp-gbar-inner *), .YkfxEe:not(#gp-gbar-inner *), .Wp3BKe:hover:not(#gp-gbar-inner *)::before, .Wp3BKe:active:not(#gp-gbar-inner *)::before, .NFRm8d:not(#gp-gbar-inner *), .yYWAMb:not([jscontroller]):not(#gp-gbar-inner *), .h-w:not(#gp-gbar-inner *), .X5Gvkb:not(#gp-gbar-inner *), .ci5qqd:not(#gp-gbar-inner *), .EIlDfe.vhoiae.KkxPLb:not(.LcUz9d):not(:has([role="dialog"]):has([role="heading"])):not(#gp-gbar-inner *), .XKSfm-Sx9Kwc-r4nke:not(.XKSfm-Sx9Kwc-r4nke-GIHV) .XKSfm-Sx9Kwc-bN97Pc:not([id*="contentEl"]):not(#gp-gbar-inner *), .ba-t6O8cf-j:not(#gp-gbar-inner *), .vhoiae .lb-k-x:not([id$="contentEl"]):not([id*=".msg"]):not(#gp-gbar-inner *), .EIlDfe > div[style*="opacity: 0.5"]:not(#gp-gbar-inner *), .vhoiae .lb-k-x:not([id=":am.contentEl"]):not(.lb-k-x):not(#gp-gbar-inner *), .a-b-Ia:not(#gp-gbar-inner *), .jLwBBf:not(#gp-gbar-inner *), .YMooxe:not(#gp-gbar-inner *), .fmXc2b:not(#gp-gbar-inner *), .lb-k-Qc:not(#gp-gbar-inner *), .uW2Fw-k-Qu-lc [role="dialog"] > div:not(#gp-gbar-inner *), .uW2Fw-oclYLd:not(#gp-gbar-inner *), .fVVp2c > div > div:not(#gp-gbar-inner *), .EIlDfe [role="dialog"]:has([role="heading"]) > div:not(#gp-gbar-inner *) {
+		background: #1C1C1C !important;
 	}
 
 	html:not(.exportInteractionModeMouse):not(.hMukDb):not([dir="ltr"]):not(:has(#download-form)) {
@@ -1394,8 +1393,8 @@ button[disabled] .NMm5M {
 		color: #777 !important;
 	}
 
-	.E3FZic, .p2mZSc, .clyeee .VUPead, .clyeee .VUPead:active, [data-active="true"] .Rju2Ue-TfeOUb-ga, .oB1s2d.vKmmhc.kDfKi > span {
-		color: #161616 !important;
+	.E3FZic:not(#gp-gbar-inner *), .p2mZSc:not(#gp-gbar-inner *), .clyeee .VUPead:not(#gp-gbar-inner *), .clyeee .VUPead:active:not(#gp-gbar-inner *), [data-active="true"] .Rju2Ue-TfeOUb-ga:not(#gp-gbar-inner *), .oB1s2d.vKmmhc.kDfKi > span:not(#gp-gbar-inner *) {
+		color: #1C1C1C !important;
 	}
 
 	.nf-Rc-r, .a-Mg-V-T:hover, .H-qa-ea-A-ca:hover, .aabwZd:not(.KBj6Qd) .GZwC2b .M3pype .YUNZ4c, .ca-k-ml-Pr .USrqEe-ml-Pr-gi .ml-Pr-kg a, .R7nqif, [style ^= "background: #F0F6FF; border"] a, .a-Ng-c-ha, .P6NGpd, .nQPNqb a {
@@ -1422,8 +1421,8 @@ button[disabled] .NMm5M {
 		fill: #444 !important;
 	}
 
-	path[fill="#f8f8f8"], .f-Nd circle {
-		fill: #161616 !important;
+	path[fill="#f8f8f8"]:not(#gp-gbar-inner *), .f-Nd circle:not(#gp-gbar-inner *) {
+		fill: #1C1C1C !important;
 	}
 
 	.UHqLAb .vARBRb[aria-selected="true"], .UHqLAb .vARBRb:focus, .dc[aria-selected="true"], .dc:focus {
@@ -1460,8 +1459,8 @@ button[disabled] .NMm5M {
 }
 @-moz-document regexp("https:\\/\\/(?:www\\.)?one\\.google\\.(?:com|(?:[a-z]{2})(?:\\.[a-z]{2})?)\\/.*") {
 	/*One (Drive)*/
-	.DjbnYe, .NuaRqc, header, .Lqeb5d, .KL4X6e, .yFkWtc, .utyhx, .MYblje, #gb[role="banner"], .pPWIme {
-		background-color: #161616 !important;
+	.DjbnYe:not(#gp-gbar-inner *), .NuaRqc:not(#gp-gbar-inner *), header:not(#gp-gbar-inner *), .Lqeb5d:not(#gp-gbar-inner *), .KL4X6e:not(#gp-gbar-inner *), .yFkWtc:not(#gp-gbar-inner *), .utyhx:not(#gp-gbar-inner *), .MYblje:not(#gp-gbar-inner *), #gb[role="banner"]:not(#gp-gbar-inner *), .pPWIme:not(#gp-gbar-inner *) {
+		background-color: #1C1C1C !important;
 	}
 
 	.VqLZic, .VfPpkd-wZVHld-vqLbZd-eEDwDf, .g3VIld {
@@ -1539,8 +1538,8 @@ button[disabled] .NMm5M {
 
 @-moz-document regexp("https:\\/\\/(?:www\\.)?calendar\\.google\\.(?:com|(?:[a-z]{2})(?:\\.[a-z]{2})?)\\/calendar.*"), regexp("https:\\/\\/(?:www\\.)?tasks\\.google\\.(?:com|(?:[a-z]{2})(?:\\.[a-z]{2})?)\\/.*") {
 	/*Calendar and Tasks*/
-	.QQYuzf, .UVq0Gb, .uqJv0c, .R6TFwe, .sS0sZd, .hek9ae, .ko35Z, .pp_buttonbar {
-		background-color: #161616 !important;
+	.QQYuzf:not(#gp-gbar-inner *), .UVq0Gb:not(#gp-gbar-inner *), .uqJv0c:not(#gp-gbar-inner *), .R6TFwe:not(#gp-gbar-inner *), .sS0sZd:not(#gp-gbar-inner *), .hek9ae:not(#gp-gbar-inner *), .ko35Z:not(#gp-gbar-inner *), .pp_buttonbar:not(#gp-gbar-inner *) {
+		background-color: #1C1C1C !important;
 	}
 
 	body, .v83gc, .GENA3c, .Gk2izd, .qmv2fc:hover, .p9lUpf, .W0m3G::before, .MDfQ7, .NekIXe, .pljXM, .OCQPo, .CCRNT:hover, .OWyNBb.m1fiJb, .gb_Ce, #gb.gb_ja, .SU7tYb, .tNDBE, .XnnJrc .TKMrfe, .yEkOpe.F262Ye, .K2fuAf, .mv-daynames-table, .view-cap, .view-container-border, .wk-weektop, .J09ahd, .Kk7lMc-ae3xF-bN97Pc-LYNcwc, .Kk7lMc-ae3xF-tJHJj, .aR1Lv, .RAaXne, .IOneve:not([aria-selected="true"]):not(.Aibntc) > .r4nke, .GwcnVd, .aXBtI, .pbeTDb, .gZ8fdb, .logo-plus-button, .ncGL0c, .KKGfFf textarea, .egHqr, .rzhoc, .ts6Kr > div[role="combobox"], .pw1uU + div > div[role="dialog"] button[disabled], body[data-viewfamily="EVENT"] .tEhMVd, body[data-viewfamily="SCHEDULE"] .tEhMVd, body[data-viewfamily="SEARCH"] .tEhMVd, body[data-viewfamily="TASKS"] .tEhMVd, .Wl4EPb, .d3Ig7c, .vRGQ0d, .TNIwx, .vKhere, .bcwWP, .bcwWP span, .VL8IS > div, .EuOD6, .ALkMzc, .YWILgc {
@@ -1611,8 +1610,8 @@ button[disabled] .NMm5M {
 		border-top-color: #4C4C4C; /*not important*/
 	}
 
-	.uHMk6b {
-		border-color: #161616 !important;
+	.uHMk6b:not(#gp-gbar-inner *) {
+		border-color: #1C1C1C !important;
 	}
 
 	.N2RpBe:not(.RDPZE)::before, .z80M1.RDPZE::before {
@@ -1742,8 +1741,8 @@ button[disabled] .NMm5M {
 
 @-moz-document regexp("https:\\/\\/(?:www\\.)?google\\.(?:com|(?:[a-z]{2})(?:\\.[a-z]{2})?)\\/(?:((intl)?\\/(?:com|(?:[a-z]{2}))(?:_(?:com|(?:[a-z]{2})))?\\/googlefinance\\/disclaimer\\/)|finance).*"), regexp("https:\\/\\/(?:www\\.)?google\\.(?:com|(?:[a-z]{2})(?:\\.[a-z]{2})?)\\/finance.*") {
 	/*Finance*/
-	.h-c-header__bar, .h-c-footer, gm-raised-drawer > div {
-		background-color: #161616 !important;
+	.h-c-header__bar:not(#gp-gbar-inner *), .h-c-footer:not(#gp-gbar-inner *), gm-raised-drawer > div:not(#gp-gbar-inner *) {
+		background-color: #1C1C1C !important;
 	}
 
 	section .h-c-table th, section .h-c-table .region {
@@ -1797,8 +1796,8 @@ button[disabled] .NMm5M {
 
 @-moz-document regexp("https:\\/\\/(?:www\\.)?google\\.(?:com|(?:[a-z]{2})(?:\\.[a-z]{2})?)\\/(?:flights|travel|destination).*") {
 	/*Flights, Travel*/
-	.gws-flights__footer-row, .gws-flights__footer, .gb_Fc, .gb_Nc, .gb_Rc, .U4l7Oe, .RjOx0c, .gb_xc, .DbuWcd.ZjAUM, .HOOVE, .gb_Sc, .plvncb, .gQSlLe, .C1c7Td, .ExHZLe, .Ot9r0, .gb_Oc .gb_Pc, .E4DaWc, .pWXB0b, .zrEnR > div > div, .jPcYM, .CnnhKb, .QbZN0b, .MawWP, .G3Hgad {
-		background-color: #161616 !important;
+	.gws-flights__footer-row:not(#gp-gbar-inner *), .gws-flights__footer:not(#gp-gbar-inner *), .gb_Fc:not(#gp-gbar-inner *), .gb_Nc:not(#gp-gbar-inner *), .gb_Rc:not(#gp-gbar-inner *), .U4l7Oe:not(#gp-gbar-inner *), .RjOx0c:not(#gp-gbar-inner *), .gb_xc:not(#gp-gbar-inner *), .DbuWcd.ZjAUM:not(#gp-gbar-inner *), .HOOVE:not(#gp-gbar-inner *), .gb_Sc:not(#gp-gbar-inner *), .plvncb:not(#gp-gbar-inner *), .gQSlLe:not(#gp-gbar-inner *), .C1c7Td:not(#gp-gbar-inner *), .ExHZLe:not(#gp-gbar-inner *), .Ot9r0:not(#gp-gbar-inner *), .gb_Oc .gb_Pc:not(#gp-gbar-inner *), .E4DaWc:not(#gp-gbar-inner *), .pWXB0b:not(#gp-gbar-inner *), .zrEnR > div > div:not(#gp-gbar-inner *), .jPcYM:not(#gp-gbar-inner *), .CnnhKb:not(#gp-gbar-inner *), .QbZN0b:not(#gp-gbar-inner *), .MawWP:not(#gp-gbar-inner *), .G3Hgad:not(#gp-gbar-inner *) {
+		background-color: #1C1C1C !important;
 	}
 
 	.jIIwapdBllK__input-container, .UK6Qid, .gws-flights-results__results, .gws-flights-book__trip-summary-container, .gws-flights__modal-underlay-light, .IqBfM[data-show-ogb="true"] .SSPGKf, .fSSWab.sYt5sc:not(.HDland) .lkvzbb::after, .qvWwrd.vrZ86b, form.hu1eAd, .CUA6hd, .R00Jbd, .KdjqBc, .d5wCYc, .s5eFvb, .r3PBI.RDPZE, .D2ilic, .z5aADe, .UQzIad, .NFIRFd.qh9ymb, .D11z6e, .nxP2V, .fByOBb, .WF3FCf, .DewWLc {
@@ -1934,8 +1933,8 @@ button[disabled] .NMm5M {
 
 @-moz-document regexp("https:\\/\\/(?:www\\.)?(?:docs\\.)?google\\.(?:com|(?:[a-z]{2})(?:\\.[a-z]{2})?)\\/forms.*") {
 	/*Forms*/
-	.quantumWizMenuPapermenuMenuItem.isHighlighted, nav[data-nav-name="mobile"], .nav-tertiary, .nav-tertiary li, #maia-footer-local, .YfC2Ce, .feojCc, .zdn8pe {
-		background-color: #161616 !important;
+	.quantumWizMenuPapermenuMenuItem.isHighlighted:not(#gp-gbar-inner *), nav[data-nav-name="mobile"]:not(#gp-gbar-inner *), .nav-tertiary:not(#gp-gbar-inner *), .nav-tertiary li:not(#gp-gbar-inner *), #maia-footer-local:not(#gp-gbar-inner *), .YfC2Ce:not(#gp-gbar-inner *), .feojCc:not(#gp-gbar-inner *), .zdn8pe:not(#gp-gbar-inner *) {
+		background-color: #1C1C1C !important;
 	}
 
 	.freebirdThemedDarkTab .freebirdThemedDarkTabContent, [id ^= T2Ybvb].editable {
@@ -1994,13 +1993,9 @@ button[disabled] .NMm5M {
 	}
 	
 	.m2 .freebirdFormviewerViewItemsGridScrollingData .freebirdFormviewerViewItemsGridUngraded .freebirdFormviewerViewItemsGridCell:last-of-type {
-		border-bottom-right-radius: 0px !important;
-		border-top-right-radius: 0px !important;
 	}
 	
 	.m2 .freebirdFormviewerViewItemsGridCell.freebirdFormviewerViewItemsGridRowHeader {
-		border-bottom-left-radius: 0px !important;
-		border-top-left-radius: 0px !important;
 	}
 	
 	.iph-dialog-title, .freebirdAnalyticsViewNoResponses, .spb5Rd, div:not(.KKjvXb) > .kx3Hed:hover, .T2Ybvb, .Y3n79 .UXjTPb .snByac, .Y3n79 .UXjTPb .PyrB4, .XMvcMc, .rHrBZe, .ubvxHc, .H1OdX, .s4mZWd, .uBjZkf, .KBfAxd, .LSk5vb, .lOSAJd, .barETd .X1clqd, .barETd .qRUolc, .barETd .pPQgvf, .meSK8, .RjsPE, .UQuaGc:hover, .Z5Tv0, .lrKTG, .lXB78e {
@@ -2054,8 +2049,8 @@ button[disabled] .NMm5M {
 
 @-moz-document regexp("https:\\/\\/(?:www\\.)?groups\\.google\\.(?:com|(?:[a-z]{2})(?:\\.[a-z]{2})?).*") {
 	/*Groups*/
-	#__top_header > div > div:nth-child(1), .ukNnZe, .QJeIJf, .ovXSVd, .pGxpHc, .EWZcud {
-		background-color: #161616 !important;
+	#__top_header > div > div:nth-child(1):not(#gp-gbar-inner *), .ukNnZe:not(#gp-gbar-inner *), .QJeIJf:not(#gp-gbar-inner *), .ovXSVd:not(#gp-gbar-inner *), .pGxpHc:not(#gp-gbar-inner *), .EWZcud:not(#gp-gbar-inner *) {
+		background-color: #1C1C1C !important;
 	}
 
 	.F0XO1GC-xb-b, .BRXD3B-yb-b, .feojCc, .I7OXgf, .D3oBEe .qTs5Xc, .doVXWe > h1, .NUZAVc, .KPwZRb, .xFIUGf, .RpYYWb, .GAoinb, .gXHEcc, .CYSZae, .F7xgad, .AdRemc, .mfn36d .I9OJHe .snByac, .EzxZsf, .APVAzc, .Eg6YNd, .hj86yb > h1, [class*="-vyw7Sc-Psmogf"], #gb[role="banner"] {
@@ -2140,7 +2135,6 @@ button[disabled] .NMm5M {
 	}
 
 	.w5YVod.sRR0df {
-		border-radius: 0px !important;
 	}
 
 	.F0XO1GC-b-K, div[aria-pressed="false"] .F0XO1GC-I-c, .gwt-Image.F0XO1GC-m-e.F0XO1GC-b-J, .gwt-Image.F0XO1GC-m-e, .F0XO1GC-K-b, div[id ^= "l_link"] > img.gwt-Image, .BRXD3B-m-e, .BRXD3B-J-c {
@@ -2158,8 +2152,8 @@ button[disabled] .NMm5M {
 
 @-moz-document regexp("https:\\/\\/(?:www\\.)google\\.(?:com|(?:[a-z]{2})(?:\\.[a-z]{2})?)\\/interests.*") {
 	/*Interests*/
-	.piwE7 > .sgPenc, .BjLvxe, .JBMFfd {
-		background: #161616 !important;
+	.piwE7 > .sgPenc:not(#gp-gbar-inner *), .BjLvxe:not(#gp-gbar-inner *), .JBMFfd:not(#gp-gbar-inner *) {
+		background: #1C1C1C !important;
 	}
 
 	.dpBgUe, .cTh4gf span div > button, .cTh4gf div ul, .NwF6Sd, .Y7usre, .wBIrzf button, .wBIrzf div > ul, .KSWLj, .Ix9rie div > div, .V0wXVe, .nalYvf, .z4OW4d, .zopPae.dnFGwf, div[id^="ucc"][data-menu-uid^="ucc-"], .dnFGwf, .kQgOHe, .D4oXL, .DuPp1d.uN9vBc.hyVnSc, #ucj-2[data-stay-open-after-action], .m1Q3If div div[role="dialog"], .m1Q3If div div[role="dialog"] div:has(h2), .Ct40Lb, .Yo8bWb, .bFlMqb, .H3jD1d, .zFqAb, .H719fd {
@@ -2224,8 +2218,8 @@ button[disabled] .NMm5M {
 }
 @-moz-document regexp("https:\\/\\/(?:www\\.)?issuetracker\\.google\\.(?:com|(?:[a-z]{2})(?:\\.[a-z]{2})?)\\/.*") {
 	/*Issuetracker*/
-	.kd-appbar, .color-field.status-4 {
-		background-color: #161616 !important;
+	.kd-appbar:not(#gp-gbar-inner *), .color-field.status-4:not(#gp-gbar-inner *) {
+		background-color: #1C1C1C !important;
 	}
 
 	.bv2-material .bv2-issue-metadata, .bv2-issue-title-box-nowrap, .bv2-related-issues-tab, .bv2-edit-issue-details-scroll, [id ^= "id-details-"], .header-row, .mat-autocomplete-trigger, .picker.modal-dialog-bg, .bg-main, .bg-off-main, .color-field.status-6, .color-field.status-7, .color-field.status-8, .color-field.status-9 {
@@ -2283,12 +2277,12 @@ button[disabled] .NMm5M {
 
 @-moz-document regexp("https:\\/\\/(?:www\\.)?(?:maps\\.|timeline\\.|profilewidgets\\.)?google\\.(?:com|(?:[a-z]{2})(?:\\.[a-z]{2})?)\\/(?:alternate-profile|cbk|local\\/business|local\\/imagery|local\\/place|local\\/review|local\\/content|localservices|maps|roadeditor|services|streetview).*") {
 	/*Maps*/
-	.section-header-grey, div[style*="background-color: rgb(255\, 255\, 255)"], div[style="background-color: rgb(245\, 245\, 245);"], [class*="-bottom-pane"], .widget-pane-content:not([jsaction]), #pane>[class*="pane"], [class*="A1cqac-"], [class*="uc9cqe-"], .section-layout[style*="background-color: rgb(250\, 250\, 250)"], [class*="-header-white"], .x05QPc-header-TY4T7c, .DAdBuc, #pane>div>[class*="-pane-content"], [role="main"]>[class*="-omnibox"], #bottom-pane [class*="pane-content"], .s35xed>div, #pane+div>div[style^= "width"] [class*="pane-content"], #rap-card+#pane>div, .ktP5xe, .fn8vub, .crixKe, .SuV3fd, .xoLGzf, .dBl9De, .dp9cUc, .b1Ugz, div:not(#assistive-chips)> div > div > div > .e07Vkf8, .sYmAxe, #mapDiv>div div[style^="background-color: white;"], /*.WmlTxc*/ .Pf6XLe, .bXBVC, .xCBvsb, .U8YH1e, .wFOa2b, .UUjmc, .jq95K, .RmaIBf, .Nn261, .CPtD3c, #annotation-pane+div>.kA9KIf, .directions-mode-distance-time, .mq2lA, .VRbUD, .scene-footer, .srXS8c, .OqCZI, .h-c-header__bar, .h-c-footer, .timeline-app-bar-header, .vDspxb, .jwyhYd, .XGEUoc, .PACTRd, .EnboWc, body div>#legendPanel, #featurecardPanel, .f6FIGf, .QOU2Hc, #featurecardPanel [class $= "-LJTIlf"], #legendPanel [class $= "X9G3K-tJHJj"]:has([aria-label]), .tTVLSc>.miFGmb, .QA0Szd-mzNpsf-rymPhb, .QA0Szd-rymPhb, .QA0Szd-s2gQvd-bN97Pc, header[role="banner"][style*="background-color:rgba(255\,255\,255"], .glue-header__cta, .miFGmb:not(.k7jAl.miFGmb.lJ3Kh):not(.lsLI2d), .miFGmb:not(.lsLI2d), #docs-editor > div:not(#butterbar-container) > div > div, .RdfHX {
-		background: #161616 !important;
+	.section-header-grey:not(#gp-gbar-inner *), div[style*="background-color: rgb(255\, 255\, 255)"]:not(#gp-gbar-inner *), div[style="background-color: rgb(245\, 245\, 245);"]:not(#gp-gbar-inner *), [class*="-bottom-pane"]:not(#gp-gbar-inner *), .widget-pane-content:not([jsaction]):not(#gp-gbar-inner *), #pane>[class*="pane"]:not(#gp-gbar-inner *), [class*="A1cqac-"]:not(#gp-gbar-inner *), [class*="uc9cqe-"]:not(#gp-gbar-inner *), .section-layout[style*="background-color: rgb(250\, 250\, 250)"]:not(#gp-gbar-inner *), [class*="-header-white"]:not(#gp-gbar-inner *), .x05QPc-header-TY4T7c:not(#gp-gbar-inner *), .DAdBuc:not(#gp-gbar-inner *), #pane>div>[class*="-pane-content"]:not(#gp-gbar-inner *), [role="main"]>[class*="-omnibox"]:not(#gp-gbar-inner *), #bottom-pane [class*="pane-content"]:not(#gp-gbar-inner *), .s35xed>div:not(#gp-gbar-inner *), #pane+div>div[style^= "width"] [class*="pane-content"]:not(#gp-gbar-inner *), #rap-card+#pane>div:not(#gp-gbar-inner *), .ktP5xe:not(#gp-gbar-inner *), .fn8vub:not(#gp-gbar-inner *), .crixKe:not(#gp-gbar-inner *), .SuV3fd:not(#gp-gbar-inner *), .xoLGzf:not(#gp-gbar-inner *), .dBl9De:not(#gp-gbar-inner *), .dp9cUc:not(#gp-gbar-inner *), .b1Ugz:not(#gp-gbar-inner *), div:not(#assistive-chips)> div > div > div > .e07Vkf8:not(#gp-gbar-inner *), .sYmAxe:not(#gp-gbar-inner *), #mapDiv>div div[style^="background-color: white;"]:not(#gp-gbar-inner *), /*.WmlTxc*/ .Pf6XLe:not(#gp-gbar-inner *), .bXBVC:not(#gp-gbar-inner *), .xCBvsb:not(#gp-gbar-inner *), .U8YH1e:not(#gp-gbar-inner *), .wFOa2b:not(#gp-gbar-inner *), .UUjmc:not(#gp-gbar-inner *), .jq95K:not(#gp-gbar-inner *), .RmaIBf:not(#gp-gbar-inner *), .Nn261:not(#gp-gbar-inner *), .CPtD3c:not(#gp-gbar-inner *), #annotation-pane+div>.kA9KIf:not(#gp-gbar-inner *), .directions-mode-distance-time:not(#gp-gbar-inner *), .mq2lA:not(#gp-gbar-inner *), .VRbUD:not(#gp-gbar-inner *), .scene-footer:not(#gp-gbar-inner *), .srXS8c:not(#gp-gbar-inner *), .OqCZI:not(#gp-gbar-inner *), .h-c-header__bar:not(#gp-gbar-inner *), .h-c-footer:not(#gp-gbar-inner *), .timeline-app-bar-header:not(#gp-gbar-inner *), .vDspxb:not(#gp-gbar-inner *), .jwyhYd:not(#gp-gbar-inner *), .XGEUoc:not(#gp-gbar-inner *), .PACTRd:not(#gp-gbar-inner *), .EnboWc:not(#gp-gbar-inner *), body div>#legendPanel:not(#gp-gbar-inner *), #featurecardPanel:not(#gp-gbar-inner *), .f6FIGf:not(#gp-gbar-inner *), .QOU2Hc:not(#gp-gbar-inner *), #featurecardPanel [class $= "-LJTIlf"]:not(#gp-gbar-inner *), #legendPanel [class $= "X9G3K-tJHJj"]:has([aria-label]):not(#gp-gbar-inner *), .tTVLSc>.miFGmb:not(#gp-gbar-inner *), .QA0Szd-mzNpsf-rymPhb:not(#gp-gbar-inner *), .QA0Szd-rymPhb:not(#gp-gbar-inner *), .QA0Szd-s2gQvd-bN97Pc:not(#gp-gbar-inner *), header[role="banner"][style*="background-color:rgba(255\,255\,255"]:not(#gp-gbar-inner *), .glue-header__cta:not(#gp-gbar-inner *), .miFGmb:not(.k7jAl.miFGmb.lJ3Kh):not(.lsLI2d):not(#gp-gbar-inner *), .miFGmb:not(.lsLI2d):not(#gp-gbar-inner *), #docs-editor > div:not(#butterbar-container) > div > div:not(#gp-gbar-inner *), .RdfHX:not(#gp-gbar-inner *) {
+		background: #1C1C1C !important;
 	}
 	
-	.s4gWuf .lSDxNd {
-		background-color: #161616 !important;
+	.s4gWuf .lSDxNd:not(#gp-gbar-inner *) {
+		background-color: #1C1C1C !important;
 	}
 
 	body:not(.EIlDfe), [class*="-settings-pane"], .section-listbox-root, .section-list-item-button, .section-listbox .section-cardbox, .section-omnibox-spacer.noprint, .loading-pane, .loading-pane-section-empty-tab-title-grey, .goog-reviews-write-widget-modal-bg, .footer-tile, #inputtools .ita-kd-icon-button, .modal-border, .modal-dialog-bg, .trip-runway, .section-suggestions, .suggestions, .ozj7Vb3wnYq__section-topappbar-border, #issue-card-header, .OoU4od, .section-layout.section-layout-root, .directions-mode-separator .directions-mode-distance-time, [class*="_section-topappbar"]:not([aria-label]), .qsSAAe, .section-sticky-header-container, .alias-input-container, .geoUxComponentsAppbarBody, [class*="_section-omnibox-spacer"], [class*="__section-compact-filters"], .section-homescreen-expand-entrypoint, [class*="__section-suggestions"], [class*="_ambient-card-section"]:hover, [class $= "_widget-bottom-pane-background"], .Xmhro, .xkXnM, .id-scene, [class $= "_loading-pane"], .widget-bottom-pane, [class*="_inner-container"], [class $= "widget-hovercard"], .uUJuub, .section-hotel-tip-container, [class*="-bottom-pane-"], [class*="GaSlwc-uhFGfc-WsjYwc-open"], .uxOu9-sTGRBb-LgbsSe:hover, [class*="XeX5ze-"], [class*="-DX2B6-share"], [class*="n1UuX-header"], [class $= "-bottom-pane"] .widget-pane-content, .goog-date-picker, #alias-searchbox, #searchbox[class*="-searchbox"], .ONmJCb-VtOx3e, .tIODN.s4HYse, [class $= "ncnKe-header"], .U5xfxc, .LenJEf, .yu5kgd, .n0A5E, .UIOtfb, .kKWzSd, .FCeGud, .gmnoprint > div > div,/* .lSDxNd, */.haEqGb button[disabled], .Omx71b, .info-box, .ODXihb, .NP7r5c, .d0UoQ, .bTj1B, .XHUDcb, .U39Pmb, .sKH0qb, .fixed-jumpnav, .xUNLkc, .pw1uU + div > div:not(.ZABK7), .fIO7n.picker-dialog, .XcbI4e, .NUTAPc, :not(.lsLI2d) > .e07Vkf, .LdrGqe, .V2xD3e, .PCUzIf, .JgEiLc, .Qyw4Zb, .JBpuLe, .obhoOb, .UyRfKc, .LRBp9d, .AHtA5e, .qLPauf.NIUBGe, .cKbrCd, .vH2v5, .XltNde, .noYW3 {
@@ -2303,8 +2297,8 @@ button[disabled] .NMm5M {
 		background: #3C3C3C !important;
 	}
 
-	.location-history-setting-nugget .nugget-text-container.paused, .VfPpkd-IE5DDf {
-		background: #161616 !important;
+	.location-history-setting-nugget .nugget-text-container.paused:not(#gp-gbar-inner *), .VfPpkd-IE5DDf:not(#gp-gbar-inner *) {
+		background: #1C1C1C !important;
 		opacity: 0.5 !important;
 	}
 
@@ -2394,7 +2388,6 @@ button[disabled] .NMm5M {
 	}
 
 	.section-suggestions-searchbox-space, .disable-searchbox-shadow .searchbox-shadow {
-		border-radius: 0 0 !important;
 	}
 
 	.section-common-input:focus {
@@ -2527,8 +2520,8 @@ button[disabled] .NMm5M {
 
 @-moz-document regexp("https:\\/\\/(?:www\\.)?(?:marketingplatform\\.)?google\\.(?:com|(?:[a-z]{2})(?:\\.[a-z]{2})?)\\/about.*") {
 	/*Marketing platform*/
-	.h-c-header__bar, .h-c-footer {
-		background-color: #161616 !important
+	.h-c-header__bar:not(#gp-gbar-inner *), .h-c-footer:not(#gp-gbar-inner *) {
+		background-color: #1C1C1C !important
 	}
 
 	.gmp-page, .dd-menu, .gmp-header .h-c-header__nav-li-link:focus, .photo-tout__content .h-c-grid, .photo-tout__content .h-c-grid, .photo-tout__background .h-c-grid, .h-c-footer__link:focus {
@@ -2578,8 +2571,8 @@ button[disabled] .NMm5M {
 
 @-moz-document regexp("https:\\/\\/(?:www\\.)?myactivity\\.google\\.(?:com|(?:[a-z]{2})(?:\\.[a-z]{2})?).*"), regexp("https:\\/\\/(?:www\\.)?google\\.(?:com|(?:[a-z]{2})(?:\\.[a-z]{2})?)\\/(?:intl\\/(?:com|(?:[a-z]{2}))(?:\\.[a-z]{2})?|account|history).*") {
 	/*My activity*/
-	md-toolbar.md-default-theme:not(.md-menu-toolbar), md-toolbar:not(.md-menu-toolbar), .fp-search-filter-content, md-toolbar.fp-sidenav-toolbar, div[role="region"], .X1clqd, .h-c-header__bar, .h-c-footer, .terms-header, .pGxpHc > header#gb {
-		background-color: #161616 !important;
+	md-toolbar.md-default-theme:not(.md-menu-toolbar):not(#gp-gbar-inner *), md-toolbar:not(.md-menu-toolbar):not(#gp-gbar-inner *), .fp-search-filter-content:not(#gp-gbar-inner *), md-toolbar.fp-sidenav-toolbar:not(#gp-gbar-inner *), div[role="region"]:not(#gp-gbar-inner *), .X1clqd:not(#gp-gbar-inner *), .h-c-header__bar:not(#gp-gbar-inner *), .h-c-footer:not(#gp-gbar-inner *), .terms-header:not(#gp-gbar-inner *), .pGxpHc > header#gb:not(#gp-gbar-inner *) {
+		background-color: #1C1C1C !important;
 	}
 
 	md-dialog.main-column, md-content.main-column, .fp-timeline-time, div.fp-search-toolbar-input, .gacct-hero-video-clip {
@@ -2658,8 +2651,8 @@ button[disabled] .NMm5M {
 
 @-moz-document regexp("https:\\/\\/(?:www\\.)?news\\.google\\.(?:com|(?:[a-z]{2})(?:\\.[a-z]{2})?).*") {
 	/*News*/
-	.gb_Ae, .gb_8b:hover, .MHCEAMC-L-e, .pR8Lpf, .t1Fcqe {
-		background-color: #161616 !important;
+	.gb_Ae:not(#gp-gbar-inner *), .gb_8b:hover:not(#gp-gbar-inner *), .MHCEAMC-L-e:not(#gp-gbar-inner *), .pR8Lpf:not(#gp-gbar-inner *), .t1Fcqe:not(#gp-gbar-inner *) {
+		background-color: #1C1C1C !important;
 	}
 
 	.zQTmif, #yDmH0d, .MHCEAMC-I-b, .MHCEAMC-N-d, body > div:nth-child(3) > div:nth-child(2) > div:nth-child(1)[style ^= "position: absolute; left: 0px; top: 0px"] {
@@ -2721,8 +2714,8 @@ button[disabled] .NMm5M {
 
 @-moz-document regexp("https:\\/\\/(?:www\\.)?(?:pay|payments)\\.google\\.(?:com|(?:[a-z]{2})(?:\\.[a-z]{2})?)\\/(?:intl|gp|payments).*") {
 	/*Pay and Payments*/
-	.b3-standalone-container-navigation, .b3-standalone-container-footer, .flyout, .b3-standalone-container-content, .IRrVdf, .xEdDie, .cookie-bar, .header--promo-bar, .header.hide {
-		background-color: #161616 !important;
+	.b3-standalone-container-navigation:not(#gp-gbar-inner *), .b3-standalone-container-footer:not(#gp-gbar-inner *), .flyout:not(#gp-gbar-inner *), .b3-standalone-container-content:not(#gp-gbar-inner *), .IRrVdf:not(#gp-gbar-inner *), .xEdDie:not(#gp-gbar-inner *), .cookie-bar:not(#gp-gbar-inner *), .header--promo-bar:not(#gp-gbar-inner *), .header.hide:not(#gp-gbar-inner *) {
+		background-color: #1C1C1C !important;
 	}
 
 	body.main-body.billing-seamless.popup-mode, .KL4X6e, .EDECTb {
@@ -2800,8 +2793,8 @@ button[disabled] .NMm5M {
 
 @-moz-document regexp("https:\\/\\/(?:www\\.)?passwords\\.google\\.(?:com|(?:[a-z]{2})(?:\\.[a-z]{2})?).*") {
 	/*Passwords*/
-	.ikIPKb {
-		background-color: #161616 !important;
+	.ikIPKb:not(#gp-gbar-inner *) {
+		background-color: #1C1C1C !important;
 	}
 
 	:not(.StrnGf-VfPpkd-rymPhb-OWXEXe-tPcied-hXIJHe) > .StrnGf-VfPpkd-rymPhb-ibnC6b::before, :not(.StrnGf-VfPpkd-rymPhb-OWXEXe-tPcied-hXIJHe) > .StrnGf-VfPpkd-rymPhb-ibnC6b::after, .gShwAe {
@@ -2843,8 +2836,8 @@ button[disabled] .NMm5M {
 
 @-moz-document regexp("https:\\/\\/(?:www\\.)?patents\\.google\\.(?:com|(?:[a-z]{2})(?:\\.[a-z]{2})?).*"), regexp("https:\\/\\/(?:www\\.)?google\\.(?:com|(?:[a-z]{2})(?:\\.[a-z]{2})?)\\/patents.*") {
 	/*Patents*/
-	header.search-header, #footer.search-footer {
-		background-color: #161616 !important;
+	header.search-header:not(#gp-gbar-inner *), #footer.search-footer:not(#gp-gbar-inner *) {
+		background-color: #1C1C1C !important;
 	}
 
 	overlay-tooltip, #searchHelp.search-ui {
@@ -2902,8 +2895,8 @@ button[disabled] .NMm5M {
 
 @-moz-document regexp("https:\\/\\/(?:www\\.)?(policies|reportcontent)\\.google\\.(?:com|(?:[a-z]{2})(?:\\.[a-z]{2})?).*") {
 	/*Policies*/
-	.nma0Wb, .Uh4Mac, .oTqstd, #gb[role="banner"] {
-		background-color: #161616 !important;
+	.nma0Wb:not(#gp-gbar-inner *), .Uh4Mac:not(#gp-gbar-inner *), .oTqstd:not(#gp-gbar-inner *), #gb[role="banner"]:not(#gp-gbar-inner *) {
+		background-color: #1C1C1C !important;
 	}
 
 	.iCthae, .VJdlxb th {
@@ -2949,8 +2942,8 @@ button[disabled] .NMm5M {
 
 @-moz-document regexp("https:\\/\\/(?:www\\.)?photos\\.google\\.(?:com|(?:[a-z]{2})(?:\\.[a-z]{2})?).*"), regexp("https:\\/\\/(?:www\\.)?google\\.(?:com|(?:[a-z]{2})(?:\\.[a-z]{2})?)\\/photos\\/about.*"), regexp("https:\\/\\/(?:www\\.)?google\\.(?:com|(?:[a-z]{2})(?:\\.[a-z]{2})?)\\/intl\\/(?:com|(?:[a-z]{2}))\\/photos\\/about.*"), regexp("https:\\/\\/(?:www\\.)?get\\.google\\.(?:com|(?:[a-z]{2})(?:\\.[a-z]{2})?)\\/albumarchive.*") {
 	/*Photos*/
-	.QtDoYb:not(.MJvped), c-wiz > c-wiz > .QtDoYb, .l8aFYc .NRbSyd, .dhgHyf, #js-header.header, .footer, .QtDoYb {
-		background-color: #161616 !important;
+	.QtDoYb:not(.MJvped):not(#gp-gbar-inner *), c-wiz > c-wiz > .QtDoYb:not(#gp-gbar-inner *), .l8aFYc .NRbSyd:not(#gp-gbar-inner *), .dhgHyf:not(#gp-gbar-inner *), #js-header.header:not(#gp-gbar-inner *), .footer:not(#gp-gbar-inner *), .QtDoYb:not(#gp-gbar-inner *) {
+		background-color: #1C1C1C !important;
 	}
 
 	.nCD66e .e6F8je, .u3UfMd, .section--bg-light, html, .uj0V6, .WjkDEe, .MmQ8tc, .uGCjIb, .tL9Q4c, .ts6Kr > div li, .pnqisc {
@@ -3053,8 +3046,8 @@ button[disabled] .NMm5M {
 @-moz-document regexp("https:\\/\\/(?:www\\.)?(?:tokenized\\.)?play\\.google\\.(?:com|(?:[a-z]{2})(?:\\.[a-z]{2})?)\\/(?!music).*$") {
 	/*Play*/
 
-	.S3WLMd, .h-c-header__bar, .h-c-footer, header.header, .footer__lower, .f3460e, .xXuVfc, .kFwPee [style="background-color: rgb(232\, 234\, 237);"], header > div > div[class^="gb"] {
-		background-color: #161616 !important;
+	.S3WLMd:not(#gp-gbar-inner *), .h-c-header__bar:not(#gp-gbar-inner *), .h-c-footer:not(#gp-gbar-inner *), header.header:not(#gp-gbar-inner *), .footer__lower:not(#gp-gbar-inner *), .f3460e:not(#gp-gbar-inner *), .xXuVfc:not(#gp-gbar-inner *), .kFwPee [style="background-color: rgb(232\, 234\, 237);"]:not(#gp-gbar-inner *), header > div > div[class^="gb"]:not(#gp-gbar-inner *) {
+		background-color: #1C1C1C !important;
 	}
 
 	.gb_Se, .section__get-started > div, .v2n7Nd:not(:disabled), .KKjvXb > .Gggmbb {
@@ -3155,8 +3148,8 @@ button[disabled] .NMm5M {
 
 @-moz-document regexp("https:\\/\\/(?:www\\.)?(?:images\\.|lens\\.)?google\\.(?:com|[a-z]{2}(?:\\.[a-z]{2})?)\\/?(?:\\?&(?:bih|gfe_|pccc|hl=|client=|pli|authuser)|preferences|finance|save|covid19|imgres|search|v3\\/upload|webhp|\\?safe|imghp|tbm=pts|authuser|gws_rd=ssl)?.*") {
 	/*Search subpages*/
-.products-nav-outer-wrapper, .header, .hcfe-content > footer, #hdtb.hdtba > #hdtbMenus, .flt-calendar, .hudp-container, .hudp-disabled, .hudp-disabled:hover, #flt-sponsored-tooltip, .MEdqYd, .feqqG, .qbtbp, .sl, .CngMb, .h-c-header__bar, .h-c-header__bar-underside, .h-c-footer, .imso-shw, .rg_anbg, .rg_ilmbg, .hVgDpd, #fbar, .glue-header .glue-header__bar, .glue-footer, .glue-footer__linkm, .c93Gbe, .sfbg, .yg51vc, .RdRNsc:disabled, .VfPpkd-LgbsSe:disabled, .WzenHd, .dXdtIf, .T1diZc, .htyage, .tvNLYc, .TkL5bb, .KL4X6e, .BqbP5c, .fW22Te, .ea0Lbe, .qrhhI, .Ey3sxb, .wr8GYd, .header-hidden > .main > .footer, .TGGJzf, .JgfpDb .b0vFpe, .nHPTn, .mfkH6e, .vC9buf, .rNl3nf, .UafVBb, .tHGbse, .goog-reviews-write-widget-modal-content, .dodTBe, .JiJthb, .pGxpHc > #gb[role="banner"], .EIlDfe:has(.d8Etdd.LcUz9d):has(.lv4IMd.UuEGge), .Fgyi2e, .rfiSsc, .b53XLe .Xx7Mif, .pHpOfb > .vVRw1d, .chr-header-v3__wrapper, .chr-footer, .umwSD, .glue-cookie-notification-bar, .glue-footer__link, .OEFRze .oVRaIc, .ud4r5d, .m98u4c, .BkX6sc, .nxi4gb, .GyXFde::before, .Ij8KCd, .PnNbc {
-	background-color: #161616 !important;
+.products-nav-outer-wrapper:not(#gp-gbar-inner *), .header:not(#gp-gbar-inner *), .hcfe-content > footer:not(#gp-gbar-inner *), #hdtb.hdtba > #hdtbMenus:not(#gp-gbar-inner *), .flt-calendar:not(#gp-gbar-inner *), .hudp-container:not(#gp-gbar-inner *), .hudp-disabled:not(#gp-gbar-inner *), .hudp-disabled:hover:not(#gp-gbar-inner *), #flt-sponsored-tooltip:not(#gp-gbar-inner *), .MEdqYd:not(#gp-gbar-inner *), .feqqG:not(#gp-gbar-inner *), .qbtbp:not(#gp-gbar-inner *), .sl:not(#gp-gbar-inner *), .CngMb:not(#gp-gbar-inner *), .h-c-header__bar:not(#gp-gbar-inner *), .h-c-header__bar-underside:not(#gp-gbar-inner *), .h-c-footer:not(#gp-gbar-inner *), .imso-shw:not(#gp-gbar-inner *), .rg_anbg:not(#gp-gbar-inner *), .rg_ilmbg:not(#gp-gbar-inner *), .hVgDpd:not(#gp-gbar-inner *), #fbar:not(#gp-gbar-inner *), .glue-header .glue-header__bar:not(#gp-gbar-inner *), .glue-footer:not(#gp-gbar-inner *), .glue-footer__linkm:not(#gp-gbar-inner *), .c93Gbe:not(#gp-gbar-inner *), .sfbg:not(#gp-gbar-inner *), .yg51vc:not(#gp-gbar-inner *), .RdRNsc:disabled:not(#gp-gbar-inner *), .VfPpkd-LgbsSe:disabled:not(#gp-gbar-inner *), .WzenHd:not(#gp-gbar-inner *), .dXdtIf:not(#gp-gbar-inner *), .T1diZc:not(#gp-gbar-inner *), .htyage:not(#gp-gbar-inner *), .tvNLYc:not(#gp-gbar-inner *), .TkL5bb:not(#gp-gbar-inner *), .KL4X6e:not(#gp-gbar-inner *), .BqbP5c:not(#gp-gbar-inner *), .fW22Te:not(#gp-gbar-inner *), .ea0Lbe:not(#gp-gbar-inner *), .qrhhI:not(#gp-gbar-inner *), .Ey3sxb:not(#gp-gbar-inner *), .wr8GYd:not(#gp-gbar-inner *), .header-hidden > .main > .footer:not(#gp-gbar-inner *), .TGGJzf:not(#gp-gbar-inner *), .JgfpDb .b0vFpe:not(#gp-gbar-inner *), .nHPTn:not(#gp-gbar-inner *), .mfkH6e:not(#gp-gbar-inner *), .vC9buf:not(#gp-gbar-inner *), .rNl3nf:not(#gp-gbar-inner *), .UafVBb:not(#gp-gbar-inner *), .tHGbse:not(#gp-gbar-inner *), .goog-reviews-write-widget-modal-content:not(#gp-gbar-inner *), .dodTBe:not(#gp-gbar-inner *), .JiJthb:not(#gp-gbar-inner *), .pGxpHc > #gb[role="banner"]:not(#gp-gbar-inner *), .EIlDfe:has(.d8Etdd.LcUz9d):has(.lv4IMd.UuEGge):not(#gp-gbar-inner *), .Fgyi2e:not(#gp-gbar-inner *), .rfiSsc:not(#gp-gbar-inner *), .b53XLe .Xx7Mif:not(#gp-gbar-inner *), .pHpOfb > .vVRw1d:not(#gp-gbar-inner *), .chr-header-v3__wrapper:not(#gp-gbar-inner *), .chr-footer:not(#gp-gbar-inner *), .umwSD:not(#gp-gbar-inner *), .glue-cookie-notification-bar:not(#gp-gbar-inner *), .glue-footer__link:not(#gp-gbar-inner *), .OEFRze .oVRaIc:not(#gp-gbar-inner *), .ud4r5d:not(#gp-gbar-inner *), .m98u4c:not(#gp-gbar-inner *), .BkX6sc:not(#gp-gbar-inner *), .nxi4gb:not(#gp-gbar-inner *), .GyXFde:not(#gp-gbar-inner *)::before, .Ij8KCd:not(#gp-gbar-inner *), .PnNbc:not(#gp-gbar-inner *) {
+	background-color: #1C1C1C !important;
 }
 
 .Z8r5Gb, .czHJJ, .e8xEad, .MEdqYd:hover, .feqqG:hover, .gb_E.gb_8f, .mlo-c, input[name="image_url"], .Hr51pb .tb_l, .cdr_bg, .rg_anbg, .rg_ilmbg, .goog-reviews-write-widget-modal-bg, .sh-rso__modal, .dw-sbi, .LNn04b,.vXQmIe, textarea#ipwqjc, .Xz5tfb.aID8W, .FRQ4Od, .OouJcb, .rzG2be, .goog-date-picker-date:hover, .c0dB4b, #red.med, input.qKoqyc, .p29Ibb, .hSGhwc, .XwutFc, .prYvje, .iQNRWdc, .X26Mkf > textarea, .gIYJUc, .rl_tile-group, .DJbVFb, .pT0Pod, [class$="__weekday-labels"], .cBoDed, .F0mDWe, .vYOkbe, .wLXL7c, .S9imif.z8gr9e, .BVHFOd, .skqfWb, .fp-f, .xAmryf, .kzKS5c, .MhzMZd, .Hg3NO:disabled .lv7K9c, .Hg3NO[disabled]:not([disabled="false"]) .lv7K9c, .GpOaz, .jnyxRd, .j2uXpd, .EIlDfe:has(#thank-you-title), .main-dashboard-table .product-row td, [class*="__table-rows-component"] td, .mXZJrb, .XOxW7d, .t1tLGb, .ePC2Cf {
@@ -3255,12 +3248,12 @@ button[disabled] .NMm5M {
 	background-image: url("https://i.imgur.com/UXgpIkr.png") !important;
 }
 
-.gws-travel-calendar__first-day-of-month {
-	background: linear-gradient(to right, #161616, #4C4C4C) !important;
+.gws-travel-calendar__first-day-of-month:not(#gp-gbar-inner *) {
+	background: linear-gradient(to right, #1C1C1C, #4C4C4C) !important;
 }
 
-.gws-travel-calendar__last-day-of-month {
-	background: linear-gradient(to right, #4C4C4C, #161616) !important;
+.gws-travel-calendar__last-day-of-month:not(#gp-gbar-inner *) {
+	background: linear-gradient(to right, #4C4C4C, #1C1C1C) !important;
 }
 
 .language_list_languages.tw-ll-top::after, .lKiHcd::after {
@@ -3421,13 +3414,11 @@ button[disabled] .NMm5M {
 }
 
 .BsbaEc, .sbdd_a .sbdd_b {
-	border-radius: 0px !important;
 }
 
 .aajZCb, .sbibod, .n4bfwb {
 	background: #2C2C2C !important;
 	box-shadow: none !important;
-	border-radius: 0px !important;
 }
 
 .aajZCb, .n4bfwb, .sbdd_a .sbdd_b {
@@ -3440,7 +3431,6 @@ button[disabled] .NMm5M {
 }
 
 .sbsb_a {
-	border-radius: 0px !important;
 }
 
 .JUypV {
@@ -3464,8 +3454,6 @@ button[disabled] .NMm5M {
 }
 
 .Gek2He, .t70XDb {
-	border-bottom-right-radius: 0px !important;
-	border-top-right-radius: 0px !important;
 }
 
 .tsp-wi {
@@ -3516,8 +3504,8 @@ a:link, .RNNXgb > div > div > input, .nu4bVe > div > div > input, .S7TGef, .BpGB
 	color: #000 !important;
 }
 
-cite, .Y92sLc, .NKxFxb, .JwgTNb, .VDl3z, .ab_dropdownlnkinfo > div, a.q.ruhjFe, #foot #navcnt a, #hdtb .hdtb-mitem a:hover, :not(.PuHHbb) > #hdtb-tls:hover, .CVIh4c, .rl_item_base .title, .pjURYC8hvXL__bubble-content > .pjURYC8hvXL__view-price, .wUrVib, .nRfCwb, .ubF8Rd, .kno-fb-ctx > span.kno-fv > a, .SW5pqf, .Xims0d > a, .ObBBIf > a, .kno-fv > span > span > a, .nyiKk, .SDZsVb, .PNyWAd:hover, .gws-local-promotions__call-to-action, .fw-ch-sel .KWk7r.qUjgX, .xXEKkb, .imso-loa, .LrzXr.kno-fv > .fl, .d8iIY, .TYiug, div.SOGtLd > a, [jscontroller="mkkRlf"] > a, span[style="color:#1a0dab"], .VSeaCc, .VSeaCc:visited, .jMtmC, .lr_dct_more_btn, #foot .AaVjTc .YyVfkd, .S0dR9b, .Cq34nf:hover, .NZmxZe:hover, .GtMhHe, .gUEcOd a, .TADXpd > b > i, a.TADXpd, .FVbHKd, .hdtb-dd-b:hover, .review-more-link, .FoAEQ, .R0YiDc.R0YiDc, .sh-np__product-title, a.fl:link, .vfxGNc, .GOE98c:hover, a.AxFxRb, .O8Q2Ie, .XCdOnb, .KGFo8b, #regionanchormore, #langanchormore, a#lredit, .mEpkzc, .O0oZCe, #regionanchorless, .VjeWae, .mw31Ze, .MaauSd, .OESOQc, .QQPAad > a, .oRYdf, .WopWtb, .BmCUke, .p5AXld, .hhB0V, .oz3cqf.p5AXld.jBgGLd, .ynAwRc, .V3h3K, .b0Xfjd, .JIFdL, .oRJe3d, a.qLrQUc, .sh-sp__tt a, .KwU3F, .xSQxL, .wcluHf, .vFDYCb, .GMpoDe, .euwerc, a.tBHE4e, .UPmit, .Xb5VRe, .K8E1Be, .chrXF a, .Oz5Rbb:hover, .yXg2De .gm-style .gmnoprint button, .Oz5Rbb:hover, .yXg2De .gm-style .gmnoprint a, .tVRLD, .ruhjFe.NJLBac.fl, .SHUD0c, .Kp3Drd > a, .sVoGYe > a, .iuj2Xe, .cEgBUe, .ShWW9, .GS5rRd, .pe7FNb, .CTodrd, .yb2zA, .CzIFEe, .Maj6Tc, .lwjzfb:hover, .lwjzfb:visited, .lwjzfb, a.hciSgc, .kOOFrd, ._-o3, .xfQgXd, .adnFRd, .FE52Uc, .vFhVge, .PuaHbe > a, .GHvYu, .REQcr, .NXHf6d, .zRK1Kd, .rbm24b, .CcLPwf, .Rj2Mlf:not(:disabled), .MtCSLb, .qTVDcf, .pymv4e, .sC9vyc, .cbr8Ee, .Kyr37c, .kVCdgb, .DEknwe, .RRYiY, .tEJZ0b, .aULzUe, .MgQdud, .BaegVc.hdtb-tl-sel, .wd8jLe, .lyflJc, .xCtCTc, .R51nZd, a.QzHcmc, .hA9Eqd a, .gUf0b.hP4iBf, .Y3B3se, .qGGAec, .igEHLd, .kno-ftr-src a, .HiKSMe, .DAWPKe, .kno-fv a > span, .xFAlBc:link, .Vx6Yo > .xXEKkb.wR7plc, .uEECvd, .MOw9od, .fVvrW, .x2KSic, .QlPmEd, .cUvZBb, .W0LCVe, .CeaZH, .n6c45b, .oAwKgb, .BNeawe.lRVwie, .g0F6u, [class*="__readable-syllables-highlighted"], .POgoBd, .XkISS, .eD8tMd, .m5Qfy, .LRZwuc, .EIJn2, .lLuGYd, a.UDKYAf, .WMTAoe, .ntBZob:hover div, .R0r5R, .NRm5Dc > a, .IhMqnf, .JVy8Bc > a, a.xYe7r, .FoTFEb, .UAJW3, .gClAyb .mvXKaf, .Kq7ICe, .sB1Bee, .SB44yb:not(.kQ4LQ) .PfZ6H[aria-selected="true"], .VYmIXe, .qNqJIe > a, #slim_appbar > div a, .FrlmTe, .wR8Ilf, .Er9Hse a, .UAXhpe, a.gQWhZ, .jAOkJc > .iNqyIf {
-	color: #4285F4 !important
+cite:not(#gp-gbar-inner *), .Y92sLc:not(#gp-gbar-inner *), .NKxFxb:not(#gp-gbar-inner *), .JwgTNb:not(#gp-gbar-inner *), .VDl3z:not(#gp-gbar-inner *), .ab_dropdownlnkinfo > div:not(#gp-gbar-inner *), a.q.ruhjFe:not(#gp-gbar-inner *), #foot #navcnt a:not(#gp-gbar-inner *), #hdtb .hdtb-mitem a:hover:not(#gp-gbar-inner *), :not(.PuHHbb) > #hdtb-tls:hover:not(#gp-gbar-inner *), .CVIh4c:not(#gp-gbar-inner *), .rl_item_base .title:not(#gp-gbar-inner *), .pjURYC8hvXL__bubble-content > .pjURYC8hvXL__view-price:not(#gp-gbar-inner *), .wUrVib:not(#gp-gbar-inner *), .nRfCwb:not(#gp-gbar-inner *), .ubF8Rd:not(#gp-gbar-inner *), .kno-fb-ctx > span.kno-fv > a:not(#gp-gbar-inner *), .SW5pqf:not(#gp-gbar-inner *), .Xims0d > a:not(#gp-gbar-inner *), .ObBBIf > a:not(#gp-gbar-inner *), .kno-fv > span > span > a:not(#gp-gbar-inner *), .nyiKk:not(#gp-gbar-inner *), .SDZsVb:not(#gp-gbar-inner *), .PNyWAd:hover:not(#gp-gbar-inner *), .gws-local-promotions__call-to-action:not(#gp-gbar-inner *), .fw-ch-sel .KWk7r.qUjgX:not(#gp-gbar-inner *), .xXEKkb:not(#gp-gbar-inner *), .imso-loa:not(#gp-gbar-inner *), .LrzXr.kno-fv > .fl:not(#gp-gbar-inner *), .d8iIY:not(#gp-gbar-inner *), .TYiug:not(#gp-gbar-inner *), div.SOGtLd > a:not(#gp-gbar-inner *), [jscontroller="mkkRlf"] > a:not(#gp-gbar-inner *), span[style="color:#1a0dab"]:not(#gp-gbar-inner *), .VSeaCc:not(#gp-gbar-inner *), .VSeaCc:visited:not(#gp-gbar-inner *), .jMtmC:not(#gp-gbar-inner *), .lr_dct_more_btn:not(#gp-gbar-inner *), #foot .AaVjTc .YyVfkd:not(#gp-gbar-inner *), .S0dR9b:not(#gp-gbar-inner *), .Cq34nf:hover:not(#gp-gbar-inner *), .NZmxZe:hover:not(#gp-gbar-inner *), .GtMhHe:not(#gp-gbar-inner *), .gUEcOd a:not(#gp-gbar-inner *), .TADXpd > b > i:not(#gp-gbar-inner *), a.TADXpd:not(#gp-gbar-inner *), .FVbHKd:not(#gp-gbar-inner *), .hdtb-dd-b:hover:not(#gp-gbar-inner *), .review-more-link:not(#gp-gbar-inner *), .FoAEQ:not(#gp-gbar-inner *), .R0YiDc.R0YiDc:not(#gp-gbar-inner *), .sh-np__product-title:not(#gp-gbar-inner *), a.fl:link:not(#gp-gbar-inner *), .vfxGNc:not(#gp-gbar-inner *), .GOE98c:hover:not(#gp-gbar-inner *), a.AxFxRb:not(#gp-gbar-inner *), .O8Q2Ie:not(#gp-gbar-inner *), .XCdOnb:not(#gp-gbar-inner *), .KGFo8b:not(#gp-gbar-inner *), #regionanchormore:not(#gp-gbar-inner *), #langanchormore:not(#gp-gbar-inner *), a#lredit:not(#gp-gbar-inner *), .mEpkzc:not(#gp-gbar-inner *), .O0oZCe:not(#gp-gbar-inner *), #regionanchorless:not(#gp-gbar-inner *), .VjeWae:not(#gp-gbar-inner *), .mw31Ze:not(#gp-gbar-inner *), .MaauSd:not(#gp-gbar-inner *), .OESOQc:not(#gp-gbar-inner *), .QQPAad > a:not(#gp-gbar-inner *), .oRYdf:not(#gp-gbar-inner *), .WopWtb:not(#gp-gbar-inner *), .BmCUke:not(#gp-gbar-inner *), .p5AXld:not(#gp-gbar-inner *), .hhB0V:not(#gp-gbar-inner *), .oz3cqf.p5AXld.jBgGLd:not(#gp-gbar-inner *), .ynAwRc:not(#gp-gbar-inner *), .V3h3K:not(#gp-gbar-inner *), .b0Xfjd:not(#gp-gbar-inner *), .JIFdL:not(#gp-gbar-inner *), .oRJe3d:not(#gp-gbar-inner *), a.qLrQUc:not(#gp-gbar-inner *), .sh-sp__tt a:not(#gp-gbar-inner *), .KwU3F:not(#gp-gbar-inner *), .xSQxL:not(#gp-gbar-inner *), .wcluHf:not(#gp-gbar-inner *), .vFDYCb:not(#gp-gbar-inner *), .GMpoDe:not(#gp-gbar-inner *), .euwerc:not(#gp-gbar-inner *), a.tBHE4e:not(#gp-gbar-inner *), .UPmit:not(#gp-gbar-inner *), .Xb5VRe:not(#gp-gbar-inner *), .K8E1Be:not(#gp-gbar-inner *), .chrXF a:not(#gp-gbar-inner *), .Oz5Rbb:hover:not(#gp-gbar-inner *), .yXg2De .gm-style .gmnoprint button:not(#gp-gbar-inner *), .Oz5Rbb:hover:not(#gp-gbar-inner *), .yXg2De .gm-style .gmnoprint a:not(#gp-gbar-inner *), .tVRLD:not(#gp-gbar-inner *), .ruhjFe.NJLBac.fl:not(#gp-gbar-inner *), .SHUD0c:not(#gp-gbar-inner *), .Kp3Drd > a:not(#gp-gbar-inner *), .sVoGYe > a:not(#gp-gbar-inner *), .iuj2Xe:not(#gp-gbar-inner *), .cEgBUe:not(#gp-gbar-inner *), .ShWW9:not(#gp-gbar-inner *), .GS5rRd:not(#gp-gbar-inner *), .pe7FNb:not(#gp-gbar-inner *), .CTodrd:not(#gp-gbar-inner *), .yb2zA:not(#gp-gbar-inner *), .CzIFEe:not(#gp-gbar-inner *), .Maj6Tc:not(#gp-gbar-inner *), .lwjzfb:hover:not(#gp-gbar-inner *), .lwjzfb:visited:not(#gp-gbar-inner *), .lwjzfb:not(#gp-gbar-inner *), a.hciSgc:not(#gp-gbar-inner *), .kOOFrd:not(#gp-gbar-inner *), ._-o3:not(#gp-gbar-inner *), .xfQgXd:not(#gp-gbar-inner *), .adnFRd:not(#gp-gbar-inner *), .FE52Uc:not(#gp-gbar-inner *), .vFhVge:not(#gp-gbar-inner *), .PuaHbe > a:not(#gp-gbar-inner *), .GHvYu:not(#gp-gbar-inner *), .REQcr:not(#gp-gbar-inner *), .NXHf6d:not(#gp-gbar-inner *), .zRK1Kd:not(#gp-gbar-inner *), .rbm24b:not(#gp-gbar-inner *), .CcLPwf:not(#gp-gbar-inner *), .Rj2Mlf:not(:disabled):not(#gp-gbar-inner *), .MtCSLb:not(#gp-gbar-inner *), .qTVDcf:not(#gp-gbar-inner *), .pymv4e:not(#gp-gbar-inner *), .sC9vyc:not(#gp-gbar-inner *), .cbr8Ee:not(#gp-gbar-inner *), .Kyr37c:not(#gp-gbar-inner *), .kVCdgb:not(#gp-gbar-inner *), .DEknwe:not(#gp-gbar-inner *), .RRYiY:not(#gp-gbar-inner *), .tEJZ0b:not(#gp-gbar-inner *), .aULzUe:not(#gp-gbar-inner *), .MgQdud:not(#gp-gbar-inner *), .BaegVc.hdtb-tl-sel:not(#gp-gbar-inner *), .wd8jLe:not(#gp-gbar-inner *), .lyflJc:not(#gp-gbar-inner *), .xCtCTc:not(#gp-gbar-inner *), .R51nZd:not(#gp-gbar-inner *), a.QzHcmc:not(#gp-gbar-inner *), .hA9Eqd a:not(#gp-gbar-inner *), .gUf0b.hP4iBf:not(#gp-gbar-inner *), .Y3B3se:not(#gp-gbar-inner *), .qGGAec:not(#gp-gbar-inner *), .igEHLd:not(#gp-gbar-inner *), .kno-ftr-src a:not(#gp-gbar-inner *), .HiKSMe:not(#gp-gbar-inner *), .DAWPKe:not(#gp-gbar-inner *), .kno-fv a > span:not(#gp-gbar-inner *), .xFAlBc:link:not(#gp-gbar-inner *), .Vx6Yo > .xXEKkb.wR7plc:not(#gp-gbar-inner *), .uEECvd:not(#gp-gbar-inner *), .MOw9od:not(#gp-gbar-inner *), .fVvrW:not(#gp-gbar-inner *), .x2KSic:not(#gp-gbar-inner *), .QlPmEd:not(#gp-gbar-inner *), .cUvZBb:not(#gp-gbar-inner *), .W0LCVe:not(#gp-gbar-inner *), .CeaZH:not(#gp-gbar-inner *), .n6c45b:not(#gp-gbar-inner *), .oAwKgb:not(#gp-gbar-inner *), .BNeawe.lRVwie:not(#gp-gbar-inner *), .g0F6u:not(#gp-gbar-inner *), [class*="__readable-syllables-highlighted"]:not(#gp-gbar-inner *), .POgoBd:not(#gp-gbar-inner *), .XkISS:not(#gp-gbar-inner *), .eD8tMd:not(#gp-gbar-inner *), .m5Qfy:not(#gp-gbar-inner *), .LRZwuc:not(#gp-gbar-inner *), .EIJn2:not(#gp-gbar-inner *), .lLuGYd:not(#gp-gbar-inner *), a.UDKYAf:not(#gp-gbar-inner *), .WMTAoe:not(#gp-gbar-inner *), .ntBZob:hover div:not(#gp-gbar-inner *), .R0r5R:not(#gp-gbar-inner *), .NRm5Dc > a:not(#gp-gbar-inner *), .IhMqnf:not(#gp-gbar-inner *), .JVy8Bc > a:not(#gp-gbar-inner *), a.xYe7r:not(#gp-gbar-inner *), .FoTFEb:not(#gp-gbar-inner *), .UAJW3:not(#gp-gbar-inner *), .gClAyb .mvXKaf:not(#gp-gbar-inner *), .Kq7ICe:not(#gp-gbar-inner *), .sB1Bee:not(#gp-gbar-inner *), .SB44yb:not(.kQ4LQ) .PfZ6H[aria-selected="true"]:not(#gp-gbar-inner *), .VYmIXe:not(#gp-gbar-inner *), .qNqJIe > a:not(#gp-gbar-inner *), #slim_appbar > div a:not(#gp-gbar-inner *), .FrlmTe:not(#gp-gbar-inner *), .wR8Ilf:not(#gp-gbar-inner *), .Er9Hse a:not(#gp-gbar-inner *), .UAXhpe:not(#gp-gbar-inner *), a.gQWhZ:not(#gp-gbar-inner *), .jAOkJc > .iNqyIf:not(#gp-gbar-inner *) {
+	color: #709dff !important;
 }
 
 .Ekm0eb.sh-ma-menu__selected-value {
@@ -3685,7 +3673,6 @@ i9Y9ib .nu4bVe, .U4r85c .nu4bVe {
 	background: #2C2C2C !important;
 	outline-offset: 0px !important;
 	border: 1px solid #4C4C4C !important;
-	border-radius: 0px !important;
 }
 
 .oLLmo {
@@ -3896,6 +3883,14 @@ textarea.gLFyf {
 	padding-top: 25px !important;
 }*/
 
+
+	.u8QPib:not(#gp-gbar-inner *),
+	.E3l00c:not(#gp-gbar-inner *),
+	.uU6vme.w4vvbd .DSiGkc:not(#gp-gbar-inner *),
+	.ZYDlu:not(#gp-gbar-inner *),
+	.rQ25tc:not(#gp-gbar-inner *) {
+		color: #ffffff !important;
+	}
 }
 
 @-moz-document regexp("https:\\/\\/(?:www\\.)?scholar\\.google\\.(?:com|(?:[a-z]{2})(?:\\.[a-z]{2})?).*") {
@@ -3904,8 +3899,8 @@ textarea.gLFyf {
 		background: #1C1C1C !important;
 	}
 
-	#gs_hdr, #gs_hdr_act_ab, .gs_hdr_act_am:hover, .gs_hdr_act_am:focus, #gs_ab, #gs_hdr_drw, .gs_md_li, .gs_in_cb.gs_md_li, .gs_md_li:link, .gs_md_li:visited, #gs_ftr, #maia-header, #maia-footer, #gs_md_s, .gs_md_hdr {
-		background: #161616 !important;
+	#gs_hdr:not(#gp-gbar-inner *), #gs_hdr_act_ab:not(#gp-gbar-inner *), .gs_hdr_act_am:hover:not(#gp-gbar-inner *), .gs_hdr_act_am:focus:not(#gp-gbar-inner *), #gs_ab:not(#gp-gbar-inner *), #gs_hdr_drw:not(#gp-gbar-inner *), .gs_md_li:not(#gp-gbar-inner *), .gs_in_cb.gs_md_li:not(#gp-gbar-inner *), .gs_md_li:link:not(#gp-gbar-inner *), .gs_md_li:visited:not(#gp-gbar-inner *), #gs_ftr:not(#gp-gbar-inner *), #maia-header:not(#gp-gbar-inner *), #maia-footer:not(#gp-gbar-inner *), #gs_md_s:not(#gp-gbar-inner *), .gs_md_hdr:not(#gp-gbar-inner *) {
+		background: #1C1C1C !important;
 	}
 
 	.gs_md_li:hover, .gs_md_li:focus, .gs_md_li:hover, .gs_md_li:focus, #gs_num-b, button:not([type="submit"]), .gs_md_d, .gs_md_ac li, .gsc_oic_cb, .gs_in_ib.gs_btn_half.gs_btn_lsb, .gsc_mp_table, .gs_btn_lsb, .gs_md_li::before, #gsc_a_trh, .gsc_rsb_aa:hover, .gsc_rsb_aa:active, .gs_erl_sd, #gsc_mlbl_table th, .gsc_mic_card, #gs_alert_scb {
@@ -3932,9 +3927,16 @@ textarea.gLFyf {
 		color: #CCC !important;
 	}
 
-	a:visited, .gs_rt a:visited, .gs_rt a:visited b {
+	a:visited:not(#gp-gbar-inner *){
 		color: #7C7C7C !important;
 	}
+	.gs_rt a:visited:not(#gp-gbar-inner *),
+	.gs_rt a:visited b:not(#gp-gbar-inner *),
+	.gs_rt2 a:visited:not(#gp-gbar-inner *),
+	.gs_rt2 a:visited b:not(#gp-gbar-inner *) {
+		color: #6da6ff !important;
+	}
+
 
 	.gs_or_svg {
 		stroke: #CCC !important;
@@ -3994,8 +3996,8 @@ textarea.gLFyf {
 
 @-moz-document regexp("https:\\/\\/(?:www\\.)?(?:docs\\.)?google\\.(?:com|(?:[a-z]{2})(?:\\.[a-z]{2})?).*") {
 	/*Spreadsheet*/
-	.Yalane {
-		background-color: #161616 !important;
+	.Yalane:not(#gp-gbar-inner *) {
+		background-color: #1C1C1C !important;
 	}
 	
 	.hA3Ymb, .VY1pEb, .docs-loading-screen-msg {
@@ -4007,8 +4009,8 @@ textarea.gLFyf {
 	}
 
 	& when (@darker_spreadsheet = sp_darker) {
-		.kix-page.kix-page-paginated, .kix-page-content-wrapper {
-			background-color: #161616 !important;
+		.kix-page.kix-page-paginated:not(#gp-gbar-inner *), .kix-page-content-wrapper:not(#gp-gbar-inner *) {
+			background-color: #1C1C1C !important;
 		}
 
 		.kix-tablerenderer-td[style*="rgb(0\, 0\, 0)"] {
@@ -4023,8 +4025,8 @@ textarea.gLFyf {
 			border-color: #CCC !important;
 		}
 
-		.header, ul.nav-tertiary, ul.nav-tertiary a, nav[data-nav-name="mobile"], #maia-footer-local, #maia-footer-global {
-			background-color: #161616 !important;
+		.header:not(#gp-gbar-inner *), ul.nav-tertiary:not(#gp-gbar-inner *), ul.nav-tertiary a:not(#gp-gbar-inner *), nav[data-nav-name="mobile"]:not(#gp-gbar-inner *), #maia-footer-local:not(#gp-gbar-inner *), #maia-footer-global:not(#gp-gbar-inner *) {
+			background-color: #1C1C1C !important;
 		}
 
 		.maia-locales > label > select, .headline-cta-section {
@@ -4086,12 +4088,12 @@ textarea.gLFyf {
 }
 @-moz-document regexp("https:\\/\\/(?:www\\.)?script\\.google\\.(?:com|(?:[a-z]{2}))(?:\\.[a-z]{2})?.*"), regexp("https:\\/\\/(?:www\\.)?google\\.(?:com|(?:[a-z]{2}))(?:\\.[a-z]{2})?\\/script\\/.*") {
 	/*Script*/
-	#docs-chrome, .status-bar, .h3yMzd, .SBFkwd, .monaco-editor, .monaco-editor-background, .monaco-editor .inputarea.ime-input, .CodeMirror, .cAmiad, .Oy560, .Uck9dc, .td5WLe, .N3bjuf, .ZBGfLd, .TlbHkc, .YQeNmf.TlbHkc, .YQeNmf, .XOJxwb, header[role="banner"][style*="background-color:rgba(255\,255\,255"] {
-		background-color: #161616 !important;
+	#docs-chrome:not(#gp-gbar-inner *), .status-bar:not(#gp-gbar-inner *), .h3yMzd:not(#gp-gbar-inner *), .SBFkwd:not(#gp-gbar-inner *), .monaco-editor:not(#gp-gbar-inner *), .monaco-editor-background:not(#gp-gbar-inner *), .monaco-editor .inputarea.ime-input:not(#gp-gbar-inner *), .CodeMirror:not(#gp-gbar-inner *), .cAmiad:not(#gp-gbar-inner *), .Oy560:not(#gp-gbar-inner *), .Uck9dc:not(#gp-gbar-inner *), .td5WLe:not(#gp-gbar-inner *), .N3bjuf:not(#gp-gbar-inner *), .ZBGfLd:not(#gp-gbar-inner *), .TlbHkc:not(#gp-gbar-inner *), .YQeNmf.TlbHkc:not(#gp-gbar-inner *), .YQeNmf:not(#gp-gbar-inner *), .XOJxwb:not(#gp-gbar-inner *), header[role="banner"][style*="background-color:rgba(255\,255\,255"]:not(#gp-gbar-inner *) {
+		background-color: #1C1C1C !important;
 	}
 
-	#maia-header {
-		background: #161616 !important;
+	#maia-header:not(#gp-gbar-inner *) {
+		background: #1C1C1C !important;
 	}
 
 	.FBElVb, #docs-toolbar-wrapper, .maestro-dialog, .maestro-dialog .dialogMiddle, .maestro-dialog .Caption, .glass-panel, .goog-modalpopup, .modal-dialog, .modal-dialog-title, .modal-dialog-content, .goog-modalpopup-bg, .modal-dialog-bg, .gwt-TextBox, .search-box, .jfk-tooltip, .CtOYUe, [role="search"][method="get"], .Y7MQLd, .z9lUof, .MGURAc, .ncFHed, .VfPpkd-fmcmS-yrriRe-OWXEXe-INsAgc .VfPpkd-fmcmS-wGMbrd, .cfWmIb.orScbe, .mmfb {
@@ -4249,8 +4251,8 @@ textarea.gLFyf {
 
 @-moz-document regexp("https:\\/\\/(?:www\\.)?translate\\.google\\.(?:com|(?:[a-z]{2})(?:\\.[a-z]{2})?).*"), regexp("https:\\/\\/(?:www\\.)?\\w+(-\\w+)*\\.translate\\.goog.*") {
 	/*Translate*/
-	::selection, .paper-drawer-panel-0 iron-selector.paper-drawer-panel > #drawer.paper-drawer-panel, #maia-header, #maia-footer-global, .ita-kd-dropdown-menu, .gb_wc, .gb_zc, .phrasebook-top-header, .phrasebook-container .nav-bar, body > div > div#gb > div, .h-c-header__bar, .h-c-footer, .b7B4sd, .j33Gae, .gYeeac, .ZbtVde, .jCAhz.C1N51c, \#gb[role="banner"][style*="background-color:rgba(255\,255\,255\,1"], .glue-header .glue-header__cta, .glue-header__tier, .glue-cookie-notification-bar, .ctwFHc.FwR7Pc, .GtL14d.FwR7Pc, .ngPqIc > div {
-		background-color: #161616 !important;
+	:not(#gp-gbar-inner *)::selection, .paper-drawer-panel-0 iron-selector.paper-drawer-panel > #drawer.paper-drawer-panel:not(#gp-gbar-inner *), #maia-header:not(#gp-gbar-inner *), #maia-footer-global:not(#gp-gbar-inner *), .ita-kd-dropdown-menu:not(#gp-gbar-inner *), .gb_wc:not(#gp-gbar-inner *), .gb_zc:not(#gp-gbar-inner *), .phrasebook-top-header:not(#gp-gbar-inner *), .phrasebook-container .nav-bar:not(#gp-gbar-inner *), body > div > div#gb > div:not(#gp-gbar-inner *), .h-c-header__bar:not(#gp-gbar-inner *), .h-c-footer:not(#gp-gbar-inner *), .b7B4sd:not(#gp-gbar-inner *), .j33Gae:not(#gp-gbar-inner *), .gYeeac:not(#gp-gbar-inner *), .ZbtVde:not(#gp-gbar-inner *), .jCAhz.C1N51c:not(#gp-gbar-inner *), \#gb[role="banner"][style*="background-color:rgba(255\,255\,255\,1"]:not(#gp-gbar-inner *), .glue-header .glue-header__cta:not(#gp-gbar-inner *), .glue-header__tier:not(#gp-gbar-inner *), .glue-cookie-notification-bar:not(#gp-gbar-inner *), .ctwFHc.FwR7Pc:not(#gp-gbar-inner *), .GtL14d.FwR7Pc:not(#gp-gbar-inner *), .ngPqIc > div:not(#gp-gbar-inner *) {
+		background-color: #1C1C1C !important;
 	}
 
 	.language-list-toolbar, #gt-appbar, header > div > div[style ^= "height"], .alt-menu, .submit.disabled, #speak-with-the-world, #your-choice, .goog-menu.round-trip-content, .language_list_section_header, .level-circle.community-badge, .goog-menuitem.goog-option-selected, .main__common, .NWlwsb, [id ^="goog-gt-"], [id ^= goog-gt-] div:nth-of-type(3), .U8K5nb, .wQegqc:hover, #yDmH0d {
@@ -4437,8 +4439,8 @@ textarea.gLFyf {
 
 @-moz-document regexp("https:\\/\\/(?:www\\.)?takeout\\.google\\.(?:com|(?:[a-z]{2})(?:\\.[a-z]{2})?).*") {
 	/*Takeout*/
-	header > div[class^="gb"], .vOPZCd {
-		background-color: #161616 !important;
+	header > div[class^="gb"]:not(#gp-gbar-inner *), .vOPZCd:not(#gp-gbar-inner *) {
+		background-color: #1C1C1C !important;
 	}
 
 	.ROuVee, .I7OXgf {
@@ -4475,8 +4477,8 @@ textarea.gLFyf {
 
 @-moz-document regexp("https:\\/\\/(?:www\\.)?trends\\.google\\.(?:com|(?:[a-z]{2})(?:\\.[a-z]{2})?)\\/(?:trending|trends|home)(?:\\/)?.*") {
 	/*Trends*/
-	md-sidenav.md-default-theme, md-sidenav, md-sidenav.md-default-theme md-content, md-sidenav md-content, .explore-header.tremolo-theme .header-topbar:not(.toolbar-shadow):not(.home-page-shadow), .trending-feed-page-wrapper.tremolo-theme .trending-feed-header .header-topbar, .trending-feed-page-wrapper.tremolo-theme .trending-feed-tabs, .header-wrapper.tremolo-theme .header-topbar, [aria-label="navigational drawer"], .trending-searches-footer, header[role="banner"][style*="background-color:rgba(255\,255\,255"] {
-		background-color: #161616 !important;
+	md-sidenav.md-default-theme:not(#gp-gbar-inner *), md-sidenav:not(#gp-gbar-inner *), md-sidenav.md-default-theme md-content:not(#gp-gbar-inner *), md-sidenav md-content:not(#gp-gbar-inner *), .explore-header.tremolo-theme .header-topbar:not(.toolbar-shadow):not(.home-page-shadow):not(#gp-gbar-inner *), .trending-feed-page-wrapper.tremolo-theme .trending-feed-header .header-topbar:not(#gp-gbar-inner *), .trending-feed-page-wrapper.tremolo-theme .trending-feed-tabs:not(#gp-gbar-inner *), .header-wrapper.tremolo-theme .header-topbar:not(#gp-gbar-inner *), [aria-label="navigational drawer"]:not(#gp-gbar-inner *), .trending-searches-footer:not(#gp-gbar-inner *), header[role="banner"][style*="background-color:rgba(255\,255\,255"]:not(#gp-gbar-inner *) {
+		background-color: #1C1C1C !important;
 	}
 
 	.explore-header ng-transclude, .fe-side-nav-bar .fe-sidenav-list-group md-item:hover md-item-content, .embed-dialog-wrapper .preview-wrapper, .embed-dialog-wrapper md-tabs, .explore-header.tremolo-theme .explorepage-content-header .compare-pickers-wrapper .compare-pickers, .header-background.opacity-mask, .cS5Hrb, .jlxk0d {
@@ -4609,8 +4611,8 @@ textarea.gLFyf {
 @-moz-document regexp("https:\\/\\/(?:www\\.)?(mail|workspace)\\.google\\.com.*"), regexp("https:\\/\\/(?:www\\.)?docs\\.google\\.com\\/(?:picker|document).*"), regexp("https:\\/\\/(?:www\\.)?google\\.(?:com|(?:[a-z]{2})(?:\\.[a-z]{2})?)\\/(intl\\/[a-z]{2}\\/)?gmail\\/about\\/.*") {
 	/*GMail*/
 
-.TemplateHeader_header, .VF {
-	background-color: #161616 !important;
+.TemplateHeader_header:not(#gp-gbar-inner *), .VF:not(#gp-gbar-inner *) {
+	background-color: #1C1C1C !important;
 }
 
 .TemplateBackgroundContainer_grey, .glue-cookie-notification-bar {
@@ -5082,14 +5084,14 @@ filter: invert(92%) hue-rotate(180deg) saturate(100%) !important;
 		background-attachment: fixed !important;
 	}
 	
-	#searchform.CvDJxb.big:not(.minidiv) {
+	#searchform.CvDJxb.big:not(.minidiv):not(#gp-gbar-inner *) {
 		margin-top: 0px !important;
-		background: #161616 !important;
+		background-color: @backgroundGlobalColor !important;
 		height: 74px !important;
 	}
 
-	#searchform.CvDJxb.big.minidiv {
-		background: #161616 !important;
+	#searchform.CvDJxb.big.minidiv:not(#gp-gbar-inner *) {
+		background-color: @backgroundGlobalColor !important;
 		height: 55px !important;
 	}
 
@@ -5102,8 +5104,8 @@ filter: invert(92%) hue-rotate(180deg) saturate(100%) !important;
 	}
 
 	/*@css {*/
-		div[aria-label][aria-hidden="false"][img-loaded], a[href^="/?authuser="]:hover, a[href*="brandaccounts?authuser"]:hover, a[href^="/settings/storage?authuser"]:hover, a[href^="?authuser"]:hover, div[aria-label] > ul[class^="gb_"]:not([aria-dropeffect="move"]), .minidiv .sfbg, input:not(.goog-toolbar-combo-button-input).jfk-textinput:not(.docs-charts-editor-material-combo-box-input):not(.place-search-input), .gb_T:hover .gb_Z, .gb_0[href]:hover.gb_z.gb_U > .gb_C, .gs_md_d, .vk-box, [class^="gb_"] > a[href ^= "/document/u/0/"], ul[aria-dropeffect="move"], .jZWadf, .qcTKEe, #kO001e, .FtRlBe, :not(#viewport) > #searchform > div > .sfbg, .OvJdSb, .MUxCJc, header > div > div[role="navigation"], .s8GCU, .Pvpvv, a[class^="gb_"][href^="https://accounts.google.com/AddSession"], div[class^="gb_"][aria-label][aria-hidden] > div[class^="gb_"] > div[class^="gb_"] > .gb_jb, div[style $= ";background:#FFF;"], [role="banner"][style*="background-color: rgb(255\, 255\, 255"], .gb_i .gb_hb, .p2Ux4d, [key="feedback-panel-container"] header, [key="feedback-panel-container"] footer, .bTLhlf, .N2ncR, .y5Iqsb, .d2yxTb, .f6F9Be, .LVal7b, .LX3sZb div > [class*="gb_"][style="background:#FFF;"], .ziuVxb, [class*="gb_"][style="background:#e9eef6;"], [class*="gb_"][style="background:#FFF;"], #credentials-picker-container > div, .EHzcec /* #yDmH0d*/, .UFjXSc > .Lvwayc, .EIlDfe.LcUz9d:not(.tQj5Y.ghyPEc.IqBfM.ecJEib.EWZcud):not([style="touch-action: none;"]), .EE6QGf, .Sikpge, .WjBoXb, .yLgUuc > [jsshadow] button > span, .hcfe > header, .gaiabar > header#gb, gm-coplanar-drawer > div, .DZ13He, .CvDJxb, .xrOgrb, .xRtCGb, .pGxpHc > header#gb, .O3yKUb, .g55egf.xQQEXb, .gb_Sa[role="dialog"], header > [class^="gb_"] > div > [class^="gb_"][role="dialog"][aria-modal="true"] {
-			background-color: #161616 !important;
+		div[aria-label][aria-hidden="false"][img-loaded]:not(#gp-gbar-inner *), a[href^="/?authuser="]:hover:not(#gp-gbar-inner *), a[href*="brandaccounts?authuser"]:hover:not(#gp-gbar-inner *), a[href^="/settings/storage?authuser"]:hover:not(#gp-gbar-inner *), a[href^="?authuser"]:hover:not(#gp-gbar-inner *), div[aria-label] > ul[class^="gb_"]:not([aria-dropeffect="move"]):not(#gp-gbar-inner *), .minidiv .sfbg:not(#gp-gbar-inner *), input:not(.goog-toolbar-combo-button-input).jfk-textinput:not(.docs-charts-editor-material-combo-box-input):not(.place-search-input):not(#gp-gbar-inner *), .gb_T:hover .gb_Z:not(#gp-gbar-inner *), .gb_0[href]:hover.gb_z.gb_U > .gb_C:not(#gp-gbar-inner *), .gs_md_d:not(#gp-gbar-inner *), .vk-box:not(#gp-gbar-inner *), [class^="gb_"] > a[href ^= "/document/u/0/"]:not(#gp-gbar-inner *), ul[aria-dropeffect="move"]:not(#gp-gbar-inner *), .jZWadf:not(#gp-gbar-inner *), .qcTKEe:not(#gp-gbar-inner *), #kO001e:not(#gp-gbar-inner *), .FtRlBe:not(#gp-gbar-inner *), :not(#viewport) > #searchform > div > .sfbg:not(#gp-gbar-inner *), .OvJdSb:not(#gp-gbar-inner *), .MUxCJc:not(#gp-gbar-inner *), header > div > div[role="navigation"]:not(#gp-gbar-inner *), .s8GCU:not(#gp-gbar-inner *), .Pvpvv:not(#gp-gbar-inner *), a[class^="gb_"][href^="https://accounts.google.com/AddSession"]:not(#gp-gbar-inner *), div[class^="gb_"][aria-label][aria-hidden] > div[class^="gb_"] > div[class^="gb_"] > .gb_jb:not(#gp-gbar-inner *), div[style $= ";background:#FFF;"]:not(#gp-gbar-inner *), [role="banner"][style*="background-color: rgb(255\, 255\, 255"]:not(#gp-gbar-inner *), .gb_i .gb_hb:not(#gp-gbar-inner *), .p2Ux4d:not(#gp-gbar-inner *), [key="feedback-panel-container"] header:not(#gp-gbar-inner *), [key="feedback-panel-container"] footer:not(#gp-gbar-inner *), .bTLhlf:not(#gp-gbar-inner *), .N2ncR:not(#gp-gbar-inner *), .y5Iqsb:not(#gp-gbar-inner *), .d2yxTb:not(#gp-gbar-inner *), .f6F9Be:not(#gp-gbar-inner *), .LVal7b:not(#gp-gbar-inner *), .LX3sZb div > [class*="gb_"][style="background:#FFF;"]:not(#gp-gbar-inner *), .ziuVxb:not(#gp-gbar-inner *), [class*="gb_"][style="background:#e9eef6;"]:not(#gp-gbar-inner *), [class*="gb_"][style="background:#FFF;"]:not(#gp-gbar-inner *), #credentials-picker-container > div:not(#gp-gbar-inner *), .EHzcec /* #yDmH0d*/:not(#gp-gbar-inner *), .UFjXSc > .Lvwayc:not(#gp-gbar-inner *), .EIlDfe.LcUz9d:not(.tQj5Y.ghyPEc.IqBfM.ecJEib.EWZcud):not([style="touch-action: none;"]):not(#gp-gbar-inner *), .EE6QGf:not(#gp-gbar-inner *), .Sikpge:not(#gp-gbar-inner *), .WjBoXb:not(#gp-gbar-inner *), .yLgUuc > [jsshadow] button > span:not(#gp-gbar-inner *), .hcfe > header:not(#gp-gbar-inner *), .gaiabar > header#gb:not(#gp-gbar-inner *), gm-coplanar-drawer > div:not(#gp-gbar-inner *), .DZ13He:not(#gp-gbar-inner *), .CvDJxb:not(#gp-gbar-inner *), .xRtCGb:not(#gp-gbar-inner *), .pGxpHc > header#gb:not(#gp-gbar-inner *), .O3yKUb:not(#gp-gbar-inner *), .g55egf.xQQEXb:not(#gp-gbar-inner *), .gb_Sa[role="dialog"]:not(#gp-gbar-inner *), header > [class^="gb_"] > div > [class^="gb_"][role="dialog"][aria-modal="true"]:not(#gp-gbar-inner *) {
+			background-color: #1C1C1C !important;
 		}
 	/*}*/
 
@@ -5222,5 +5224,39 @@ filter: invert(92%) hue-rotate(180deg) saturate(100%) !important;
 
 	.vk-cap.vk-sf-b, .vk-t-btn, a[class^="gb_"][title][aria-expanded][role="button"][href*="about/products?tab="]:not([guidedhelpid]), .dbXO9, .ZeafDf {
 		filter: invert(100%) !important;
+	}
+
+	.xrOgrb:not(#gp-gbar-inner *) {
+		background-color: #1C1C1C !important;
+	}
+
+	#searchform.CvDJxb.big:not(.minidiv):not(#gp-gbar-inner *),
+	#searchform.CvDJxb.big.minidiv:not(#gp-gbar-inner *),
+	#searchform .sfbg:not(#gp-gbar-inner *),
+	#searchform.CvDJxb.big:not(.minidiv) .sfbg:not(#gp-gbar-inner *),
+	#searchform.CvDJxb.big.minidiv .sfbg:not(#gp-gbar-inner *),
+	.minidiv .sfbg:not(#gp-gbar-inner *),
+	#gb:not(#gp-gbar-inner *),
+	#gb[role="banner"]:not(#gp-gbar-inner *),
+	header#gb:not(#gp-gbar-inner *) {
+		background-color: @backgroundGlobalColor !important;
+	}
+}
+
+
+@-moz-document regexp("^https?://(?:[a-z0-9-]+\\.)*google\\.[a-z]{2,}(?:\\.[a-z]{2,})?(/|$)") {
+	@media (prefers-color-scheme: dark) {
+		html {
+			background-color: #000000ff;
+			color-scheme: dark !important;
+		}
+	}
+	:root {
+		--bbQxAb: #ffffff !important;
+		--YLNNHc: #ffffff !important;
+		--jINu6c: #ffffff !important;
+	}
+	.ZLzG0d:not(#gp-gbar-inner *) {
+		color: #ffffff !important;
 	}
 }
