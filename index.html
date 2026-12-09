@@ -9101,6 +9101,19 @@ body:has(.info-modal-backdrop.show) .tv90-pop {
   display: none;
 }
 
+/* Give the TV-mode entry menu a larger footprint and use its lower space. */
+.tv90-pop:has([data-k="modotv"]):not([hidden]) {
+  width: min(400px, calc(100vw - 28px));
+  min-height: 250px;
+  display: flex;
+  flex-direction: column;
+}
+
+.tv90-pop:has([data-k="modotv"]):not([hidden]) [data-k="modotv"] {
+  min-height: 52px;
+  margin-top: auto;
+}
+
 .tv90-pop.right {
   left: auto;
   right: 14px;
@@ -17585,11 +17598,14 @@ function umModel(scr) {
       };
     case 'geral': {
       const t = [];
-      if (tvl && S.formato() !== null) t.push(T('cfg-formato', 'crop', 'Formato da tela', 'Bordas pretas ou tela preta? Troque aqui', {
+      // Keep both settings and their action handlers; hide only their menu entries.
+      const SHOW_CFG_FORMATO_MENU_ITEM = false;
+      const SHOW_CFG_SALVAMODO_MENU_ITEM = false;
+      if (SHOW_CFG_FORMATO_MENU_ITEM && tvl && S.formato() !== null) t.push(T('cfg-formato', 'crop', 'Formato da tela', 'Bordas pretas ou tela preta? Troque aqui', {
         rk: 'txt',
         right: FMT_NOMES[S.formato()] || 'Original'
       }));
-      else if (!cast && !document.body.classList.contains('sala-tv') && !document.body.classList.contains('tv90-app')) t.push(T('cfg-formato', 'crop', 'Formato da tela', '', {
+      else if (SHOW_CFG_FORMATO_MENU_ITEM && !cast && !document.body.classList.contains('sala-tv') && !document.body.classList.contains('tv90-app')) t.push(T('cfg-formato', 'crop', 'Formato da tela', '', {
         rk: 'txt',
         right: FMT_NOMES[fmtGet()]
       }));
@@ -17615,7 +17631,7 @@ function umModel(scr) {
           right: corTextoBranco() ? 'BRANCO' : 'VERDE'
         }));
       }
-      {
+      if (SHOW_CFG_SALVAMODO_MENU_ITEM) {
         const sm = salvaModoOn();
         t.push(T('cfg-salvamodo', 'tv', 'Salvar modo', 'A TV volta no modo em que você parou', {
           rk: 'tog',
@@ -24729,6 +24745,17 @@ function salaInit(options) {
     }
   };
   document.body.classList.add('sala-mode');
+  const fShortcutLabel = document.querySelector('#modalShortcuts li[data-action="fullscreen"] span');
+  if (fShortcutLabel) fShortcutLabel.textContent = 'Sair do modo TV';
+  const fHelpItem = document.querySelector('#modalHow .how-keys li');
+  if (fHelpItem) {
+    const fHelpLabel = fHelpItem.querySelector('b');
+    const fHelpDescription = fHelpItem.querySelector('span');
+    if (fHelpLabel && fHelpLabel.lastChild && fHelpLabel.lastChild.nodeType === 3) {
+      fHelpLabel.lastChild.nodeValue = ' Sair do modo TV';
+    }
+    if (fHelpDescription) fHelpDescription.textContent = 'encerra o modo TV, sai da tela cheia e retorna à tela anterior';
+  }
   ls.set('canal90_fs_tutorial_seen', '1');
   const CAST = (function() {
     try {
@@ -26610,6 +26637,13 @@ function salaInit(options) {
       if (!['Shift', 'Control', 'Alt', 'Meta', 'AudioVolumeUp', 'AudioVolumeDown', 'AudioVolumeMute', 'VolumeUp', 'VolumeDown'].includes(e.key)) startIntro();
       return;
     }
+    const keyTarget = e.target;
+    const editingText = !!(keyTarget && (keyTarget.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(keyTarget.tagName || '')));
+    if (!editingText && (e.key === 'f' || e.key === 'F')) {
+      eat(e);
+      if (!e.repeat && typeof window.TV90_exitSalaMode === 'function') window.TV90_exitSalaMode();
+      return;
+    }
     if (!APP && e.key !== 'Escape' && !e.repeat) requestRealFs();
     if (okTip.classList.contains('show') && isOk(e)) hideOkTip();
 
@@ -26692,11 +26726,6 @@ function salaInit(options) {
       if (powered && !e.repeat) {
         showChannelOsd(2500);
       }
-      return;
-    }
-    if (e.key === 'f' || e.key === 'F') {
-      eat(e);
-      window.salaSetVisual(visual === 'sala' ? 'cheia' : 'sala');
       return;
     }
   }, true);
@@ -27346,6 +27375,7 @@ if (SALA_MODE) salaInit();
 // in this document; it never rebuilds the library or resets the broadcast state.
 window.TV90_enterSalaMode = function() {
   if (salaModeInitialized) return false;
+  window.__TV90_SALA_RETURN_URL = window.location.href;
   SALA_MODE = true;
   try {
     return salaInit({ betterfulltvtransition: true }) === true;
@@ -27353,6 +27383,51 @@ window.TV90_enterSalaMode = function() {
     console.error('[TV 90] Não foi possível ativar o modo TV sem recarregar:', error);
     return false;
   }
+};
+
+window.TV90_exitSalaMode = function() {
+  let returnUrl = window.__TV90_SALA_RETURN_URL || '';
+  if (!returnUrl) {
+    const u = new URL(window.location.href);
+    u.searchParams.delete('sala');
+    u.searchParams.delete('cast');
+    if (u.searchParams.get('modo') === 'tv') u.searchParams.delete('modo');
+    if (/\/cast\/index\.html$/i.test(u.pathname)) {
+      u.pathname = u.pathname.replace(/\/cast\/index\.html$/i, '/index.html');
+    } else if (/\/cast\/?$/i.test(u.pathname)) {
+      u.pathname = u.pathname.replace(/\/cast\/?$/i, '/');
+    }
+    returnUrl = u.href;
+  }
+
+  const docs = [];
+  const addDocument = (win) => {
+    try {
+      const d = win && win.document;
+      if (d && !docs.includes(d)) docs.push(d);
+    } catch (e) {}
+  };
+  addDocument(window);
+  addDocument(window.parent);
+  addDocument(window.top);
+
+  const pending = [];
+  docs.forEach((d) => {
+    const active = d.fullscreenElement || d.webkitFullscreenElement || d.msFullscreenElement;
+    const exit = d.exitFullscreen || d.webkitExitFullscreen || d.msExitFullscreen;
+    if (!active || typeof exit !== 'function') return;
+    try {
+      const result = exit.call(d);
+      if (result && typeof result.then === 'function') pending.push(result.catch(() => {}));
+    } catch (e) {}
+  });
+
+  const leave = () => window.location.replace(returnUrl);
+  if (!pending.length) {
+    leave();
+    return;
+  }
+  Promise.all(pending).then(leave, leave);
 };
 
 (function tv90Stats() {
