@@ -17462,6 +17462,7 @@ function umModel(scr) {
     cast = !!(S && S.CAST),
     tvl = !!(S && S.TVLEVE),
     chromecast = cast && !tvl;
+  const hideSettings = window.TV90_EXPORT_HIDE_SETTINGS === true;
   const touch = typeof isTouchDeviceGlobal === 'function' && isTouchDeviceGlobal();
   const muted = typeof isMuted !== 'undefined' && isMuted;
   const clockOn = S ? !!S.clockOn() : !!clockVisible;
@@ -17485,8 +17486,8 @@ function umModel(scr) {
       const t = [T('modos', 'modes', 'Modos', 'Escolha o modo de funcionamento da sua TV')];
       if (!cast) t.push(T('jogos', 'games', 'Jogos', 'Que tal uma jogatina?'));
       t.push(T('funcoes', 'funcs', 'Funções', 'Tela cheia, Relógio, Timer, Info...'));
-      if (!chromecast) t.push(T('config', 'picture', 'Imagem', 'Contraste, Brilho, Cor, Nitidez...'));
-      t.push(T('geral', 'gear', 'Config', 'Configurações gerais'));
+      if (!hideSettings && !chromecast) t.push(T('config', 'picture', 'Imagem', 'Contraste, Brilho, Cor, Nitidez...'));
+      if (!hideSettings) t.push(T('geral', 'gear', 'Config', 'Configurações gerais'));
       if (!cast) t.push(T('sair', 'exit', 'Sair', ''));
       return {
         title: 'MENU',
@@ -17830,6 +17831,11 @@ function renderUM() {
 }
 
 function renderMenu() {
+  // The export-only flag removes settings pages without deleting their runtime handlers.
+  if (window.TV90_EXPORT_HIDE_SETTINGS === true &&
+      ['config', 'geral', 'reset', 'reset-done', 'tvreset', 'servico'].includes(menuScreen)) {
+    menuScreen = 'root';
+  }
   menuEl.dataset.screen = menuScreen;
   const blocks = renderUM();
   menuEl.classList.toggle('um', !!blocks);
@@ -17849,9 +17855,9 @@ function renderMenu() {
         <div class="menu-item" data-action="funcoes">
           <span class="icon">${ICONS.funcoes}</span>FUNÇÕES
         </div>
-        <div class="menu-item" data-action="config">
+        ${window.TV90_EXPORT_HIDE_SETTINGS === true ? '' : `<div class="menu-item" data-action="config">
           <span class="icon">${ICONS.config}</span>CONFIGURAÇÕES
-        </div>
+        </div>`}
         <div class="menu-item" data-action="sair">
           <span class="icon">${ICONS.sair}</span>SAIR
         </div>
@@ -18020,6 +18026,17 @@ function attachMenuHandlers() {
 }
 
 function handleMenuAction(action) {
+  // Ignore settings actions in exported copies, including stale/direct menu events.
+  const exportSettingsAction = action === 'config' || action === 'geral' ||
+    ['reset', 'reset-done', 'tvreset', 'servico', 'reset-yes', 'tvreset-yes', 'sala-parear', 'sala-teclas'].includes(action) ||
+    (typeof action === 'string' && /^(?:config-|cfg-|reset-|tvreset-)/.test(action));
+  if (window.TV90_EXPORT_HIDE_SETTINGS === true && exportSettingsAction) {
+    if (menuOpen && menuScreen !== 'root') {
+      menuScreen = 'root';
+      renderMenu();
+    }
+    return;
+  }
   if (menuEl.classList.contains('um')) {
     const elA = Array.prototype.find.call(menuEl.querySelectorAll('.menu-item'), (x) => x.dataset.action === action);
     if (elA && elA.classList.contains('menu-disabled')) return;
@@ -27711,6 +27728,10 @@ document.addEventListener('click', function(e) {
       t.remove();
     }
   };
+  // Internal export switch: true removes settings access from downloaded HTML only.
+  // The hosted page and its settings remain unchanged.
+  const TV90_DOWNLOAD_HIDE_SETTINGS = true;
+
   async function downloadStandaloneSite(button) {
     if (!button || button.disabled) return;
     const labels = Array.from(button.querySelectorAll('span'));
@@ -27758,6 +27779,12 @@ document.addEventListener('click', function(e) {
         html = html.replace(/<head\b[^>]*>/i, (head) => head + '\n' + baseTag);
       } else {
         throw new Error('Não encontrei a seção <head> no HTML original.');
+      }
+
+      if (TV90_DOWNLOAD_HIDE_SETTINGS) {
+        // This flag is injected before the page scripts so both menu renderers can read it.
+        const exportSettingsTag = '<script>window.TV90_EXPORT_HIDE_SETTINGS = true;<\\/script>';
+        html = html.replace(/(<head\\b[^>]*>)/i, '$1\\n' + exportSettingsTag);
       }
 
       const blob = new Blob([html], {
