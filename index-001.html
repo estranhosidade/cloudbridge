@@ -9408,15 +9408,14 @@ body.sala-mode .menu-reset-btn.focused::before {
 
   
 
-/* The General settings page has many two-line options. Keep each row at its
-   natural height instead of flex-shrinking it until its description collides
-   with the next row. The list scrolls only on smaller screens. */
+/* General settings: use more of the panel for larger, easier-to-hit rows.
+   Descriptions may wrap, while overflow stays inside the list on short screens. */
 #menuOverlay.um[data-screen="geral"] .um-list {
   justify-content: flex-start;
-  gap: min(.8cqh, .7cqw);
+  gap: min(1.2cqh, 1cqw);
   overflow-y: auto;
   overflow-x: hidden;
-  padding: .25cqh .4cqw;
+  padding: .45cqh .55cqw;
   box-sizing: border-box;
   overscroll-behavior: contain;
   scrollbar-width: thin;
@@ -9425,24 +9424,30 @@ body.sala-mode .menu-reset-btn.focused::before {
 
 #menuOverlay.um[data-screen="geral"] .um-row {
   flex: 0 0 auto;
-  min-height: clamp(28px, 6.8cqh, 52px);
-  padding: .58cqh 1.5cqw;
-  gap: 1.5cqw;
-  font-size: clamp(11px, min(2.65cqw, 3.25cqh), 32px);
-  line-height: 1.14;
+  min-height: clamp(40px, 9cqh, 74px);
+  padding: clamp(6px, .9cqh, 12px) 1.8cqw;
+  gap: 1.6cqw;
+  font-size: clamp(13px, min(3.55cqw, 4.45cqh), 42px);
+  line-height: 1.12;
 }
 
 #menuOverlay.um[data-screen="geral"] .um-row .lm-lbl {
   min-width: 0;
   line-height: 1.12;
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
 }
 
 #menuOverlay.um[data-screen="geral"] .um-row .lm-lbl small {
   display: block;
-  margin-top: .08em;
-  font-size: .62em;
-  line-height: 1.05;
+  margin-top: .14em;
+  font-size: .58em;
+  line-height: 1.15;
   letter-spacing: 0;
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
 }
 
 #menuOverlay.um[data-screen="geral"] .um-row .lm-right {
