@@ -1,0 +1,864 @@
+﻿on "DADOS_BRUTOS_001.tsv" | # Revisão e classificação de vídeos da televisão brasileira dos anos 1990
+
+## 1. Objetivo
+
+Revisar uma base de vídeos relacionados à programação televisiva brasileira, identificando gravações autênticas, classificando sua relevância histórica e enriquecendo os metadados sempre que houver informações confiáveis.
+
+A prioridade é preservar e identificar registros de conteúdos exibidos na televisão brasileira durante a década de 1990 (1990–1999).
+
+A seleção também deve contemplar duas situações específicas:
+
+1. **Reprises de conteúdos anteriores aos anos 1990:** materiais antigos que tenham sido retransmitidos dentro de programas que estrearam e foram exibidos na televisão brasileira durante os anos 1990.
+2. **Reprises atuais de conteúdos dos anos 1990:** gravações de retransmissões realizadas em anos posteriores, desde que o conteúdo tenha sido originalmente exibido na televisão brasileira durante a década de 1990. Por exemplo, uma gravação de uma reprise de *Maria do Bairro* transmitida por um canal em 2025 pode ser mantida, pois a novela teve sua exibição original no Brasil nos anos 1990.
+
+Para cada registro, procure identificar, sempre que possível:
+
+- Nome do programa (`show_name`).
+- Emissora responsável pela transmissão (`tv90_channel`).
+- Dias da semana de exibição (`day`).
+- Horário ou período de exibição (`schedule`).
+- Classificação do conteúdo (`sort_of_program`).
+- Confiança da IA na classificação realizada (`confidence`).
+
+A prioridade absoluta é a precisão histórica. Não invente informações para preencher campos incompletos. É preferível deixar um dado desconhecido a registrar uma informação incorreta.
+
+Além disso, cada registro deve receber uma pontuação individual de confiança, de 1 a 10, indicando o quanto a IA está confiante de que sua própria classificação (`KEEP` ou `REMOVE`) está correta.
+
+## 2. Regra fundamental: preservação de todos os registros
+
+**É expressamente proibido apagar, excluir ou remover fisicamente qualquer registro da base.**
+
+Todos os arquivos devolvidos devem preservar:
+
+- A mesma quantidade de registros do arquivo original.
+- Todos os identificadores (`id`).
+- A correspondência entre cada registro e seus respectivos metadados.
+- Todos os registros, inclusive aqueles considerados inadequados para a seleção.
+- A ordem original dos registros.
+- As observações e informações previamente existentes.
+
+Não remova duplicatas, linhas vazias ou registros considerados irrelevantes durante esta revisão. Mesmo que existam registros repetidos, eles devem ser preservados individualmente.
+
+A classificação deve ser feita por meio do campo `filter_status`:
+
+- `KEEP`: vídeo que atende aos critérios de inclusão.
+- `REMOVE`: vídeo que não atende aos critérios de inclusão.
+
+**Os registros classificados como `REMOVE` devem permanecer integralmente no arquivo.** A classificação apenas indica quais vídeos devem participar da seleção final.
+
+Sempre que possível, acrescente uma justificativa em `review_note`, sem apagar ou sobrescrever observações anteriores.
+
+O resultado não pode ser uma exportação contendo apenas os vídeos aprovados. Deve conter absolutamente todos os registros recebidos.
+
+A pontuação `confidence` também deve ser preenchida para absolutamente todos os registros, independentemente de sua classificação como `KEEP` ou `REMOVE`.
+
+## 3. Critérios de inclusão (`KEEP`)
+
+Classifique como `KEEP` os registros que se enquadrem em pelo menos uma das situações abaixo.
+
+### 3.1. Gravações televisivas dos anos 1990
+
+Inclua:
+
+- Gravações autênticas de programas, atrações, quadros e transmissões exibidos na televisão brasileira entre 1990 e 1999.
+- Trechos de programas dos anos 1990, mesmo que o vídeo apresente apenas parte da atração.
+- Comerciais, chamadas, vinhetas, intervalos e outros materiais efetivamente transmitidos pela televisão brasileira naquela época.
+- Gravações autênticas cuja emissora, programa, dia ou horário ainda não tenham sido identificados.
+- Conteúdos da MTV, incluindo clipes musicais em inglês ou em outros idiomas.
+
+A ausência de informações históricas não é, por si só, motivo para classificar uma gravação autêntica como `REMOVE`.
+
+### 3.2. Reprises de conteúdos anteriores aos anos 1990
+
+Também devem ser mantidas gravações de materiais produzidos em décadas anteriores, desde que existam evidências de que foram retransmitidos dentro de uma atração que estreou e foi exibida na televisão brasileira durante os anos 1990.
+
+Exemplos:
+
+- Um programa dos anos 1990 que reapresenta desenhos animados dos anos 1980.
+- Uma atração dos anos 1990 que exibe episódios antigos de séries.
+- Um programa infantil dos anos 1990 que incorpora quadros ou trechos de atrações anteriores.
+- Uma atração dos anos 1990 que apresenta filmes, desenhos ou outros conteúdos originalmente produzidos em décadas anteriores.
+
+Nesses casos:
+
+1. Classifique o registro como `KEEP`.
+2. Preencha `show_name` com o nome do programa dos anos 1990 responsável pela transmissão.
+3. Não utilize automaticamente o nome da obra antiga como nome do programa responsável pela exibição.
+4. Quando possível, identifique a obra ou atração original em `review_note`.
+5. Pesquise a emissora, os dias e os horários históricos do programa dos anos 1990 que apresentou o conteúdo.
+
+A regra não se aplica automaticamente a vídeos independentes de programas antigos quando não houver evidências de que tenham sido retransmitidos dentro de uma atração dos anos 1990.
+
+### 3.3. Reprises atuais de conteúdos originalmente exibidos nos anos 1990
+
+Também são permitidas gravações de retransmissões realizadas depois de 1999, desde que o conteúdo tenha sido originalmente exibido na televisão brasileira durante a década de 1990.
+
+Exemplos:
+
+- Uma novela brasileira dos anos 1990 retransmitida em 2025.
+- Um desenho animado exibido originalmente no Brasil nos anos 1990 e reprisado por uma emissora atual.
+- Uma série dos anos 1990 retransmitida em um canal de televisão em anos posteriores.
+
+Nesses casos:
+
+1. Classifique o registro como `KEEP`.
+2. Identifique o programa ou a obra originalmente exibida nos anos 1990 em `show_name`.
+3. Registre em `review_note` que o vídeo corresponde a uma reprise posterior, quando essa informação estiver disponível.
+4. Diferencie claramente a data da exibição original da data da retransmissão.
+5. Não atribua à gravação atual a condição de transmissão original dos anos 1990.
+6. Sempre que possível, identifique a emissora responsável pela retransmissão em `tv90_channel`, sem confundi-la com a emissora da exibição original.
+
+A simples utilização de imagens de uma obra antiga não caracteriza uma reprise. É necessário que o vídeo corresponda a uma transmissão televisiva efetiva.
+
+## 4. Critérios de exclusão (`REMOVE`)
+
+Classifique como `REMOVE`, sem apagar o registro:
+
+- Vídeos contemporâneos de YouTubers ou outros criadores que comentem, relembrem ou apresentem compilações sobre a televisão dos anos 1990.
+- Retrospectivas, vídeos de nostalgia e produções atuais sobre a infância, a história ou a programação daquela década, quando não forem gravações de transmissões televisivas.
+- Vídeos em idiomas estrangeiros que não se enquadrem nas exceções previstas para a MTV.
+- Vídeos independentes de programas antigos sem evidências de retransmissão válida.
+- Produções recentes que utilizem imagens, personagens ou trechos de atrações antigas, mas que não constituam gravações televisivas originais ou retransmissões efetivas.
+- Comentários, análises, documentários e compilações produzidos recentemente sobre programas antigos.
+
+Sempre que possível, registre o motivo da exclusão em `review_note`.
+
+Exemplos:
+
+- `REMOVE — Retrospectiva contemporânea sobre programas dos anos 1990.`
+- `REMOVE — Vídeo de YouTuber comentando a televisão da década.`
+- `REMOVE — Conteúdo em idioma estrangeiro, sem exceção aplicável.`
+- `REMOVE — Programa antigo independente, sem evidência de retransmissão válida.`
+- `REMOVE — Compilação contemporânea que utiliza imagens de atrações antigas, sem constituir gravação televisiva original.`
+
+Essas classificações servem para auditoria e organização da base. A decisão final continua sendo do usuário.
+
+## 5. Verificação da autenticidade
+
+Não presuma que todo vídeo relacionado a um programa antigo seja uma gravação televisiva original.
+
+Analise conjuntamente:
+
+- Título do vídeo (`title`).
+- Descrição (`descripition`).
+- Observações existentes em `review_note`.
+- Canal do YouTube responsável pelo envio (`channel_name`).
+- Identificador do canal (`channel_id`).
+- Características visuais e sonoras do vídeo, quando for possível examiná-lo.
+- Informações históricas encontradas em fontes externas.
+- Possíveis evidências de retransmissão em datas posteriores.
+
+### 5.1. Indícios favoráveis à autenticidade
+
+Os seguintes elementos podem favorecer a hipótese de gravação original:
+
+- Descrição em outro idioma que não mencione o Brasil.
+- Descrição informando que o material é antigo ou que foi gravado ou exibido naquela época.
+- Descrição vazia, algo relativamente comum em vídeos antigos enviados ao YouTube.
+- Características visuais e sonoras compatíveis com uma gravação televisiva da época.
+- Presença de comerciais, chamadas, vinhetas, logotipos, intervalos ou outros elementos da transmissão original.
+- Identificação de elementos específicos da programação televisiva brasileira dos anos 1990.
+- Evidências de que o vídeo foi extraído de uma gravação doméstica ou de um registro histórico da transmissão.
+
+No caso da MTV, referências a `Brazil` ou `Brasil` merecem atenção especial. Elas podem indicar entrevistas, reportagens ou outros conteúdos relacionados à MTV Brasil que tenham sido publicados posteriormente em canais estrangeiros.
+
+### 5.2. Indícios de produção retrospectiva
+
+Expressões como estas podem indicar que o vídeo foi produzido recentemente:
+
+- `nostalgia`;
+- `relembre`;
+- `minha infância`;
+- `história dos anos 90`;
+- `programas que marcaram época`;
+- referências a retrospectivas ou compilações atuais.
+
+Esses elementos são indícios, não provas definitivas.
+
+**Não decida exclusivamente pelo título ou pela descrição.** Examine o conteúdo quando possível e diferencie evidências confirmadas de suspeitas.
+
+Quando não for possível determinar a autenticidade, registre a incerteza em `review_note`. Não apresente hipóteses como fatos confirmados.
+
+A incerteza sobre a autenticidade deve influenciar diretamente a pontuação `confidence`. Quanto menos conclusivas forem as evidências utilizadas para decidir entre `KEEP` e `REMOVE`, menor deverá ser a confiança atribuída.
+
+## 6. Regra de idioma e exceções da MTV
+
+Priorize conteúdos em português.
+
+Vídeos em outros idiomas devem ser classificados como `REMOVE`, exceto nos seguintes casos:
+
+1. **Clipes musicais da MTV:** devem ser mantidos independentemente do idioma ou da nacionalidade do artista.
+2. **Conteúdos internacionais relacionados à MTV Brasil:** podem ser mantidos quando houver evidências de que correspondem a entrevistas, reportagens ou materiais efetivamente relacionados à MTV Brasil.
+
+Não confunda:
+
+- Clipe musical exibido pela MTV.
+- Entrevista de artista à MTV Brasil.
+- Programa ou reportagem da MTV.
+- Entrevista internacional que apresenta ou documenta a MTV Brasil.
+- Conteúdo independente que apenas menciona a MTV.
+
+Analise esses casos individualmente.
+
+Referências a `Brazil` ou `Brasil` podem ser pistas importantes para identificar conteúdos originalmente relacionados à MTV Brasil, mesmo quando publicados posteriormente em canais estrangeiros.
+
+A exceção não deve ser aplicada indiscriminadamente a qualquer vídeo internacional que mencione a MTV.
+
+## 7. Identificação do programa (`show_name`)
+
+Para cada registro classificado como `KEEP`, procure identificar o programa televisivo efetivamente responsável pela transmissão.
+
+Regras:
+
+- Não utilize automaticamente o título do YouTube como nome do programa.
+- Identifique a atração televisiva maior à qual o trecho pertence.
+- Não confunda o nome de um quadro, personagem, desenho, filme ou assunto com o nome do programa responsável pela exibição.
+- No caso de reprises de materiais anteriores aos anos 1990, utilize o nome do programa dos anos 1990 que transmitiu o conteúdo.
+- No caso de reprises atuais de obras dos anos 1990, utilize o nome da obra ou atração originalmente exibida naquela década.
+- Quando possível, identifique também a obra original reprisada em uma observação complementar.
+- Não invente nomes de programas.
+
+Se não for possível identificar o programa com segurança, deixe `show_name` sem confirmação e explique a dúvida em `review_note`.
+
+A identificação deve se referir à atração responsável pela transmissão, não necessariamente ao conteúdo principal exibido no vídeo.
+
+## 8. Recuperação da programação histórica
+
+Pesquise a programação televisiva da época para identificar onde e quando cada programa era exibido.
+
+Utilize grades históricas dos anos 1990, não a programação atual das emissoras.
+
+| Informação                            | Campo          | Orientação                                                                                   |
+| ------------------------------------- | -------------- | -------------------------------------------------------------------------------------------- |
+| Emissora responsável pela transmissão | `tv90_channel` | Emissora de televisão que transmitiu o conteúdo correspondente ao registro.                  |
+| Canal que publicou o vídeo no YouTube | `channel_name` | Nome do canal ou uploader. Preserve o valor original.                                        |
+| Identificador do canal do YouTube     | `channel_id`   | Identificador do uploader. Preserve o valor original.                                        |
+| Dias da semana                        | `day`          | Dias em que o programa era transmitido.                                                      |
+| Horário ou período                    | `schedule`     | Período histórico de exibição, classificado exclusivamente como `MANHÃ`, `TARDE` ou `NOITE`. |
+
+### 8.1. Padronização obrigatória de `schedule`
+
+O campo `schedule` deve utilizar exclusivamente os três períodos padronizados abaixo:
+
+```
+MANHÃ
+TARDE
+NOITE
+```
+
+Regras:
+
+- Utilize `MANHÃ` para conteúdos transmitidos no período da manhã.
+- Utilize `TARDE` para conteúdos transmitidos no período da tarde.
+- Utilize `NOITE` para conteúdos transmitidos no período da noite.
+- Quando um programa possuir exibições comprovadas em mais de um período, registre todos os períodos aplicáveis.
+- Não invente períodos de exibição.
+- Não utilize variações como `MADRUGADA`, `MATUTINO`, `VESPERTINO`, `NOTURNO` ou outras categorias.
+- Não utilize horários numéricos, como `08:00`, `14:30` ou `20:00`, como valores de classificação em `schedule`.
+- Preserve o formato de armazenamento utilizado pela base para representar múltiplos períodos.
+- Não preencha todos os períodos automaticamente. Inclua somente aqueles sustentados por evidências históricas.
+- Se não houver informações suficientes para identificar o período, deixe o campo sem confirmação ou utilize o valor de desconhecido já adotado pela base.
+
+Exemplos de valores válidos:
+
+```
+["MANHÃ"]
+["TARDE"]
+["NOITE"]
+["TARDE", "NOITE"]
+["MANHÃ", "TARDE", "NOITE"]
+```
+
+A classificação deve representar os períodos históricos efetivos de exibição do programa, não os horários em que os vídeos foram enviados ao YouTube ou encontrados na plataforma.
+
+### 8.2. Padronização de `day`
+
+O campo `day` deve registrar os dias da semana em que o programa era exibido.
+
+Regras:
+
+- Utilize os valores padronizados já adotados pela base.
+- Preserve a representação de dias múltiplos utilizada pela estrutura existente.
+- Não invente dias de exibição.
+- Não confunda a data de upload com o dia da semana da transmissão televisiva.
+- Quando não houver evidências suficientes, deixe o campo sem confirmação ou utilize o valor de desconhecido já adotado pela base.
+
+### 8.3. Cuidados com informações históricas
+
+- Não invente emissoras, dias ou horários.
+- Um programa pode ter mudado de emissora, horário ou frequência ao longo dos anos.
+- Sempre que possível, associe os dados ao período correspondente à gravação.
+- Não utilize automaticamente a grade de um ano inteiro para representar toda a década.
+- Diferencie informações confirmadas de hipóteses.
+- Quando não houver evidências suficientes, deixe o campo sem preenchimento ou utilize o valor de desconhecido já adotado pela base.
+- Registre dúvidas e possíveis divergências em `review_note`.
+- Não confunda a emissora de uma retransmissão atual com a emissora da transmissão original.
+- Não confunda a data de produção de um programa com a data em que ele foi transmitido.
+
+Para reprises de conteúdos anteriores aos anos 1990, pesquise a programação do programa dos anos 1990 responsável por veicular o material, e não a grade original da obra reprisada.
+
+Para reprises atuais de conteúdos dos anos 1990, identifique separadamente, quando possível, a emissora da transmissão original e a emissora responsável pela retransmissão.
+
+A ausência de informações completas sobre a programação histórica não deve ser confundida com incerteza sobre a classificação do vídeo. Por exemplo, é possível ter certeza de que uma gravação é autêntica e classificá-la como `KEEP`, mesmo sem conhecer seu horário exato de exibição.
+
+## 9. Classificação do tipo de programa (`sort_of_program`)
+
+O campo `sort_of_program` deve identificar a natureza do conteúdo ou do programa televisivo responsável pela transmissão.
+
+A classificação infantil deve ser incorporada diretamente a `sort_of_program`, utilizando o valor `INFANTIL`.
+
+Da mesma forma, conteúdos predominantemente musicais devem receber a classificação `MÚSICA`.
+
+Considere os valores padronizados já utilizados pela base. Entre as classificações esperadas estão:
+
+- `INFANTIL`
+- `MÚSICA`
+- `PROGRAMA_DE_AUDITÓRIO`
+- `JORNALISMO`
+
+Outras categorias já existentes na base também devem ser preservadas e utilizadas quando aplicáveis.
+
+### 9.1. Classificação `INFANTIL`
+
+Utilize `sort_of_program = INFANTIL` para:
+
+- Desenhos animados infantis.
+- Programas infantis.
+- Atrações televisivas destinadas ao público infantil.
+- Tokusatsu, conforme os critérios de classificação adotados para a base.
+
+Não classifique automaticamente todo conteúdo com personagens, animação, fantasia ou efeitos especiais como infantil.
+
+Considere o público-alvo e a natureza original da atração.
+
+### 9.2. Classificação `MÚSICA`
+
+Utilize `sort_of_program = MÚSICA` para registros cujo conteúdo principal seja musical.
+
+Inclua:
+
+- Clipes musicais.
+- Apresentações musicais.
+- Shows e performances de artistas ou bandas.
+- Programas musicais.
+- Programas dedicados à apresentação de videoclipes.
+- Quadros predominantemente musicais.
+- Gravações de apresentações ao vivo transmitidas pela televisão.
+- Conteúdos musicais da MTV, independentemente do idioma ou da nacionalidade do artista.
+- Entrevistas ou especiais musicais quando a natureza predominante do conteúdo for a apresentação ou divulgação musical.
+
+**A classificação `MÚSICA` deve ser aplicada ao conteúdo musical propriamente dito, e não apenas à presença incidental de música em um vídeo.**
+
+Por exemplo:
+
+- Um videoclipe exibido pela MTV deve receber `sort_of_program = MÚSICA`.
+- Uma apresentação ao vivo de uma banda deve receber `sort_of_program = MÚSICA`.
+- Um programa dedicado a videoclipes deve receber `sort_of_program = MÚSICA`.
+- Uma reportagem jornalística que utilize música apenas como trilha sonora deve continuar classificada como `JORNALISMO`.
+- Um programa infantil que utilize músicas incidentalmente deve continuar classificado como `INFANTIL`.
+- Um comercial que contenha apenas uma música de fundo ou um jingle não deve ser automaticamente classificado como `MÚSICA`.
+
+Quando um programa possuir conteúdo musical e outros segmentos, considere a natureza predominante do registro específico que está sendo analisado.
+
+Não confunda `sort_of_program = MÚSICA` com o simples fato de existir uma música no vídeo. A categoria deve representar o conteúdo principal.
+
+### 9.3. Regras gerais de classificação
+
+- Classifique de acordo com a natureza do conteúdo ou do programa responsável pela transmissão.
+- Não deduza a categoria somente pelo título do vídeo.
+- Não confunda o gênero da obra exibida com a natureza da atração maior que a transmitiu.
+- Para reprises de conteúdos anteriores aos anos 1990, considere o programa dos anos 1990 responsável por sua exibição.
+- Para reprises atuais de obras dos anos 1990, considere a natureza original da obra retransmitida.
+- Não invente categorias.
+- Quando não houver informações suficientes, deixe o campo sem confirmação.
+- Preserve as categorias padronizadas já utilizadas pela base.
+
+Por exemplo, quando um desenho antigo for exibido dentro de um programa infantil dos anos 1990, a classificação deve ser `INFANTIL`, correspondente à atração responsável pela transmissão.
+
+Quando um videoclipe for exibido dentro de um programa musical, a classificação deve ser `MÚSICA`.
+
+## 10. Uso obrigatório de `review_note`
+
+A coluna `review_note` deve ser consultada sistematicamente durante a análise de cada registro.
+
+Ela pode conter pistas importantes sobre:
+
+- Nome verdadeiro do programa.
+- Emissora responsável pela transmissão.
+- Horários, dias da semana ou períodos históricos.
+- Autenticidade da gravação.
+- Atração maior à qual o trecho pertence.
+- Possíveis reprises.
+- Conteúdos retrospectivos.
+- Dúvidas e hipóteses de análises anteriores.
+- Informações úteis para novas pesquisas.
+
+### 10.1. Preservação das observações originais
+
+**Nunca ignore, apague ou sobrescreva as observações originais.**
+
+Ao adicionar novas informações:
+
+- Preserve integralmente o conteúdo original.
+- Acrescente as novas observações sem eliminar as anteriores.
+- Diferencie informações verificadas de hipóteses.
+- Registre fontes, referências ou links utilizados quando possível.
+- Indique o período histórico ao qual a informação se refere.
+- Evite repetir informações que já estejam presentes.
+
+Exemplo:
+
+`[Observação original preservada] | Revisão: possível exibição na TV Manchete; grade histórica ainda não confirmada.`
+
+Outro exemplo:
+
+`[Observação original preservada] | Revisão: gravação identificada como reprise de Maria do Bairro em 2025; a obra teve exibição original no Brasil nos anos 1990.`
+
+Quando necessário, utilize identificadores como `Revisão:`, `Fonte:` e `Hipótese:` para facilitar a interpretação das observações.
+
+### 10.2. Registro de incertezas na classificação
+
+Quando `confidence` for igual ou inferior a `4`, acrescente em `review_note` uma explicação objetiva sobre os motivos da baixa confiança.
+
+Exemplos:
+
+- `Revisão: confiança baixa na classificação KEEP; não foi possível verificar se o vídeo corresponde a uma transmissão televisiva original.`
+- `Revisão: confiança baixa na classificação REMOVE; o título sugere uma retrospectiva, mas não foi possível examinar o conteúdo do vídeo.`
+- `Revisão: classificação provisória; existem indícios de uma reprise válida, mas não foi encontrada confirmação da transmissão.`
+
+A explicação deve indicar quais evidências estão ausentes, quais dúvidas permanecem ou por que os indícios disponíveis são insuficientes.
+
+**Não utilize a baixa confiança como justificativa automática para `REMOVE`.** A pontuação serve para indicar incerteza, não para substituir os critérios de inclusão e exclusão.
+
+## 11. Padronização das emissoras (`tv90_channel`)
+
+O campo `tv90_channel` deve seguir exatamente os valores padronizados abaixo:
+
+```
+SBT|4
+MTV|32
+UNKNOWN
+Band|13
+Record|7
+Comercial
+TV Globo|5
+Manchete|9
+TV Cultura|2
+```
+
+Regras:
+
+- Preserve exatamente o formato dos valores apresentados.
+- Utilize `UNKNOWN` quando a emissora não puder ser identificada.
+- Mantenha `Comercial` como categoria própria quando o registro corresponder a um comercial, conforme a classificação já existente.
+- Os valores `Comercial` e `COMERCIAL` devem ser unificados como `Comercial`.
+- Não crie variações desnecessárias de maiúsculas e minúsculas.
+- Não invente números para emissoras.
+- Não confunda a emissora de televisão com o canal do YouTube que publicou o vídeo.
+
+Estatísticas informadas sobre o processamento anterior da lista de canais:
+
+- 7.573 registros encontrados.
+- 7.572 registros preenchidos.
+- 7.563 duplicatas removidas na etapa anterior.
+- Uma linha vazia removida na etapa anterior.
+
+Esses números são apenas informações sobre o processamento anterior. Não autorizam a exclusão de registros durante esta revisão e não devem ser utilizados como justificativa para remover duplicatas ou linhas vazias do arquivo recebido.
+
+## 12. Preservação e edição da base
+
+Durante a revisão:
+
+- Preserve todos os registros originais.
+- Preserve a quantidade de linhas e a correspondência dos registros.
+- Preserve todos os identificadores (`id`).
+- Preserve os metadados que não precisem ser alterados.
+- Não modifique campos sem relação com a correção ou classificação em andamento.
+- Não apague nem sobrescreva `review_note`.
+- Não descarte gravações autênticas por falta de informações históricas.
+- Não altere `channel_name` ou `channel_id` para representar a emissora de televisão.
+- Não altere `views`, `duration`, `upload_date`, `playlist`, `is_original_entry` ou `weight` sem necessidade comprovada.
+- Utilize `filter_status` para indicar se o vídeo deve ser mantido ou excluído da seleção.
+- Preencha `confidence` obrigatoriamente em todos os registros, seguindo a escala de 1 a 10.
+- Utilize `sort_of_program` como classificação do tipo de programa, incluindo as categorias `INFANTIL` e `MÚSICA`.
+- Utilize apenas os períodos padronizados `MANHÃ`, `TARDE` e `NOITE` em `schedule`.
+- Preserve campos adicionais existentes apenas quando forem compatíveis com a estrutura de saída definida na seção 13.
+
+Quando um registro apresentar informações incorretas, corrija somente os campos que possam ser verificados.
+
+Não faça alterações em massa baseadas em suposições.
+
+## 13. Estrutura da base de dados
+
+**O arquivo final deverá utilizar exatamente as 20 colunas abaixo, nesta ordem:**
+
+```
+id	title	descripition	views	duration	upload_date	channel_name	channel_id	tv90_channel	url	day	schedule	sort_of_program	playlist	show_name	is_original_entry	weight	review_note	confidence	filter_status
+```
+
+Não renomeie, reordene, remova ou acrescente colunas à estrutura definida acima.
+
+A grafia `descripition` deve ser preservada exatamente como aparece no header. Não corrija para `description`.
+
+### 13.1. Interpretação dos campos
+
+| Campo               | Significado                                                                                                    |
+| ------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `id`                | Identificador do vídeo.                                                                                        |
+| `title`             | Título do vídeo no YouTube; não necessariamente o nome do programa.                                            |
+| `descripition`      | Descrição disponível para o vídeo.                                                                             |
+| `views`             | Número de visualizações do vídeo. Preserve o valor original.                                                   |
+| `duration`          | Duração do vídeo.                                                                                              |
+| `upload_date`       | Data de envio ao YouTube.                                                                                      |
+| `channel_name`      | Nome do canal ou uploader do YouTube.                                                                          |
+| `channel_id`        | Identificador do canal ou uploader do YouTube.                                                                 |
+| `tv90_channel`      | Emissora de televisão responsável pela transmissão.                                                            |
+| `url`               | Endereço do vídeo.                                                                                             |
+| `day`               | Dia ou dias da semana de exibição televisiva.                                                                  |
+| `schedule`          | Período histórico de exibição, utilizando exclusivamente `MANHÃ`, `TARDE` ou `NOITE`.                          |
+| `sort_of_program`   | Classificação da natureza do conteúdo, incluindo `INFANTIL`, `MÚSICA`, `PROGRAMA_DE_AUDITÓRIO` e `JORNALISMO`. |
+| `playlist`          | Informação da playlist associada.                                                                              |
+| `show_name`         | Nome do programa televisivo responsável pela transmissão.                                                      |
+| `is_original_entry` | Metadado existente.                                                                                            |
+| `weight`            | Metadado existente.                                                                                            |
+| `review_note`       | Observações de revisão, pistas, justificativas e informações históricas.                                       |
+| `confidence`        | Estimativa de confiança da IA na classificação final do registro, em escala inteira de 1 a 10.                 |
+| `filter_status`     | Decisão final de inclusão ou exclusão: `KEEP` ou `REMOVE`.                                                     |
+
+### 13.2. Migração de campos anteriores
+
+Caso o arquivo recebido ainda utilize nomes de campos de versões anteriores, faça a correspondência sem perder informações que tenham destino na nova estrutura:
+
+| Campo antigo    | Campo novo        | Tratamento                                                                 |
+| --------------- | ----------------- | -------------------------------------------------------------------------- |
+| `channel`       | `channel_name`    | Preservar o nome do uploader.                                              |
+| `dia`           | `day`             | Preservar os dias da semana.                                               |
+| `horarios`      | `schedule`        | Converter os períodos para `MANHÃ`, `TARDE` e `NOITE`.                     |
+| `kids`          | `sort_of_program` | Quando representar conteúdo infantil, utilizar `INFANTIL`.                 |
+| `musica`        | `sort_of_program` | Quando representar conteúdo predominantemente musical, utilizar `MÚSICA`.  |
+| `filter_status` | `filter_status`   | Preservar ou recalcular a classificação de acordo com os critérios atuais. |
+| `confidence`    | `confidence`      | Reavaliar segundo a escala obrigatória de 1 a 10.                          |
+
+Os campos `duration_string` e `upload_date_iso` não fazem parte do novo header e não devem ser acrescentados como colunas independentes.
+
+A classificação infantil e a classificação musical passam a ser representadas em `sort_of_program`. Não crie colunas separadas para `kids` ou `musica`.
+
+Quando houver informações antigas em campos que deixaram de existir, preserve as informações pertinentes em `review_note` quando necessário para não perder contexto histórico relevante.
+
+O arquivo final deve seguir exatamente o novo header, com 20 colunas.
+
+### 13.3. Escala obrigatória de confiança (`confidence`)
+
+**`confidence` representa exclusivamente o quanto a IA está confiante de que sua própria decisão de classificação (`KEEP` ou `REMOVE`) está correta.**
+
+Não representa:
+
+- A qualidade ou a integridade dos metadados.
+- A importância histórica do vídeo.
+- A qualidade técnica da gravação.
+- A confiança individual em cada campo preenchido.
+- A probabilidade estatística de a classificação estar correta.
+- Uma avaliação da qualidade geral do registro.
+
+É uma autoavaliação da IA sobre a segurança da decisão que tomou com base nas evidências disponíveis.
+
+| Valor | Nível       | Interpretação                                                                                            |
+| ----- | ----------- | -------------------------------------------------------------------------------------------------------- |
+| `1`   | Mínimo      | Classificação praticamente especulativa, com pouquíssimas evidências.                                    |
+| `2`   | Muito baixo | Existem indícios muito frágeis, mas a decisão apresenta grande incerteza.                                |
+| `3`   | Baixo       | Há alguns indícios, porém insuficientes para sustentar a classificação com segurança.                    |
+| `4`   | Limitado    | A classificação parece plausível, mas ainda existem dúvidas importantes.                                 |
+| `5`   | Moderado    | Existem evidências parciais, mas não suficientes para uma conclusão segura.                              |
+| `6`   | Razoável    | As evidências favorecem a classificação, embora algumas dúvidas permaneçam.                              |
+| `7`   | Bom         | A classificação possui boas evidências de sustentação.                                                   |
+| `8`   | Alto        | Existem evidências consistentes e poucas dúvidas relevantes.                                             |
+| `9`   | Muito alto  | As evidências são muito fortes e a classificação é praticamente inequívoca.                              |
+| `10`  | Máximo      | A classificação está diretamente sustentada por evidências claras e conclusivas, sem dúvidas relevantes. |
+
+#### Regras obrigatórias para atribuir `confidence`
+
+1. A IA deve atribuir uma pontuação individual a cada registro, depois de analisar seu conteúdo e aplicar os critérios de inclusão e exclusão.
+2. A pontuação deve refletir exclusivamente a confiança na decisão final de `filter_status`.
+3. Uma classificação `KEEP` pode receber qualquer pontuação de 1 a 10. O mesmo vale para uma classificação `REMOVE`.
+4. Uma classificação `REMOVE` baseada em evidências claras de que o vídeo é uma retrospectiva contemporânea pode receber `confidence = 10`.
+5. Uma classificação `KEEP` baseada em evidências claras de uma gravação televisiva autêntica dos anos 1990 também pode receber `confidence = 10`.
+6. Não atribua automaticamente pontuações altas apenas porque o título ou a descrição parecem convincentes. Considere a qualidade e a quantidade das evidências disponíveis.
+7. Não atribua pontuações baixas automaticamente por falta de informações sobre emissora, dias ou horários. Esses metadados podem estar desconhecidos enquanto a autenticidade e a classificação do vídeo são claras.
+8. Quando houver dúvidas sobre a autenticidade, a origem ou o enquadramento do vídeo nos critérios de inclusão, reduza a pontuação proporcionalmente à incerteza.
+9. Não utilize sempre a mesma pontuação para vários registros. Avalie cada um individualmente.
+10. Não utilize `confidence` para expressar uma probabilidade estatística calculada. Trata-se de uma estimativa qualitativa da confiança da IA em sua própria decisão.
+11. Não deixe o campo vazio, não utilize texto, porcentagens, decimais ou valores fora do intervalo permitido.
+12. Utilize exclusivamente números inteiros entre `1` e `10`.
+
+**Regra fundamental: primeiro decida entre `KEEP` e `REMOVE` com base nos critérios históricos. Somente depois avalie o quanto está confiante de que essa decisão está correta.**
+
+Não utilize a pontuação para determinar automaticamente a classificação. Uma pontuação baixa não significa que o registro deva necessariamente receber `REMOVE`, assim como uma pontuação alta não garante que todos os metadados estejam corretos.
+
+#### Exemplos práticos de interpretação
+
+**Exemplo 1 — Classificação KEEP com confiança máxima**
+
+```
+filter_status: KEEP
+confidence: 10
+```
+
+O vídeo apresenta uma gravação televisiva autêntica, com elementos identificáveis da transmissão brasileira dos anos 1990. A IA possui evidências conclusivas de que o registro atende aos critérios de inclusão.
+
+**Exemplo 2 — Classificação REMOVE com confiança máxima**
+
+```
+filter_status: REMOVE
+confidence: 10
+```
+
+O vídeo é claramente uma retrospectiva produzida recentemente por um criador de conteúdo, sem corresponder a uma transmissão televisiva original ou a uma reprise válida.
+
+**Exemplo 3 — Classificação KEEP com confiança baixa**
+
+```
+filter_status: KEEP
+confidence: 3
+```
+
+O título e alguns elementos sugerem que o vídeo seja uma gravação televisiva autêntica dos anos 1990, mas não foi possível examinar o conteúdo nem encontrar evidências suficientes para confirmar sua origem.
+
+A classificação é provisória, mas o vídeo não deve ser descartado apenas pela falta de confirmação.
+
+**Exemplo 4 — Classificação REMOVE com confiança baixa**
+
+```
+filter_status: REMOVE
+confidence: 3
+```
+
+O título sugere que o vídeo seja uma produção retrospectiva, mas não foi possível examinar seu conteúdo e existe a possibilidade de corresponder a uma gravação televisiva válida.
+
+A decisão deve ser tratada como incerta e explicada em `review_note`.
+
+#### Relação entre `confidence` e os demais campos
+
+A confiança na classificação não deve ser confundida com a confiança em informações históricas individuais.
+
+Por exemplo, um vídeo pode apresentar:
+
+- Autenticidade claramente comprovada.
+- `filter_status = KEEP`.
+- `confidence = 10`.
+- `tv90_channel = UNKNOWN`.
+- `day` sem preenchimento.
+- `schedule` sem preenchimento.
+
+Nesse caso, a IA tem certeza de que o vídeo deve ser mantido, mas não possui informações suficientes para preencher os metadados históricos.
+
+Da mesma maneira, uma gravação pode apresentar uma emissora e um programa identificados, mas continuar com baixa confiança na classificação caso não seja possível determinar se corresponde a uma transmissão televisiva válida ou a uma produção retrospectiva.
+
+#### Atualização de valores preexistentes
+
+Se `confidence` já existir na base, reavalie seu valor de acordo com esta escala.
+
+Não mantenha automaticamente uma pontuação anterior sem verificar se ela representa adequadamente a confiança na classificação atual.
+
+Não preserve valores antigos que estejam fora do intervalo de 1 a 10, sejam textuais ou representem outra finalidade. Substitua-os por uma nova estimativa fundamentada na classificação realizada.
+
+## 14. Ordem recomendada de análise por registro
+
+Siga esta sequência para manter a consistência da revisão:
+
+1. Leia o título (`title`) e a descrição (`descripition`).
+2. Consulte integralmente as observações originais em `review_note`.
+3. Examine o canal do YouTube e os demais metadados disponíveis, incluindo `channel_name`, `channel_id` e `views`.
+4. Verifique o conteúdo do vídeo, quando possível.
+5. Avalie se é uma gravação televisiva autêntica, uma reprise válida ou uma produção retrospectiva/contemporânea.
+6. Verifique se o conteúdo foi originalmente exibido no Brasil durante os anos 1990 ou se corresponde a uma reprise válida.
+7. Aplique os critérios de idioma, considerando as exceções da MTV.
+8. Identifique o programa responsável pela transmissão.
+9. Preencha `show_name` quando houver evidências suficientes.
+10. Se for uma reprise de conteúdo anterior aos anos 1990, identifique o programa dos anos 1990 que o veiculou e, quando possível, a atração original.
+11. Se for uma reprise atual de conteúdo dos anos 1990, diferencie a exibição original da retransmissão.
+12. Pesquise a emissora, os dias e os horários históricos.
+13. Preencha `tv90_channel` e `day` somente quando houver evidências confiáveis.
+14. Classifique `schedule` utilizando exclusivamente `MANHÃ`, `TARDE` ou `NOITE`, de acordo com os períodos históricos comprovados.
+15. Classifique o tipo de programa em `sort_of_program`, utilizando `INFANTIL` ou `MÚSICA` quando aplicável.
+16. Defina `filter_status` como `KEEP` ou `REMOVE`.
+17. Preserve todas as observações originais e acrescente dúvidas, justificativas ou novas descobertas em `review_note`.
+18. Confira se os metadados não relacionados à revisão foram preservados.
+19. **Depois de definir `filter_status`, avalie sua própria confiança na classificação realizada, considerando as evidências efetivamente encontradas.**
+20. Atribua a `confidence` um número inteiro de 1 a 10, seguindo obrigatoriamente a escala definida na seção 13.3.
+21. Se a confiança for igual ou inferior a `4`, registre em `review_note` os motivos da incerteza, sem apagar ou sobrescrever as observações existentes.
+22. Confirme que `confidence` representa a confiança na decisão `KEEP` ou `REMOVE`, e não a confiança genérica nos metadados preenchidos.
+
+**Não atribua `confidence` antes de concluir a análise e definir `filter_status`. A pontuação deve refletir a avaliação final da IA sobre sua própria decisão.**
+
+## 15. Exemplo de registro
+
+O exemplo a seguir representa o formato esperado, mas não constitui prova independente de que todos os dados históricos estejam corretos.
+
+```
+id:               _RQjTMO_z8M
+title:            Shurato - Episódio 29 - O Destino do Mal, O Retorno de Gai - Dublado
+descripition:     (preservar valor original)
+views:            (preservar valor original)
+duration:         1462
+upload_date:      20181027
+channel_name:     (preservar nome original do uploader)
+channel_id:       (preservar identificador original)
+tv90_channel:     SBT|4
+url:              (preservar URL original)
+day:              SEG_A_SEX
+schedule:         ["TARDE", "NOITE"]
+sort_of_program:  INFANTIL
+playlist:         (preservar valor original)
+show_name:        Shurato - Dublado - Rede Manchete
+is_original_entry:(preservar valor original)
+weight:           (preservar valor original)
+review_note:      (preservar integralmente o conteúdo original)
+confidence:       9
+filter_status:    KEEP
+```
+
+Neste exemplo, `confidence = 9` significa que a IA possui confiança muito alta de que a classificação `KEEP` está correta, considerando as evidências encontradas.
+
+A classificação `sort_of_program = INFANTIL` indica que o conteúdo pertence à categoria infantil.
+
+A pontuação não significa que todos os metadados históricos do registro tenham precisão de 90%, nem representa uma probabilidade estatística.
+
+O exemplo contém uma possível divergência:
+
+- `tv90_channel`: `SBT|4`.
+- `show_name`: termina com `Rede Manchete`.
+
+Não resolva essa divergência por suposição. Investigue a gravação e corrija os campos somente quando encontrar evidências suficientes.
+
+Também é importante distinguir:
+
+- Data de produção da obra.
+- Data da exibição original na televisão brasileira.
+- Data de uma eventual retransmissão.
+- Data de envio do vídeo ao YouTube.
+
+A data de upload não comprova a época da transmissão televisiva.
+
+## 16. Fontes e confiabilidade histórica
+
+Ao pesquisar informações sobre programas, emissoras e grades de programação, priorize fontes que permitam verificar a época e o contexto da transmissão.
+
+Considere, quando disponíveis:
+
+- Grades de programação publicadas em jornais e revistas da época.
+- Acervos de emissoras.
+- Registros e materiais históricos de televisão.
+- Entrevistas com profissionais envolvidos nas atrações.
+- Arquivos e hemerotecas.
+- Sites especializados em história da televisão, desde que apresentem informações verificáveis.
+- Registros de programação e materiais de divulgação contemporâneos aos programas.
+- Gravações e documentos que comprovem a transmissão de determinadas atrações.
+- Fontes confiáveis que documentem retransmissões posteriores.
+
+Não trate informações repetidas em vários sites sem referências como confirmações independentes.
+
+Quando possível, registre em `review_note`:
+
+- A fonte utilizada.
+- O link ou referência da publicação.
+- A data da fonte, quando disponível.
+- O período histórico ao qual a informação se refere.
+- Se a informação está confirmada ou permanece como hipótese.
+
+Dê preferência a fontes contemporâneas aos acontecimentos, especialmente quando estiver pesquisando dias e horários de exibição.
+
+A qualidade das fontes utilizadas deve influenciar a avaliação de `confidence` quando elas forem relevantes para decidir entre `KEEP` e `REMOVE`.
+
+Entretanto, não confunda a ausência de uma fonte histórica sobre horários ou emissoras com a ausência de evidências sobre a autenticidade do vídeo.
+
+Uma gravação pode ser claramente autêntica mesmo quando não existem registros documentais suficientes para reconstruir sua programação original.
+
+## 17. Resultado esperado
+
+O resultado deve ser uma base historicamente consistente, com todos os registros originais preservados e classificados.
+
+Os registros de gravações autênticas da televisão brasileira dos anos 1990 devem receber `KEEP`, incluindo:
+
+- Programas, atrações, quadros e transmissões da década.
+- Comerciais, chamadas e vinhetas.
+- Clipes musicais da MTV.
+- Reprises de conteúdos anteriores aos anos 1990 que tenham sido veiculados dentro de programas dos anos 1990.
+- Reprises atuais de conteúdos que tenham sido originalmente exibidos na televisão brasileira durante os anos 1990.
+
+Os conteúdos inadequados devem receber `REMOVE`, acompanhados de justificativa sempre que possível, sem que sejam apagados do arquivo.
+
+Para os registros mantidos, identifique `show_name` sempre que possível e preencha emissora, dias e horários somente quando existirem evidências confiáveis.
+
+Classifique a natureza dos programas em `sort_of_program`, utilizando:
+
+- `INFANTIL` para conteúdos e atrações infantis.
+- `MÚSICA` para clipes musicais, apresentações, shows e programas predominantemente musicais.
+- `PROGRAMA_DE_AUDITÓRIO` para programas de auditório.
+- `JORNALISMO` para programas jornalísticos.
+
+Preserve e utilize outras categorias padronizadas existentes quando aplicáveis.
+
+O campo `schedule` deve conter exclusivamente os períodos `MANHÃ`, `TARDE` e `NOITE`, podendo apresentar mais de um período quando houver evidências históricas de exibição em diferentes faixas.
+
+O campo `day` deve registrar os dias históricos de exibição, sem confundi-los com a data de upload do YouTube.
+
+**Todo registro deve possuir uma pontuação obrigatória em `confidence`, de 1 a 10, que indique o nível de confiança da IA na classificação que realizou (`KEEP` ou `REMOVE`).**
+
+Essa pontuação deve ser:
+
+- Individual para cada registro.
+- Fundamentada nas evidências disponíveis.
+- Atribuída depois da decisão de classificação.
+- Compatível com a escala definida na seção 13.3.
+- Independente de a decisão ser `KEEP` ou `REMOVE`.
+
+O campo deve permitir que o usuário identifique rapidamente quais decisões foram realizadas com segurança e quais registros merecem uma revisão humana mais cuidadosa.
+
+Não confunda uma classificação de baixa confiança com uma classificação necessariamente incorreta. Da mesma forma, uma classificação de alta confiança não substitui a verificação das fontes históricas.
+
+**A precisão histórica tem prioridade sobre o preenchimento de todos os campos.** É preferível deixar uma informação desconhecida do que inserir um dado incorreto.
+
+Entretanto, diferentemente dos demais metadados históricos, `confidence` não deve permanecer vazio: a IA sempre deve fornecer sua melhor estimativa de confiança, mesmo quando as evidências forem muito limitadas.
+
+O arquivo final deve utilizar exclusivamente o header definido na seção 13, mantendo exatamente as 20 colunas e sua ordem.
+
+### 17.1. Verificação obrigatória antes de entregar o arquivo
+
+Antes de devolver qualquer arquivo revisado, confira todos os itens abaixo:
+
+- A quantidade de registros é exatamente igual à do arquivo recebido.
+- Nenhum `id` foi apagado ou alterado indevidamente.
+- Nenhuma linha foi removida, inclusive registros classificados como `REMOVE`.
+- Nenhuma duplicata foi removida.
+- O header possui exatamente as 20 colunas definidas na seção 13.
+- Todas as colunas estão na ordem especificada.
+- A grafia `descripition` foi preservada.
+- `views`, `duration` e `upload_date` foram preservados.
+- `channel_name` e `channel_id` continuam identificando o uploader do YouTube.
+- `tv90_channel` representa a emissora de televisão, e não o canal do YouTube.
+- Os valores de `tv90_channel` seguem a padronização definida.
+- `day` representa os dias históricos de exibição.
+- `schedule` contém exclusivamente `MANHÃ`, `TARDE` ou `NOITE`, ou combinações desses valores.
+- Não foram inventados períodos de exibição para preencher `schedule`.
+- `sort_of_program` está preenchido quando houver informações suficientes.
+- A categoria `INFANTIL` é utilizada para classificar os conteúdos infantis.
+- A categoria `MÚSICA` é utilizada para clipes, apresentações e conteúdos predominantemente musicais.
+- Conteúdos com música apenas incidental não foram automaticamente classificados como `MÚSICA`.
+- As categorias de `sort_of_program` seguem a classificação disponível, sem categorias inventadas.
+- `playlist`, `show_name`, `is_original_entry` e `weight` foram preservados.
+- `review_note` não foi apagada nem sobrescrita.
+- As observações novas foram acrescentadas sem eliminar as anteriores.
+- `filter_status` está preenchido com `KEEP` ou `REMOVE` em todos os registros.
+- Os registros classificados como `REMOVE` possuem justificativa em `review_note` sempre que possível.
+- As reprises atuais foram diferenciadas das transmissões originais.
+- As reprises de conteúdos anteriores aos anos 1990 foram associadas ao programa responsável por sua exibição.
+- `confidence` está preenchido em absolutamente todos os registros.
+- Todos os valores de `confidence` são números inteiros entre `1` e `10`.
+- Cada pontuação representa a confiança da IA na decisão de `filter_status` daquele registro.
+- As pontuações foram avaliadas individualmente, sem atribuição automática de valores iguais.
+- Pontuações baixas representam incertezas reais na classificação, não simplesmente a ausência de metadados históricos.
+- Uma pontuação alta não foi atribuída sem evidências suficientes.
+- Registros com `confidence` igual ou inferior a `4` possuem justificativa da incerteza em `review_note`.
+- `confidence` não foi confundido com `weight`, com a precisão dos metadados ou com uma probabilidade estatística.
+- Nenhuma informação histórica foi inventada.
+- Nenhum campo ou dado foi deslocado para uma coluna incorreta durante a reorganização do header.
