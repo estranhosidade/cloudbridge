@@ -26434,6 +26434,18 @@ function salaInit(options) {
     focusEl = el;
     if (!el) return;
     el.classList.add(el.classList.contains('menu-item') ? 'focused' : 'kb-focus');
+
+    // Keep keyboard/remote focus visible when the General settings list scrolls.
+    const scrollList = el.closest('#menuOverlay.um[data-screen="geral"] .um-list');
+    if (scrollList) {
+      const itemRect = el.getBoundingClientRect();
+      const listRect = scrollList.getBoundingClientRect();
+      if (itemRect.top < listRect.top) {
+        scrollList.scrollTop = Math.max(0, scrollList.scrollTop - (listRect.top - itemRect.top));
+      } else if (itemRect.bottom > listRect.bottom) {
+        scrollList.scrollTop += itemRect.bottom - listRect.bottom;
+      }
+    }
   }
 
   function refreshFocus() {
