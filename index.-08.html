@@ -14968,7 +14968,25 @@ function tv90BroadcastDebugRender() {
   if (tv90BroadcastDebugPointerSelecting || tv90BroadcastDebugHasSelection(panel)) return;
 
   const nextText = tv90BroadcastDebugText();
-  if (panel.textContent !== nextText) panel.textContent = nextText;
+  if (panel.textContent !== nextText) {
+    const lines = nextText.split('\n');
+    const currentChannelLine = lines.findIndex(line => line.charAt(0) === '>');
+    if (currentChannelLine < 0) {
+      panel.textContent = nextText;
+    } else {
+      const fragment = document.createDocumentFragment();
+      fragment.appendChild(document.createTextNode(lines.slice(0, currentChannelLine).join('\n') + '\n'));
+
+      // Use a real text span for the active channel so its background is visible
+      // without injecting HTML or changing the selectable/copyable debug text.
+      const activeRow = document.createElement('span');
+      activeRow.textContent = lines[currentChannelLine];
+      activeRow.style.cssText = 'display:block;box-sizing:border-box;margin:0 -14px;padding:1px 14px 1px 11px;border-left:3px solid #35e9ff;background:rgba(0,170,225,.24);color:#e8fbff;font-weight:700;';
+      fragment.appendChild(activeRow);
+      fragment.appendChild(document.createTextNode('\n' + lines.slice(currentChannelLine + 1).join('\n')));
+      panel.replaceChildren(fragment);
+    }
+  }
 }
 
 function tv90BroadcastDebugToggle(force) {
