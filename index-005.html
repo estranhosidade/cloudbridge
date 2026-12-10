@@ -13778,7 +13778,7 @@ function updateCurrentVideoLink() {
     link.setAttribute('aria-disabled', 'true');
     link.setAttribute('tabindex', '-1');
     link.setAttribute('aria-label', 'Link do vídeo atual no YouTube indisponível');
-    link.removeAttribute('title');
+    link.setAttribute('title', 'Aqui você verá o link do vídeo do YouTube.');
     return;
   }
 
