@@ -27701,7 +27701,9 @@ document.addEventListener('click', function(e) {
     document.body.appendChild(b);
     return b;
   };
-  const shareBtn = mk('shareBtn', ICO.share, 'Compartilhar');
+  const shareBtn = mk('shareBtn', ICO.share, '');
+  shareBtn.title = 'Compartilhar';
+  shareBtn.setAttribute('aria-label', 'Compartilhar');
   const castBtn = mk('castOpenBtn', ICO.cast, '');
   // Icon-only control: no visible label element is created.
   castBtn.title = 'Assistir na TV';
@@ -27725,7 +27727,6 @@ document.addEventListener('click', function(e) {
     }
     pop.innerHTML = '<button type="button" class="tv90-pop-x" aria-label="Fechar">✕</button>' + html;
     pop.classList.toggle('right', side === 'right');
-    pop.classList.toggle('estreita', forBtn === shareBtn);
     pop.hidden = false;
     popFor = forBtn;
     pop.querySelector('.tv90-pop-x').onclick = closePop;
@@ -27737,28 +27738,6 @@ document.addEventListener('click', function(e) {
     if (e.key === 'Escape' && !pop.hidden) closePop();
   });
 
-  const copy = (btn) => {
-    const ok = () => {
-      btn.querySelector('span').textContent = 'Link copiado! ✓';
-      setTimeout(() => {
-        btn.querySelector('span').textContent = 'Copiar link';
-      }, 2200);
-    };
-    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(location.href).then(ok, () => fallback());
-    else fallback();
-
-    function fallback() {
-      const t = document.createElement('textarea');
-      t.value = location.href;
-      document.body.appendChild(t);
-      t.select();
-      try {
-        document.execCommand('copy');
-        ok();
-      } catch (e) {}
-      t.remove();
-    }
-  };
   // Internal export switch: true removes settings access from downloaded HTML only.
   // The hosted page and its settings remain unchanged.
   const TV90_DOWNLOAD_HIDE_SETTINGS = true;
@@ -27883,25 +27862,50 @@ document.addEventListener('click', function(e) {
   }
   window.tv90DownloadStandaloneSite = downloadStandaloneSite;
 
-  shareBtn.addEventListener('click', () => {
-    openPop(shareBtn, 'right', `
-      <div class="tv90-pop-t">Compartilhe a TV 90 – FORK ♥️</div>
-      <button type="button" class="tv90-pop-i" data-k="copy">${ICO.link}<span>Copiar link</span></button>
-      <button type="button" class="tv90-pop-i" data-k="download">${ICO.download}<span>Baixe esse site</span></button>
-      ${navigator.share ? `<button type="button" class="tv90-pop-i" data-k="mais">${ICO.more}<span>Compartilhar...</span></button>` : ''}`);
-    const c = pop.querySelector('[data-k="copy"]');
-    c.addEventListener('click', () => copy(c));
-    const d = pop.querySelector('[data-k="download"]');
-    if (d) d.addEventListener('click', () => downloadStandaloneSite(d));
-    const m = pop.querySelector('[data-k="mais"]');
-    if (m) m.addEventListener('click', () => {
-      closePop();
-      navigator.share({
-        title: 'TV 90 – FORK',
-        text: TXT,
-        url: location.href
-      }).catch(() => {});
-    });
+  shareBtn.addEventListener('click', async () => {
+    if (typeof navigator.share === 'function') {
+      try {
+        await navigator.share({
+          title: 'TV 90 – FORK',
+          text: TXT,
+          url: location.href
+        });
+        return;
+      } catch (error) {
+        if (error && error.name === 'AbortError') return;
+      }
+    }
+
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(location.href);
+      } else {
+        const t = document.createElement('textarea');
+        t.value = location.href;
+        t.style.position = 'fixed';
+        t.style.opacity = '0';
+        document.body.appendChild(t);
+        try {
+          t.select();
+          if (!document.execCommand('copy')) {
+            throw new Error('A cópia do link não foi permitida.');
+          }
+        } finally {
+          t.remove();
+        }
+      }
+
+      shareBtn.title = 'Link copiado!';
+      setTimeout(() => {
+        shareBtn.title = 'Compartilhar';
+      }, 2200);
+    } catch (error) {
+      console.warn('[TV 90] Não foi possível copiar o link:', error);
+      shareBtn.title = 'Não foi possível copiar o link';
+      setTimeout(() => {
+        shareBtn.title = 'Compartilhar';
+      }, 2200);
+    }
   });
 
   const CONTROLE = new URL('./tv90-remote/controle-index.html', location.href).href;
