@@ -2920,8 +2920,8 @@ body.tv-menu-open #channelHint {
 /* Small animated indicator pointing to the new ABRIR LINK key. */
 .open-link-hint-arrow {
   position: absolute;
-  left: 82.60%;
-  top: 95.15%;
+  left: 82.90%;
+  top: 97.15%;
   width: 4.2%;
   height: 4.0%;
   z-index: 11;
@@ -14905,7 +14905,9 @@ function tv90BroadcastDebugText() {
     currentState.broadcastUnavailable ? 'SEM PROGRAMA ELEGÍVEL' :
     (currentState.videoIndex >= 0 ? 'PROGRAMADO' : 'AINDA NÃO INICIALIZADO');
 
-  lines.push('TV 90 · DEBUG DA PROGRAMAÇÃO AO VIVO');
+  lines.push('DEBUG');
+  const loadedVideoCount = CHANNELS.reduce((total, channel) => total + (channel && Array.isArray(channel.videos) ? channel.videos.length : 0), 0);
+  lines.push('VÍDEOS CARREGADOS: ' + loadedVideoCount);
   lines.push('TAB alterna o painel · ESC fecha · atualização em tempo real');
   lines.push('');
   lines.push('MODO: ' + currentMode + ' | LIGADA: ' + (!!powered) + ' | TRANSMISSÃO REALISTA: ' + (!!more_realistic_broadcast));
@@ -14968,7 +14970,13 @@ function tv90BroadcastDebugRender() {
   if (tv90BroadcastDebugPointerSelecting || tv90BroadcastDebugHasSelection(panel)) return;
 
   const nextText = tv90BroadcastDebugText();
-  if (panel.textContent !== nextText) panel.textContent = nextText;
+  if (panel.textContent !== nextText) {
+    const escapeHtml = value => String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    panel.innerHTML = nextText.split('\\n').map(line => {
+      const safeLine = escapeHtml(line);
+      return line.startsWith('>') ? '<span style="display:block;background:#ffeb3b;color:#171717;font-weight:700;margin:0 -14px;padding:0 14px;">' + safeLine + '</span>' : safeLine;
+    }).join('\\n');
+  }
 }
 
 function tv90BroadcastDebugToggle(force) {
