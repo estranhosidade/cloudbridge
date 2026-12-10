@@ -27792,7 +27792,7 @@ document.addEventListener('click', function(e) {
         reader.onerror = () => reject(reader.error || new Error('Não foi possível converter tv.png para Base64.'));
         reader.readAsDataURL(tvFrameBlob);
       });
-      if (!/^data:image\\/png;base64,/i.test(tvFrameDataUrl)) {
+      if (!/^data:image\/png;base64,/i.test(tvFrameDataUrl)) {
         throw new Error('A conversão de tv.png para Base64 retornou um formato inesperado.');
       }
       const frameSourceTag = 'const TV_FRAME_SRC = "./tv.png";';
